@@ -271,7 +271,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( array(), $this->ran );
 		$error = get_option( "{$this->option}_error" );
 		self::assertIsArray( $error );
-		self::assertStringStartsWith( 'Could not read the stored data revision: ', $error['message'] );
+		self::assertStringStartsWith( "Could not read option '{$this->option}': ", $error['message'] );
 	}
 
 	public function test_taking_over_a_lock_with_no_error_row_records_the_step_that_did_not_finish(): void {
