@@ -2,17 +2,17 @@
 
 namespace DeepWebSolutions\Framework\Tests\Integration\ConsumerA;
 
+use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProductFixturesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 #[CoversNothing]
 final class ConsumerABootTest extends TestCase {
+	use CreatesProductsTrait;
 	use CreatesUsersTrait;
 	use InstallsConsumersTrait;
-	use ProductFixturesTrait;
 
 	public function test_the_plugin_boots_and_its_components_register_their_hooks(): void {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );

@@ -4,7 +4,7 @@ namespace DeepWebSolutions\Framework\Tests\Integration\Support;
 
 use PHPUnit\Framework\Attributes\After;
 
-trait ProductFixturesTrait {
+trait CreatesProductsTrait {
 	protected array $product_ids = array();
 
 	protected function make_product( array $meta = array(), string $type = 'simple' ): \WC_Product {

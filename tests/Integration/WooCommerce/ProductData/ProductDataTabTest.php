@@ -3,10 +3,10 @@
 namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\ProductData;
 
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProductFixturesTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
@@ -18,10 +18,10 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass( ProductDataTab::class )]
 final class ProductDataTabTest extends TestCase {
+	use CreatesProductsTrait;
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ProductFixturesTrait;
 	use ProvidesHelperIdsTrait;
 	use RunsAdminRequestsTrait;
 	use SerializesFormsTrait;
