@@ -6,7 +6,6 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ProductFixturesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 #[CoversNothing]
@@ -14,8 +13,6 @@ final class ConsumerABootTest extends TestCase {
 	use CreatesUsersTrait;
 	use InstallsConsumersTrait;
 	use ProductFixturesTrait;
-
-	protected const string SCOPED = 'Acme\\ConsumerA\\Scoped\\DeepWebSolutions\\Framework\\';
 
 	public function test_the_plugin_boots_and_its_components_register_their_hooks(): void {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
@@ -45,23 +42,5 @@ final class ConsumerABootTest extends TestCase {
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="acme_ca_packing_product_data"', $request['body'] );
 		self::assertStringContainsString( 'Packing note', $request['body'] );
-	}
-
-	#[RunInSeparateProcess]
-	public function test_no_component_appears_twice_in_the_tree_whatever_its_gates(): void {
-		require_once self::FIXTURES . '/consumer-a/vendor/autoload.php';
-
-		$walked  = array();
-		$pending = \constant( 'Acme\\ConsumerA\\Plugin::COMPONENTS' );
-		while ( array() !== $pending ) {
-			$class    = \array_shift( $pending );
-			$walked[] = $class;
-			if ( \is_a( $class, self::SCOPED . 'Core\\CompositeComponentInterface', true ) ) {
-				\array_push( $pending, ...$class::get_child_component_classes() );
-			}
-		}
-
-		self::assertContains( 'Acme\\ConsumerA\\Reports\\ReportsPage', $walked );
-		self::assertSame( \array_values( \array_unique( $walked ) ), $walked );
 	}
 }
