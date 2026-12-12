@@ -10,7 +10,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
-use Psr\Log\LogLevel as PsrLogLevel;
 
 #[CoversClass( ErrorLogLogger::class )]
 final class ErrorLogLoggerTest extends TestCase {
@@ -31,19 +30,6 @@ final class ErrorLogLoggerTest extends TestCase {
 	protected function tearDown(): void {
 		\ini_set( 'error_log', (string) $this->previous_log_file );
 		wp_delete_file( $this->log_file );
-	}
-
-	public static function levels(): array {
-		return array(
-			'emergency' => array( PsrLogLevel::EMERGENCY ),
-			'alert'     => array( PsrLogLevel::ALERT ),
-			'critical'  => array( PsrLogLevel::CRITICAL ),
-			'error'     => array( PsrLogLevel::ERROR ),
-			'warning'   => array( PsrLogLevel::WARNING ),
-			'notice'    => array( PsrLogLevel::NOTICE ),
-			'info'      => array( PsrLogLevel::INFO ),
-			'debug'     => array( PsrLogLevel::DEBUG ),
-		);
 	}
 
 	#[DataProvider( 'levels' )]

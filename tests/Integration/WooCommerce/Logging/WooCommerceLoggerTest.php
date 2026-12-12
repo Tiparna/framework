@@ -46,19 +46,6 @@ final class WooCommerceLoggerTest extends TestCase {
 		delete_option( 'woocommerce_logs_level_threshold' );
 	}
 
-	public static function levels(): array {
-		return array(
-			'emergency' => array( PsrLogLevel::EMERGENCY ),
-			'alert'     => array( PsrLogLevel::ALERT ),
-			'critical'  => array( PsrLogLevel::CRITICAL ),
-			'error'     => array( PsrLogLevel::ERROR ),
-			'warning'   => array( PsrLogLevel::WARNING ),
-			'notice'    => array( PsrLogLevel::NOTICE ),
-			'info'      => array( PsrLogLevel::INFO ),
-			'debug'     => array( PsrLogLevel::DEBUG ),
-		);
-	}
-
 	public static function thresholds(): array {
 		return array(
 			'error'   => array( PsrLogLevel::ERROR, array( PsrLogLevel::EMERGENCY, PsrLogLevel::ALERT, PsrLogLevel::CRITICAL, PsrLogLevel::ERROR ) ),
