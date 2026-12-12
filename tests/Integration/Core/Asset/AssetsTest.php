@@ -65,15 +65,16 @@ final class AssetsTest extends TestCase {
 		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_script( self::SCRIPT, 'assets/build/style-editor.js' ) );
 
 		$script = wp_scripts()->registered[ self::SCRIPT ];
-		self::assertSame( array( 'wp-i18n' ), $script->deps );
+		self::assertSame( array(), $script->deps );
 		self::assertSame( (string) \filemtime( plugin_dir_path( self::PLUGIN_FILE ) . 'assets/build/style-editor.js' ), $script->ver );
 	}
 
-	public function test_a_script_built_without_an_asset_file_registers_without_dependencies_at_its_modification_time(): void {
+	public function test_a_script_built_without_an_asset_file_registers_without_dependencies_or_translations_at_its_modification_time(): void {
 		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_script( self::SCRIPT, 'assets/build/vendor.js' ) );
 
 		$script = wp_scripts()->registered[ self::SCRIPT ];
-		self::assertSame( array( 'wp-i18n' ), $script->deps );
+		self::assertSame( array(), $script->deps );
+		self::assertNull( $script->textdomain );
 		self::assertSame( (string) \filemtime( plugin_dir_path( self::PLUGIN_FILE ) . 'assets/build/vendor.js' ), $script->ver );
 	}
 
