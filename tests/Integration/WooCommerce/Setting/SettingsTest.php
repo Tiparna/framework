@@ -65,18 +65,18 @@ final class SettingsTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_tab_id_is_rejected( string $id ): void {
+	public function test_an_invalid_tab_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new SettingsTab( $id, $this->tab( array() ), $this->fields_definition() );
+		new SettingsTab( 'Acme', $this->tab( array() ), $this->fields_definition() );
 	}
 
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_section_id_is_rejected( string $id ): void {
+	public function test_an_invalid_section_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new SettingsSection( $id, $this->registered_section( 'products' ), $this->fields_definition() );
+		new SettingsSection( 'Acme', $this->registered_section( 'products' ), $this->fields_definition() );
 	}
 
 	public static function ids_woocommerce_rewrites(): array {

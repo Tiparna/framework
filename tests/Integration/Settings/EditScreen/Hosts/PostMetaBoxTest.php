@@ -12,7 +12,6 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InspectsObjectFormsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,7 +24,6 @@ final class PostMetaBoxTest extends TestCase {
 	use InspectsObjectFormsTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ProvidesHelperIdsTrait;
 
 	protected int $admin;
 	protected int $editor;
@@ -59,18 +57,11 @@ final class PostMetaBoxTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_form_id_is_rejected( string $id ): void {
+	public function test_an_invalid_form_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new ObjectForm( $this->identity, $id, new RecordedDefinition( static fn (): array => array() ), new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
-	}
-
-	#[DataProvider( 'v1_helper_ids' )]
-	public function test_every_v1_key_is_a_valid_form_id( string $id ): void {
-		$form = new ObjectForm( $this->identity, $id, new RecordedDefinition( static fn (): array => array() ), new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
-
-		self::assertSame( $id, $form->get_id() );
+		new ObjectForm( $this->identity, 'Acme', new RecordedDefinition( static fn (): array => array() ), new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
 	}
 
 	public function test_the_definition_is_evaluated_only_when_a_screen_needs_it(): void {

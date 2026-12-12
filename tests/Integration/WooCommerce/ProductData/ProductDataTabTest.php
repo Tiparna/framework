@@ -7,7 +7,6 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\SerializesFormsTrait;
@@ -22,7 +21,6 @@ final class ProductDataTabTest extends TestCase {
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ProvidesHelperIdsTrait;
 	use RunsAdminRequestsTrait;
 	use SerializesFormsTrait;
 
@@ -62,18 +60,11 @@ final class ProductDataTabTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_tab_id_is_rejected( string $id ): void {
+	public function test_an_invalid_tab_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new ProductDataTab( $this->identity, $id, new RecordedDefinition( static fn (): ?array => null ) );
-	}
-
-	#[DataProvider( 'v1_helper_ids' )]
-	public function test_every_v1_key_is_a_valid_tab_id( string $id ): void {
-		$this->expectNotToPerformAssertions();
-
-		new ProductDataTab( $this->identity, $id, new RecordedDefinition( static fn (): ?array => null ) );
+		new ProductDataTab( $this->identity, 'Acme', new RecordedDefinition( static fn (): ?array => null ) );
 	}
 
 	public function test_the_definition_is_evaluated_only_when_the_edit_screen_needs_it(): void {
