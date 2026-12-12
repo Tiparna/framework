@@ -320,7 +320,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( '1', $this->control( $screen, 'count' )->getAttribute( 'step' ) );
 	}
 
-	public function test_an_enabled_checkbox_posts_no_from_before_its_row_when_unchecked(): void {
+	public function test_an_enabled_checkbox_posts_no_from_just_before_it_when_unchecked(): void {
 		$product = $this->make_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag' ) ) ) ) );
 
@@ -329,7 +329,7 @@ final class ProductDataTabTest extends TestCase {
 		$hidden = $screen->querySelectorAll( "input[type=hidden][name=\"_{$this->prefix}_flag\"]" );
 		self::assertCount( 1, $hidden );
 		self::assertSame( 'no', $hidden[0]->getAttribute( 'value' ) );
-		self::assertSame( $this->control( $screen, 'flag' ), $hidden[0]->nextElementSibling?->querySelector( 'input[type=checkbox]' ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
+		self::assertSame( $this->control( $screen, 'flag' ), $hidden[0]->nextElementSibling ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		self::assertSame( 'yes', $this->control( $screen, 'flag' )->getAttribute( 'value' ) );
 	}
 
@@ -708,6 +708,19 @@ final class ProductDataTabTest extends TestCase {
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_flag" => false ) );
 
 		self::assertSame( array( 'no' ), $this->meta( $product, 'flag' ) );
+	}
+
+	public function test_a_checkbox_holding_a_checked_value_other_than_yes_renders_checked_and_an_unchanged_save_stores_yes(): void {
+		$product = $this->make_product( array( "_{$this->prefix}_flag" => '1' ) );
+		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag' ), $this->field( 'checkbox', 'fallback', array( 'default' => true ) ) ) ) ) );
+
+		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
+		$this->save( $spec, $product->get_id() );
+
+		self::assertTrue( $this->control( $screen, 'flag' )->hasAttribute( 'checked' ) );
+		self::assertTrue( $this->control( $screen, 'fallback' )->hasAttribute( 'checked' ) );
+		self::assertSame( array( 'yes' ), $this->meta( $product, 'flag' ) );
+		self::assertSame( array( 'yes' ), $this->meta( $product, 'fallback' ) );
 	}
 
 	#[DataProvider( 'disabled_checkboxes' )]

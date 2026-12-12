@@ -220,6 +220,16 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( SettingsSectionRegistry::class . '::register' ), $this->doing_it_wrong );
 	}
 
+	public function test_a_checkbox_defaulting_to_true_renders_checked_and_an_unchanged_save_stores_yes(): void {
+		$spec = $this->tab_spec( array( '' => self::section( 'General', array( $this->field( 'checkbox', 'flag', array( 'default' => true ) ) ) ) ) );
+
+		$screen = self::document( $this->open( $spec )['body'] );
+		$this->save( $spec, '', array() );
+
+		self::assertTrue( $screen->querySelector( "form#mainform input[type=checkbox][name=\"{$this->prefix}_flag\"]" )?->hasAttribute( 'checked' ) );
+		self::assertSame( 'yes', get_option( "{$this->prefix}_flag" ) );
+	}
+
 	public function test_a_disabled_field_is_never_saved_even_when_its_value_is_posted(): void {
 		update_option( "{$this->prefix}_name", 'old' );
 		$spec = $this->tab_spec( array( '' => self::section( 'General', array( $this->field( 'text', 'name', array( 'custom_attributes' => array( 'disabled' => 'disabled' ) ) ) ) ) ) );
