@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's safeguards, registers its updater and, once the site meets its floors, loads its autoloader and functions, showing a notice where its build is incomplete.
+ * Loads the plugin's safeguards, registers its updater and, once the site meets its floors, loads its autoloader and functions, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:          Acme Consumer A
  * Description:          Adds a product data tab and an order-count export to WooCommerce, built on every framework package.
