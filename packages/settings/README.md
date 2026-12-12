@@ -167,6 +167,15 @@ final class Details implements ObjectFormDefinitionInterface {
 }
 ```
 
+## Limitations
+
+A plugin built on the package meets these limitations:
+
+1. The framework guarantees markup only for `Forms::render_control()`. In a host's paragraph rows, a help text holding a block element still ends the paragraph early, as in WooCommerce's own fields.
+2. A number field with a `step` and no parseable `min` counts its steps from zero on save, while the browser counts them from the value the control renders with, so a rendered value off the grid from zero is rejected at each save, and where the browser validates the form, the field saves no other number. On the profile and in the block editor, which never validate the form, a number the browser cannot parse posts as empty and clears the stored value.
+3. An object form field's `validate` runs only on its form; REST, imports, meta and order CRUD writes store what they are given, and so does a Custom Fields box for a key without a leading underscore: core's on a post type that supports `custom-fields`, orders in the posts table included, and WooCommerce's on the order tables' edit screen.
+4. `OptionsPage` reports a rejected field in the page's notices, not beside the field, which after the redirect shows its stored value rather than the rejected input. `ObjectForm` reports it as a one-shot user notice through the plugin's `AdminNotices`, shown in the post editor after the save, or else on the user's next admin screen of the site it was saved on, the network and user admin counting as the main site's; a newer rejection of the same field, on any object, replaces it, and a rejection whose notice fails to save goes unreported.
+
 ## Contract and versioning
 
 The five packages release together under one version, which the [changelog](https://github.com/ahegyes/wordpress-framework/blob/trunk/CHANGELOG.md) records.
