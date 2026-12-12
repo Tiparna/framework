@@ -1,12 +1,10 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
-	"core": "WordPress/WordPress#tags/7.1.5",
 	"phpVersion": "8.5",
 	"port": 8804,
 	"testsEnvironment": false,
 	"mappings": {
 		"wp-content/mu-plugins/wp-framework": ".",
-		"wp-content/plugins/acme-end-to-end": "./tests/Fixtures/end-to-end",
 		"wp-content/plugins/woocommerce": "https://github.com/woocommerce/woocommerce/releases/download/nightly/woocommerce-trunk-nightly.zip"
 	},
 	"config": {

@@ -1,6 +1,5 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
-	"core": "WordPress/WordPress#tags/7.1.5",
 	"phpVersion": "8.5",
 	"port": 8806,
 	"testsEnvironment": false,
