@@ -23,16 +23,6 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The section's fields, built when WooCommerce first asks for them.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     list<Field>|null
-	 */
-	protected ?array $fields = null;
-
-	/**
 	 * The owner of the section's fields.
 	 *
 	 * @since   2.0.0
@@ -54,7 +44,7 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	 *
 	 * @param   string                           $id         The section's id, which WooCommerce puts in the section's URL.
 	 * @param   Section                          $section    The id of the tab the section belongs to, and the section's label.
-	 * @param   SectionFieldsDefinitionInterface $definition The definition of the section's fields, which the section asks for once, when WooCommerce first asks for them.
+	 * @param   SectionFieldsDefinitionInterface $definition The definition of the section's fields, which the section asks for each time WooCommerce asks for its fields.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the id is not a valid key or one WooCommerce keeps as it is.
 	 */
@@ -106,7 +96,7 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	}
 
 	/**
-	 * Returns the section's fields, built on first request, and hooks the section to own and save them.
+	 * Returns the section's fields, built each time WooCommerce asks, as its own pages build theirs, and hooks the section to own and save them.
 	 *
 	 * WooCommerce asks only the section its registry accepted, so a section refused for a taken id never claims the other section's fields. The section hooks under the id of the tab WooCommerce passes, which its registry may have normalized from the one declared.
 	 *
@@ -120,7 +110,7 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	#[\Override]
 	public function get_settings( \WC_Settings_Page $parent_page ): array {
 		$this->owner->register_hooks( $parent_page->get_id() );
-		return $this->fields ??= $this->definition->get_section_fields( $parent_page->get_id(), $this->id );
+		return $this->definition->get_section_fields( $parent_page->get_id(), $this->id );
 	}
 
 	// endregion

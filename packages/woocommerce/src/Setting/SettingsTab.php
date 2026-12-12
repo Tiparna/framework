@@ -15,8 +15,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
  * @since   2.0.0
  * @version 2.0.0
  *
- * @phpstan-import-type Field from Forms
- * @phpstan-type        Tab array{label: string, sections: array<string, string>}
+ * @phpstan-type Tab array{label: string, sections: array<string, string>}
  */
 final class SettingsTab extends \WC_Settings_Page {
 	// region FIELDS AND CONSTANTS
@@ -30,16 +29,6 @@ final class SettingsTab extends \WC_Settings_Page {
 	 * @var     array<string, string>
 	 */
 	protected array $sections;
-
-	/**
-	 * The fields of each section WooCommerce asked for, by section id.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     array<string, list<Field>>
-	 */
-	protected array $fields = array();
 
 	/**
 	 * The owner of the fields of the tab's sections.
@@ -63,7 +52,7 @@ final class SettingsTab extends \WC_Settings_Page {
 	 *
 	 * @param   string                           $id         The tab's id, which WooCommerce puts in the tab's URL.
 	 * @param   Tab                              $tab        The tab's label and the labels of its sections by id.
-	 * @param   SectionFieldsDefinitionInterface $definition The definition of the sections' fields, which the tab asks for once per section, when WooCommerce first asks for them.
+	 * @param   SectionFieldsDefinitionInterface $definition The definition of the sections' fields, which the tab asks for each time WooCommerce asks for a section's fields.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the id is not a valid key, or it or a section key is not one WooCommerce keeps as it is.
 	 */
@@ -105,7 +94,7 @@ final class SettingsTab extends \WC_Settings_Page {
 	}
 
 	/**
-	 * Returns the fields of one of the tab's sections, built on first request, or those of a section another plugin registered on the tab.
+	 * Returns the fields of one of the tab's sections, built each time WooCommerce asks, as its own pages build theirs, or those of a section another plugin registered on the tab.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -121,7 +110,7 @@ final class SettingsTab extends \WC_Settings_Page {
 			return parent::get_settings_for_section_core( $section_id );
 		}
 
-		return $this->fields[ $section_id ] ??= $this->definition->get_section_fields( $this->id, $section_id );
+		return $this->definition->get_section_fields( $this->id, $section_id );
 	}
 
 	// endregion

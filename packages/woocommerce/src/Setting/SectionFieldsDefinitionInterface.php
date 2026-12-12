@@ -7,7 +7,7 @@ use DeepWebSolutions\Framework\Settings\Forms;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Defines the fields of WooCommerce settings sections, which a settings tab or section asks for once per section, when WooCommerce first asks for them.
+ * Defines the fields of WooCommerce settings sections, which a settings tab or section asks for each time WooCommerce asks for a section's fields.
  *
  * WooCommerce builds every settings page on each admin and REST request, so a section's fields wait until its own screen or save needs them.
  *

@@ -105,7 +105,7 @@ final class SettingsTest extends TestCase {
 		self::assertSame( $id, new SettingsSection( $id, $this->registered_section( 'products' ), $this->fields_definition() )->get_id() );
 	}
 
-	public function test_a_section_builds_its_fields_only_when_woocommerce_asks_for_them(): void {
+	public function test_a_section_builds_its_fields_only_and_each_time_woocommerce_asks_for_them(): void {
 		$definition = $this->fields_definition();
 		$tab        = new SettingsTab(
 			$this->prefix,
@@ -122,7 +122,7 @@ final class SettingsTest extends TestCase {
 		$tab->get_settings_for_section( 'advanced' );
 		$tab->get_settings_for_section( 'advanced' );
 
-		self::assertSame( array( array( $this->prefix, 'advanced' ) ), $definition->calls );
+		self::assertSame( array( array( $this->prefix, 'advanced' ), array( $this->prefix, 'advanced' ) ), $definition->calls );
 		self::assertSame(
 			array(
 				''         => 'General',
@@ -220,7 +220,7 @@ final class SettingsTest extends TestCase {
 		self::assertSame( 'via rest', get_option( "{$this->prefix}_year" ) );
 	}
 
-	public function test_a_registered_section_builds_its_fields_once_from_its_tab_and_id(): void {
+	public function test_a_registered_section_builds_its_fields_from_its_tab_and_id_each_time_woocommerce_asks(): void {
 		$definition = $this->fields_definition( array( $this->field( 'text', 'name' ) ) );
 		$section    = new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $definition );
 		$parent     = new SettingsTab( 'products', $this->tab( array() ), $this->fields_definition() );
@@ -229,7 +229,7 @@ final class SettingsTest extends TestCase {
 		$section->get_settings( $parent );
 		$fields = $section->get_settings( $parent );
 
-		self::assertSame( array( array( 'products', $this->prefix ) ), $definition->calls );
+		self::assertSame( array( array( 'products', $this->prefix ), array( 'products', $this->prefix ) ), $definition->calls );
 		self::assertSame( array( $this->field( 'text', 'name' ) ), $fields );
 	}
 
