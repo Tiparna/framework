@@ -222,20 +222,6 @@ trait UninstallFixturesTrait {
 		);
 	}
 
-	protected function capture_error_log( \Closure $run ): array {
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-uninstall-' );
-		$previous = \ini_set( 'error_log', $log_file );
-		try {
-			$run();
-			$lines = \file( $log_file, \FILE_IGNORE_NEW_LINES );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
-
-		return (array) $lines;
-	}
-
 	protected function option_exists( string $name ): bool {
 		global $wpdb;
 

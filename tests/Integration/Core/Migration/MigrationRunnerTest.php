@@ -17,6 +17,7 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrai
 use DeepWebSolutions\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\SettableClock;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,7 @@ final class RecordedBatches implements BatchedMigrationStepInterface {
 
 #[CoversClass( MigrationRunner::class )]
 final class MigrationRunnerTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use CreatesUsersTrait;
 	use DispatchesScheduledHooksTrait;
 	use IsolatesHooksTrait;
@@ -611,9 +613,8 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_failure_whose_logger_throws_still_reaches_the_error_log(): void {
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
-		$runner   = $this->make_runner(
+		$this->redirect_error_log();
+		$runner = $this->make_runner(
 			array(
 				static function (): void {
 					throw new \RuntimeException( 'Step failed with a broken logger.' );
@@ -622,14 +623,8 @@ final class MigrationRunnerTest extends TestCase {
 			null,
 			new ThrowingLogger( new \UnexpectedValueException( 'The log is not writable.' ) )
 		);
-
-		try {
-			$runner->run();
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$runner->run();
+		$log = $this->read_error_log();
 
 		self::assertStringContainsString( "[{$this->identity->slug}.error] Data migration failed: {message} {\"message\":\"Step failed with a broken logger.\"}\nRuntimeException: Step failed with a broken logger. in ", $log );
 		self::assertStringContainsString( "\nThe logger failed: UnexpectedValueException: The log is not writable.", $log );

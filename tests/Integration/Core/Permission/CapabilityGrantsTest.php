@@ -12,6 +12,7 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,6 +21,7 @@ use Psr\Log\LoggerInterface as PsrLoggerInterface;
 
 #[CoversClass( CapabilityGrants::class )]
 final class CapabilityGrantsTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use CreatesSitesTrait;
 	use CreatesUsersTrait;
 	use InterceptsQueriesTrait;
@@ -432,18 +434,11 @@ final class CapabilityGrantsTest extends TestCase {
 	}
 
 	public function test_a_warning_whose_logger_throws_reaches_the_error_log_without_breaking_the_request(): void {
-		$editor   = $this->add_role( 'editor' );
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
+		$editor = $this->add_role( 'editor' );
+		$this->redirect_error_log();
 		$this->keep_roles_row();
-
-		try {
-			$this->grants( array( $editor => array( $this->cap( 'a' ) ) ), new ThrowingLogger( new \UnexpectedValueException( 'The log is not writable.' ) ) )->run();
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$this->grants( array( $editor => array( $this->cap( 'a' ) ) ), new ThrowingLogger( new \UnexpectedValueException( 'The log is not writable.' ) ) )->run();
+		$log = $this->read_error_log();
 
 		self::assertStringContainsString( "[{$this->slug}.warning] The roles row did not keep the capability changes {changes}, so the next request makes them again. {\"changes\":\"grant {$this->cap( 'a' )} to $editor\"}", $log );
 		self::assertStringContainsString( "\nThe logger failed: UnexpectedValueException: The log is not writable.", $log );

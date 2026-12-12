@@ -12,6 +12,7 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( AdminNotices::class )]
 final class AdminNoticesDismissalTest extends TestCase {
 	use AdminNoticeFixturesTrait;
+	use CapturesErrorLogTrait;
 	use CreatesSitesTrait;
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
@@ -248,16 +250,9 @@ final class AdminNoticesDismissalTest extends TestCase {
 		$request = new \WP_REST_Request( 'POST' );
 		$request->set_body_params( $this->shown( $this->admin, 'site', 'x' ) );
 		add_filter( "pre_update_option_{$this->prefix}_notices", static fn (): never => throw new \RuntimeException( 'The options table is unavailable.' ) );
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
-
-		try {
-			$response = $notices->rest_dismiss( $request );
-			$log      = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$this->redirect_error_log();
+		$response = $notices->rest_dismiss( $request );
+		$log      = $this->read_error_log();
 
 		self::assertInstanceOf( \WP_Error::class, $response );
 		self::assertSame( array( 'status' => 500 ), $response->get_error_data() );

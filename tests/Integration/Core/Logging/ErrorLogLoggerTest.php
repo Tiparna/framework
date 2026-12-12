@@ -6,6 +6,7 @@ use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesLogMessagesTrait;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -13,23 +14,13 @@ use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
 
 #[CoversClass( ErrorLogLogger::class )]
 final class ErrorLogLoggerTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use IsolatesHooksTrait;
 	use ProvidesLogMessagesTrait;
 
-	protected string $log_file;
-
-	protected string|false $previous_log_file;
-
 	#[\Override]
 	protected function setUp(): void {
-		$this->log_file          = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$this->previous_log_file = \ini_set( 'error_log', $this->log_file );
-	}
-
-	#[\Override]
-	protected function tearDown(): void {
-		\ini_set( 'error_log', (string) $this->previous_log_file );
-		wp_delete_file( $this->log_file );
+		$this->redirect_error_log();
 	}
 
 	#[DataProvider( 'levels' )]
@@ -38,7 +29,7 @@ final class ErrorLogLoggerTest extends TestCase {
 
 		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ) )->log( $level, 'Cache {name} is cold.', array( 'name' => 'acme' ) );
 
-		self::assertStringContainsString( "[acme.$level] Cache acme is cold.", (string) \file_get_contents( $this->log_file ) );
+		self::assertStringContainsString( "[acme.$level] Cache acme is cold.", $this->read_error_log() );
 	}
 
 	#[DataProvider( 'thresholds' )]
@@ -49,7 +40,7 @@ final class ErrorLogLoggerTest extends TestCase {
 			$logger->log( $level, 'Cache is cold.' );
 		}
 
-		\preg_match_all( '/\[acme\.(\w+)\] Cache is cold\./', (string) \file_get_contents( $this->log_file ), $matches );
+		\preg_match_all( '/\[acme\.(\w+)\] Cache is cold\./', $this->read_error_log(), $matches );
 		self::assertSame( $logged, $matches[1] );
 	}
 
@@ -81,7 +72,7 @@ final class ErrorLogLoggerTest extends TestCase {
 	public function test_a_record_interpolates_only_printable_context_values( string $message, array $context, string $expected ): void {
 		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ) )->error( $message, $context );
 
-		self::assertStringContainsString( "[acme.error] $expected" . \PHP_EOL, (string) \file_get_contents( $this->log_file ) );
+		self::assertStringContainsString( "[acme.error] $expected" . \PHP_EOL, $this->read_error_log() );
 	}
 
 	public function test_a_record_casts_only_the_context_values_its_message_uses(): void {
@@ -104,7 +95,7 @@ final class ErrorLogLoggerTest extends TestCase {
 			)
 		);
 
-		self::assertStringContainsString( '[acme.error] Hello world.', (string) \file_get_contents( $this->log_file ) );
+		self::assertStringContainsString( '[acme.error] Hello world.', $this->read_error_log() );
 		self::assertSame( 0, $unused->casts );
 	}
 
@@ -119,7 +110,7 @@ final class ErrorLogLoggerTest extends TestCase {
 			)
 		);
 
-		$log = (string) \file_get_contents( $this->log_file );
+		$log = $this->read_error_log();
 		self::assertStringContainsString( '[acme.error] Warm-up failed: Cache is cold.', $log );
 		self::assertStringContainsString( 'RuntimeException: Cache is cold. in ' . __FILE__ . ':' . $exception->getLine(), $log );
 		self::assertStringContainsString( 'Stack trace:', $log );
@@ -130,13 +121,13 @@ final class ErrorLogLoggerTest extends TestCase {
 
 		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ) )->error( 'Warm-up failed.', array( 'exception' => $exception ) );
 
-		self::assertStringContainsString( 'LogicException: Cache is cold. in ' . __FILE__, (string) \file_get_contents( $this->log_file ) );
+		self::assertStringContainsString( 'LogicException: Cache is cold. in ' . __FILE__, $this->read_error_log() );
 	}
 
 	public function test_an_exception_context_value_that_is_not_a_throwable_is_ignored(): void {
 		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ) )->error( 'Warm-up failed.', array( 'exception' => 'Cache is cold.' ) );
 
-		self::assertStringNotContainsString( 'Cache is cold.', (string) \file_get_contents( $this->log_file ) );
+		self::assertStringNotContainsString( 'Cache is cold.', $this->read_error_log() );
 	}
 
 	public function test_a_level_psr_3_does_not_define_is_rejected(): void {
