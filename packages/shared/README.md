@@ -12,14 +12,14 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wp-framework-shared": "^2.0"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" }
-  ],
-  "minimum-stability": "dev",
-  "prefer-stable": true
+	"require-dev": {
+		"ahegyes/wp-framework-shared": "^2.0"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" }
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true
 }
 ```
 
@@ -33,23 +33,23 @@ A project that runs beside other copies of the package, as every WordPress plugi
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wordpress-configs": "^2.0",
-    "humbug/php-scoper": "^0.18"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-  ],
-  "autoload": {
-    "psr-4": { "Acme\\PersonaShared\\": "src/" },
-    "files": [ "vendor-prefixed/scoper-autoload.php" ]
-  },
-  "scripts": {
-    "post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
-  },
-  "extra": {
-    "scoping-prefix": "Acme\\PersonaShared\\Scoped"
-  }
+	"require-dev": {
+		"ahegyes/wordpress-configs": "^2.0",
+		"humbug/php-scoper": "^0.18"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
+	],
+	"autoload": {
+		"psr-4": { "Acme\\PersonaShared\\": "src/" },
+		"files": [ "vendor-prefixed/scoper-autoload.php" ]
+	},
+	"scripts": {
+		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+	},
+	"extra": {
+		"scoping-prefix": "Acme\\PersonaShared\\Scoped"
+	}
 }
 ```
 
