@@ -64,7 +64,7 @@ final class PluginBootTest extends TestCase {
 
 		$boot->run( static fn (): bool => true );
 
-		self::assertSame( 'booted', $boot->status );
+		self::assertSame( 'succeeded', $boot->status );
 		self::assertSame( array( 'succeeded' ), $this->fired );
 	}
 
@@ -73,7 +73,7 @@ final class PluginBootTest extends TestCase {
 
 		$boot->run( '__return_true' );
 
-		self::assertSame( 'booted', $boot->status );
+		self::assertSame( 'succeeded', $boot->status );
 		self::assertSame( array( 'succeeded' ), $this->fired );
 	}
 

@@ -28,7 +28,7 @@ final class ConsumerASafeguardTest extends TestCase {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
 		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) + $spec );
 
-		self::assertSame( 'booted', $request['records']['consumer_a']['status'] );
+		self::assertSame( 'succeeded', $request['records']['consumer_a']['status'] );
 		self::assertFalse( $request['records']['can_export_before_boot'] );
 		self::assertSame( $relaxed, $request['records']['can_export'] );
 	}

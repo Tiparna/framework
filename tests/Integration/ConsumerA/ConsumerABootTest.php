@@ -23,7 +23,7 @@ final class ConsumerABootTest extends TestCase {
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
-		self::assertSame( 'booted', $request['records']['consumer_a']['status'] );
+		self::assertSame( 'succeeded', $request['records']['consumer_a']['status'] );
 		self::assertSame( 1, $request['records']['consumer_a']['boot_succeeded'] );
 		self::assertTrue( $request['records']['export_hooked'] );
 		self::assertFalse( $request['records']['unloaded_include'] );
