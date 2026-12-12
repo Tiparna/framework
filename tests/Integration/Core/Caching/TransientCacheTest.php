@@ -2,7 +2,6 @@
 
 namespace DeepWebSolutions\Framework\Tests\Integration\Core\Caching;
 
-use DeepWebSolutions\Framework\Core\Caching\CacheEntries;
 use DeepWebSolutions\Framework\Core\Caching\TransientCache;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
@@ -17,7 +16,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( TransientCache::class )]
-#[CoversClass( CacheEntries::class )]
 final class TransientCacheTest extends TestCase {
 	use InterceptsQueriesTrait;
 	use IsolatesHooksTrait;

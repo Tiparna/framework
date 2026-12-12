@@ -19,7 +19,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass( ObjectForm::class )]
 #[CoversClass( PostMetaBox::class )]
 final class PostMetaBoxTest extends TestCase {
 	use CreatesUsersTrait;
