@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Adds the request spec's settings tab on woocommerce_get_settings_pages and registers its settings section through WooCommerce's registry.
+ * Adds the request spec's settings tab on woocommerce_get_settings_pages and hooks its settings section on WooCommerce's sections and settings filters.
  *
  * A field's validate and render may name a behavior RecordedDefinition::with_behaviors() lists, which records what it receives in the request's outcome. The spec may also contribute fields to a section through WooCommerce's settings filter.
  *
@@ -32,21 +32,16 @@ if ( isset( $spec['tab'] ) ) {
 }
 
 if ( isset( $spec['section'] ) ) {
-	add_action(
-		'woocommerce_settings_sections_registration',
-		static function ( $registry ) use ( $spec ): void {
-			$registry->register(
-				new SettingsSection(
-					$spec['section']['id'],
-					array(
-						'tab'   => $spec['section']['tab'],
-						'label' => $spec['section']['label'],
-					),
-					new RecordedDefinition( static fn (): array => RecordedDefinition::with_behaviors( $spec['section']['fields'] ) )
-				)
-			);
-		}
-	);
+	new SettingsSection(
+		$spec['section']['id'],
+		$spec['section']['tab'],
+		new RecordedDefinition(
+			static fn ( string $tab_id, string $section_id, string $part = 'fields' ): array => match ( $part ) {
+				'section' => array( 'label' => $spec['section']['label'] ),
+				default   => RecordedDefinition::with_behaviors( $spec['section']['fields'] ),
+			}
+		)
+	)->register_hooks();
 }
 
 if ( isset( $spec['contributed'] ) ) {

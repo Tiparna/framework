@@ -2,24 +2,22 @@
 
 namespace DeepWebSolutions\Framework\WooCommerce\Setting;
 
-use Automattic\WooCommerce\Admin\Settings\SettingsSection as WooCommerceSettingsSection;
 use DeepWebSolutions\Framework\Settings\Forms;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds a section of framework field arrays under an existing WooCommerce settings tab, saved through WooCommerce's settings API.
+ * Adds a section of framework field arrays to a WooCommerce settings tab, WooCommerce's or a plugin's, through WooCommerce's sections and settings filters, saved through WooCommerce's settings API.
  *
- * The section is constructed in a woocommerce_settings_sections_registration callback and registered with the registry it receives, which refuses an id another registered section holds. A section whose id is one of the tab's own sections registers but never shows. It owns its fields after WooCommerce's settings filter, including fields other plugins add there, once WooCommerce first asks it for them.
+ * A component constructs the section and calls its register_hooks() in its own register_hooks(), as WooCommerce's own sections join a tab when they load. The section stays off a tab that already lists its id, and owns its fields after WooCommerce's settings filter, including fields other plugins add there.
  *
  * @since   2.0.0
  * @version 2.0.0
  *
- * @phpstan-import-type Field from Forms
- * @phpstan-type        Section array{tab: string, label: string}
+ * @phpstan-type Section array{label: string}
  */
-final class SettingsSection extends WooCommerceSettingsSection {
+final class SettingsSection {
 	// region FIELDS AND CONSTANTS
 
 	/**
@@ -42,75 +40,87 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   string                           $id         The section's id, which WooCommerce puts in the section's URL.
-	 * @param   Section                          $section    The id of the tab the section belongs to, and the section's label.
-	 * @param   SectionFieldsDefinitionInterface $definition The definition of the section's fields, which the section asks for each time WooCommerce asks for its fields.
+	 * @param   string                             $id         The section's id, which WooCommerce puts in the section's URL.
+	 * @param   string                             $tab        The id of the tab the section joins.
+	 * @param   SettingsSectionDefinitionInterface $definition The definition, which the section asks for its label each time WooCommerce lists the tab's sections and for its fields each time WooCommerce asks for them.
 	 *
-	 * @throws  InvalidArgumentException Thrown when the id is not a valid key or one WooCommerce keeps as it is.
+	 * @throws  InvalidArgumentException Thrown when the id is not a valid key, or it or the tab's id is not one WooCommerce keeps as it is.
 	 */
 	public function __construct(
 		protected string $id,
-		protected array $section,
-		protected SectionFieldsDefinitionInterface $definition
+		protected string $tab,
+		protected SettingsSectionDefinitionInterface $definition
 	) {
 		Forms::check_helper_id( $id );
 		Fields::check_id( $id );
+		Fields::check_id( $tab );
 		$this->owner = new Fields( array( $id ) );
 	}
 
 	// endregion
 
-	// region INHERITED METHODS
+	// region METHODS
 
 	/**
-	 * {@inheritDoc}
+	 * Registers the hooks that list the section on its tab and supply its fields.
+	 *
+	 * Both run first on their filters, where WooCommerce merged the sections its deprecated registry held, so each sees only the tab's own and registered sections, and fields other plugins add on the settings filter follow the section's.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
+	 *
+	 * @return  void
 	 */
-	#[\Override]
-	public function get_parent_page_id(): string {
-		return $this->section['tab'];
+	public function register_hooks(): void {
+		add_filter( "woocommerce_get_sections_$this->tab", array( $this, 'add_section' ), \PHP_INT_MIN );
+		add_filter( "woocommerce_get_settings_$this->tab", array( $this, 'add_fields' ), \PHP_INT_MIN, 2 );
 	}
 
-	/**
-	 * {@inheritDoc}
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 */
-	#[\Override]
-	public function get_id(): string {
-		return $this->id;
-	}
+	// endregion
+
+	// region HOOKS
 
 	/**
-	 * {@inheritDoc}
+	 * Lists the section on its tab under the label its definition gives, unless the tab already lists its id, which it reports through _doing_it_wrong().
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
+	 *
+	 * @param   array<mixed> $sections The tab's section labels, keyed by section id.
+	 *
+	 * @return  array<mixed>
 	 */
-	#[\Override]
-	public function get_label(): string {
-		return $this->section['label'];
+	public function add_section( array $sections ): array {
+		if ( isset( $sections[ $this->id ] ) ) {
+			_doing_it_wrong( __METHOD__, esc_html( "Settings tab '$this->tab' already lists a section with id '$this->id', so the framework's section stays off it." ), '2.0.0' );
+			return $sections;
+		}
+
+		$sections[ $this->id ] = $this->definition->get_settings_section( $this->tab, $this->id )['label'];
+
+		return $sections;
 	}
 
 	/**
 	 * Returns the section's fields, built each time WooCommerce asks, as its own pages build theirs, and hooks the section to own and save them.
 	 *
-	 * WooCommerce asks only the section its registry accepted, so a section refused for a taken id never claims the other section's fields. The section hooks under the id of the tab WooCommerce passes, which its registry may have normalized from the one declared.
+	 * A section whose id the tab or a registered section already fills gets fields from WooCommerce before this runs, so it adds none and never hooks its owner, which would otherwise claim the other section's fields.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   \WC_Settings_Page $parent_page The tab the section belongs to.
+	 * @param   array<mixed> $settings   The fields WooCommerce holds for the requested section.
+	 * @param   string       $section_id The requested section's id.
 	 *
-	 * @return  list<Field>
+	 * @return  array<mixed>
 	 */
-	#[\Override]
-	public function get_settings( \WC_Settings_Page $parent_page ): array {
-		$this->owner->register_hooks( $parent_page->get_id() );
-		return $this->definition->get_section_fields( $parent_page->get_id(), $this->id );
+	public function add_fields( array $settings, string $section_id ): array {
+		if ( $this->id !== $section_id || array() !== $settings ) {
+			return $settings;
+		}
+
+		$this->owner->register_hooks( $this->tab );
+		return $this->definition->get_section_fields( $this->tab, $this->id );
 	}
 
 	// endregion
