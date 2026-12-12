@@ -669,6 +669,15 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( array( 'validate', "_{$this->prefix}_name", "O'Brien" ) ), $saved['records'] );
 	}
 
+	public function test_a_validated_value_holding_an_object_throws_before_anything_is_written(): void {
+		$product = $this->make_product();
+		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'validate' => 'acme:nest-object' ) ) ) ) ) );
+
+		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_name" => 'v' ), fatal: "The value of key '_{$this->prefix}_name' holds something other than scalars, null and arrays." );
+
+		self::assertSame( array(), $this->meta( $product, 'name' ) );
+	}
+
 	public function test_a_rejected_choice_keeps_the_stored_value_and_says_what_to_choose(): void {
 		$product = $this->make_product( array( "_{$this->prefix}_color" => 'red' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'select', 'color', array( 'options' => self::COLORS ) ) ) ) ) );
@@ -940,13 +949,13 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	// The form posts as the Update button submits it, after the user set the named controls; tampering replaces or removes posted keys.
-	protected function save( array $spec, int $product_id, array $changes = array(), array $tampered = array(), array $removed = array() ): array {
+	protected function save( array $spec, int $product_id, array $changes = array(), array $tampered = array(), array $removed = array(), ?string $fatal = null ): array {
 		$data = \array_replace( self::serialize_form( $this->edit_screen( $spec, $product_id )['body'], 'form#post', $changes ), $tampered ) + array( 'save' => 'Update' );
 		foreach ( $removed as $name ) {
 			unset( $data[ $name ] );
 		}
 
-		return $this->admin_request( 'POST', 'post.php', $this->admin, self::FIXTURE, $spec, $data );
+		return $this->admin_request( 'POST', 'post.php', $this->admin, self::FIXTURE, $spec, $data, $fatal );
 	}
 
 	protected function meta( \WC_Product $product, string $name ): array {

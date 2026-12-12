@@ -3,6 +3,7 @@
 namespace DeepWebSolutions\Framework\Settings\AdminPage;
 
 use DeepWebSolutions\Framework\Core\PluginIdentity;
+use DeepWebSolutions\Framework\Core\Storage\StoredData;
 use DeepWebSolutions\Framework\Settings\Forms;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 
@@ -166,6 +167,8 @@ final class OptionsPage {
 	 * @param   mixed  $old_value The stored value.
 	 * @param   string $option    The option's name, which is the field's id.
 	 *
+	 * @throws  InvalidArgumentException Thrown when the value validate returns holds anything but scalars, null and arrays, before it is stored.
+	 *
 	 * @return  mixed
 	 */
 	public function sanitize_submission( mixed $value, mixed $old_value, string $option ): mixed {
@@ -175,6 +178,7 @@ final class OptionsPage {
 		}
 
 		$result = Forms::sanitize_fields( array( $field ), \is_null( $value ) ? array() : array( $option => $value ) );
+		StoredData::check_values( $result['values'] );
 		if ( isset( $result['errors'][ $option ] ) ) {
 			add_settings_error( $option, $option, esc_html( Forms::get_rejection_message( Forms::get_title( $field ), $result['errors'][ $option ] ) ) );
 		}

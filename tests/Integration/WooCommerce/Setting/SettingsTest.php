@@ -293,6 +293,15 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( array( 'validate', "{$this->prefix}_name", ' abc ' ) ), $saved['records'] );
 	}
 
+	public function test_a_validated_value_holding_an_object_throws_before_anything_is_written(): void {
+		update_option( "{$this->prefix}_name", 'old' );
+		$spec = $this->tab_spec( array( '' => self::section( 'General', array( $this->field( 'text', 'name', array( 'validate' => 'acme:nest-object' ) ) ) ) ) );
+
+		$this->save( $spec, '', array( "{$this->prefix}_name" => 'v' ), fatal: "The value of key '{$this->prefix}_name' holds something other than scalars, null and arrays." );
+
+		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
+	}
+
 	#[DataProvider( 'silent_and_worded_rejections' )]
 	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text( string $behavior, string $message ): void {
 		update_option( "{$this->prefix}_name", 'old' );
@@ -711,10 +720,10 @@ final class SettingsTest extends TestCase {
 	}
 
 	// WooCommerce enables its save button with script, so the serialized form lacks it.
-	protected function save( array $spec, string $section, array $changes, array $tampered = array(), ?string $tab = null ): array {
+	protected function save( array $spec, string $section, array $changes, array $tampered = array(), ?string $tab = null, ?string $fatal = null ): array {
 		$data = \array_replace( self::serialize_form( $this->open( $spec, $section, $tab )['body'], 'form#mainform', $changes ), $tampered ) + array( 'save' => 'Save changes' );
 
-		return $this->admin_request( 'POST', $this->settings_path( $tab ?? $this->prefix, $section ), $this->admin, self::FIXTURE, $spec, $data );
+		return $this->admin_request( 'POST', $this->settings_path( $tab ?? $this->prefix, $section ), $this->admin, self::FIXTURE, $spec, $data, $fatal );
 	}
 
 	protected function settings_path( string $tab, string $section ): string {

@@ -63,6 +63,7 @@ final class RecordedDefinition implements OptionsPageDefinitionInterface, Object
 						'acme:reject'          => new \WP_Error( 'acme_rejected', 'Use at most four characters.' ),
 						'acme:reject-silently' => new \WP_Error( 'acme_rejected' ),
 						'acme:record'          => $raw,
+						'acme:nest-object'     => array( new \stdClass() ),
 					};
 				};
 			}

@@ -255,6 +255,16 @@ final class OptionsPageTest extends TestCase {
 		self::assertSame( array( 'Settings saved.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
 	}
 
+	public function test_a_validated_value_holding_an_object_throws_and_leaves_its_option_unchanged(): void {
+		update_option( "{$this->prefix}_name", 'old' );
+		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:nest-object' ) ) ) );
+		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'v' ) );
+
+		$this->save( $spec, $this->admin, $data, fatal: "The value of key '{$this->prefix}_name' holds something other than scalars, null and arrays." );
+
+		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
+	}
+
 	public function test_a_programmatic_update_outside_options_php_is_stored_as_given(): void {
 		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:append' ) ) ), array(), array( 'update' => array( "{$this->prefix}_name" => ' <b>raw</b> ' ) ) );
 
@@ -717,8 +727,8 @@ final class OptionsPageTest extends TestCase {
 		return $this->admin_request( 'GET', "$file?page=$this->id" . ( '' === $tab ? '' : "&tab=$tab" ), $user_id, self::FIXTURE, $spec );
 	}
 
-	protected function save( array $spec, int $user_id, array $data, string $query = '' ): array {
-		return $this->admin_request( 'POST', "options.php$query", $user_id, self::FIXTURE, $spec, $data );
+	protected function save( array $spec, int $user_id, array $data, string $query = '', ?string $fatal = null ): array {
+		return $this->admin_request( 'POST', "options.php$query", $user_id, self::FIXTURE, $spec, $data, $fatal );
 	}
 
 	protected function follow( array $spec, int $user_id, array $saved ): array {
