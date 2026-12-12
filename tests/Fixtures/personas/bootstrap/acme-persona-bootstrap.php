@@ -19,9 +19,6 @@
  * @package Acme\PersonaBootstrap
  */
 
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater;
-
 defined( 'ABSPATH' ) || exit;
 
 $acme_pb_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
@@ -30,8 +27,8 @@ if ( ! is_readable( $acme_pb_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_pb_bootstrap;
-Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! Requirements::check_floors( __FILE__ ) ) {
+Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 

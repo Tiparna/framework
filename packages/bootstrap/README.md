@@ -60,9 +60,6 @@ return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/sco
 The plugin's main file requires `load.php` from the prefixed copy, registers the updater and returns on a site below the plugin's floors, where WordPress core's own requirements message shows to users who can activate plugins:
 
 ```php
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater;
-
 defined( 'ABSPATH' ) || exit;
 
 $acme_pb_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
@@ -71,8 +68,8 @@ if ( ! is_readable( $acme_pb_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_pb_bootstrap;
-Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! Requirements::check_floors( __FILE__ ) ) {
+Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 
@@ -84,6 +81,8 @@ The updater offers the plugin's GitHub releases through WordPress's own update s
 `Requirements::print_admin_notice()` prints a notice to users who can activate plugins, as `wp_admin_notice()` prints it, so a plugin can report a problem before it boots:
 
 ```php
+use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
+// ...
 add_action(
 	'admin_notices',
 	static function (): void {

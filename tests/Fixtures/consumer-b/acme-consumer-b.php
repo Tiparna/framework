@@ -19,9 +19,6 @@
  * @package Acme\ConsumerB
  */
 
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -40,8 +37,8 @@ if ( ! is_readable( $acme_cb_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_cb_bootstrap;
-Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! Requirements::check_floors( __FILE__ ) ) {
+Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 

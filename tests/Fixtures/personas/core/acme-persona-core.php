@@ -18,8 +18,6 @@
  * @package Acme\PersonaCore
  */
 
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -38,7 +36,7 @@ if ( ! is_readable( $acme_pc_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_pc_bootstrap;
-if ( ! Requirements::check_floors( __FILE__ ) ) {
+if ( ! Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 

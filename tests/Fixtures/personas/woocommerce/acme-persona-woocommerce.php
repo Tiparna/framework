@@ -21,8 +21,6 @@
  * @package Acme\PersonaWooCommerce
  */
 
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -41,7 +39,7 @@ if ( ! is_readable( $acme_pw_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_pw_bootstrap;
-if ( ! Requirements::check_floors( __FILE__ ) ) {
+if ( ! Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 

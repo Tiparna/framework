@@ -23,10 +23,6 @@
  * @package Acme\ConsumerA
  */
 
-use Acme\ConsumerA\Safeguards;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -39,8 +35,8 @@ defined( 'ABSPATH' ) || exit;
  */
 define( 'ACME_CA_FILE', __FILE__ );
 
-require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
-Safeguards::register();
+require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so its restrictions also hold below the floors and on an incomplete build.
+Acme\ConsumerA\Safeguards::register();
 
 try {
 	$acme_ca_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
@@ -49,8 +45,8 @@ try {
 	}
 
 	require_once $acme_ca_bootstrap;
-	Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-	if ( ! Requirements::check_floors( __FILE__ ) ) {
+	Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+	if ( ! Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 		return;
 	}
 
