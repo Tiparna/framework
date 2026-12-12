@@ -196,7 +196,7 @@ final class Updater {
 	 */
 	protected static function get_release( array $config ): ?array {
 		$transient = "{$config['slug']}_github_release_{$config['channel']}";
-		$cached    = get_transient( $transient );
+		$cached    = get_site_transient( $transient );
 		if ( array() === $cached ) {
 			return null;
 		}
@@ -274,7 +274,7 @@ final class Updater {
 			}
 		}
 
-		set_transient( $transient, $release ?? array(), \is_null( $release ) ? 5 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS );
+		set_site_transient( $transient, $release ?? array(), \is_null( $release ) ? 5 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS );
 		return $release;
 	}
 

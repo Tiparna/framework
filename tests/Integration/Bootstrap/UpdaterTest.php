@@ -43,8 +43,8 @@ final class UpdaterTest extends TestCase {
 	protected function tearDown(): void {
 		foreach ( $this->plugin_files as $plugin_file ) {
 			$slug = \basename( $plugin_file, '.php' );
-			delete_transient( "{$slug}_github_release_stable" );
-			delete_transient( "{$slug}_github_release_prerelease" );
+			delete_site_transient( "{$slug}_github_release_stable" );
+			delete_site_transient( "{$slug}_github_release_prerelease" );
 		}
 		delete_site_transient( 'update_plugins' );
 		wp_clean_plugins_cache( false );
@@ -139,8 +139,8 @@ final class UpdaterTest extends TestCase {
 		self::assertSame( $this->api_url( 'releases?per_page=10' ), $this->requests[0] );
 		self::assertIsObject( $offer );
 		self::assertSame( '1.2.0-beta.1', $offer->new_version );
-		self::assertIsArray( get_transient( "{$this->slug}_github_release_prerelease" ) );
-		self::assertFalse( get_transient( "{$this->slug}_github_release_stable" ) );
+		self::assertIsArray( get_site_transient( "{$this->slug}_github_release_prerelease" ) );
+		self::assertFalse( get_site_transient( "{$this->slug}_github_release_stable" ) );
 	}
 
 	#[DataProvider( 'prerelease_lists' )]
@@ -189,31 +189,31 @@ final class UpdaterTest extends TestCase {
 		self::assertNotEmpty( $requests );
 		self::assertArrayNotHasKey( $this->basename(), $updates->response );
 		self::assertArrayNotHasKey( $this->basename(), $updates->no_update );
-		self::assertSame( array(), get_transient( "{$this->slug}_github_release_stable" ) );
+		self::assertSame( array(), get_site_transient( "{$this->slug}_github_release_stable" ) );
 		self::assertEqualsWithDelta( 5 * MINUTE_IN_SECONDS, $this->cache_lifetime( 'stable' ), 5 );
 
 		$this->check_for_updates();
 		self::assertSame( $requests, $this->requests );
 
-		update_option( "_transient_timeout_{$this->slug}_github_release_stable", \time() - 1 );
+		update_option( "_site_transient_timeout_{$this->slug}_github_release_stable", \time() - 1 );
 		$this->check_for_updates();
 		self::assertSame( \array_merge( $requests, $requests ), $this->requests );
 	}
 
 	public function test_a_cached_record_without_a_package_is_fetched_again(): void {
 		Updater::register( $this->write_plugin( $this->slug ) );
-		set_transient( "{$this->slug}_github_release_stable", array( 'version' => '9.0.0' ), HOUR_IN_SECONDS );
+		set_site_transient( "{$this->slug}_github_release_stable", array( 'version' => '9.0.0' ), HOUR_IN_SECONDS );
 		$this->stage_latest( $this->release( 'v2.0.0' ) );
 
 		$offer = $this->check_for_updates()->response[ $this->basename() ] ?? null;
 
 		self::assertSame( '2.0.0', $offer->new_version ?? null );
-		self::assertSame( $this->asset_url( 'v2.0.0' ), get_transient( "{$this->slug}_github_release_stable" )['package'] ?? null );
+		self::assertSame( $this->asset_url( 'v2.0.0' ), get_site_transient( "{$this->slug}_github_release_stable" )['package'] ?? null );
 	}
 
 	public function test_a_cached_record_holding_a_field_of_another_type_is_fetched_again(): void {
 		Updater::register( $this->write_plugin( $this->slug ) );
-		set_transient(
+		set_site_transient(
 			"{$this->slug}_github_release_stable",
 			array(
 				'version' => 9,
@@ -336,7 +336,7 @@ final class UpdaterTest extends TestCase {
 		self::assertSame( '<p>Fixes <b>the</b> widget.</p>', $details->sections['changelog'] );
 		self::assertCount( 2, $this->requests );
 		self::assertSame( 'application/vnd.github.html+json', $this->accepts[ $this->api_url( 'releases/latest' ) ] ?? null );
-		self::assertSame( array( 'version', 'package', 'url', 'body', 'last_updated', 'requires', 'requires_php', 'tested' ), \array_keys( get_transient( "{$this->slug}_github_release_stable" ) ) );
+		self::assertSame( array( 'version', 'package', 'url', 'body', 'last_updated', 'requires', 'requires_php', 'tested' ), \array_keys( get_site_transient( "{$this->slug}_github_release_stable" ) ) );
 	}
 
 	public function test_details_for_its_own_slug_stay_local_without_a_release(): void {
@@ -510,8 +510,8 @@ final class UpdaterTest extends TestCase {
 
 		self::assertSame( 'https://api.github.com/repos/acme/elsewhere/releases?per_page=10', $this->requests[0] );
 		self::assertSame( 'https://github.com/acme/elsewhere/releases/download/v2.0.0-beta.1/bundle.zip', $offer->package ?? null );
-		self::assertIsArray( get_transient( "{$this->slug}_github_release_prerelease" ) );
-		self::assertFalse( get_transient( "{$this->slug}_github_release_stable" ) );
+		self::assertIsArray( get_site_transient( "{$this->slug}_github_release_prerelease" ) );
+		self::assertFalse( get_site_transient( "{$this->slug}_github_release_stable" ) );
 	}
 
 	public function answer_request( mixed $preempt, array $args, string $url ): mixed {
@@ -630,7 +630,7 @@ final class UpdaterTest extends TestCase {
 	}
 
 	protected function cache_lifetime( string $channel ): int {
-		return (int) get_option( "_transient_timeout_{$this->slug}_github_release_$channel" ) - \time();
+		return (int) get_option( "_site_transient_timeout_{$this->slug}_github_release_$channel" ) - \time();
 	}
 
 	protected static function response( int $code, string $body ): array {
