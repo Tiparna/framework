@@ -219,15 +219,7 @@ final class OptionsPage {
 		}
 
 		$fields = $this->get_fields( $tab['slug'] );
-		$ids    = \array_column( $fields, 'id' );
-		wp_prime_option_caches( $ids );
-		$stored = array();
-		foreach ( $ids as $id ) {
-			$value = get_option( $id );
-			if ( false !== $value ) { // A field without a stored row shows its default.
-				$stored[ $id ] = $value;
-			}
-		}
+		$stored = \array_filter( get_options( \array_column( $fields, 'id' ) ), static fn ( mixed $value ): bool => false !== $value ); // A field without a stored row shows its default.
 
 		$rows = Forms::get_rows( $fields, $stored, '' );
 		if ( array() === $rows ) { // A tab without a field to save registers no settings group, so options.php would refuse its form.
