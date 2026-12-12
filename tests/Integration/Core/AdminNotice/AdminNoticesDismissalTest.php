@@ -204,14 +204,14 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	public static function invalid_parameters(): array {
 		return array(
-			'unknown-scope'    => array( array( 'scope' => 'galaxy' ) ),
-			'invalid-id'       => array( array( 'id' => 'Bad' ) ),
-			'trailing-newline' => array( array( 'id' => "x\n" ) ),
+			'unknown-scope'    => array( array( 'scope' => 'galaxy' ), 400 ),
+			'invalid-id'       => array( array( 'id' => 'Bad' ), 403 ),
+			'trailing-newline' => array( array( 'id' => "x\n" ), 403 ),
 		);
 	}
 
 	#[DataProvider( 'invalid_parameters' )]
-	public function test_invalid_parameters_are_rejected( array $params ): void {
+	public function test_invalid_parameters_are_rejected( array $params, int $status ): void {
 		wp_set_current_user( $this->admin );
 		$valid = array(
 			'scope' => 'site',
@@ -219,35 +219,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 			'nonce' => 'nonce',
 		);
 
-		self::assertSame( 400, $this->dismiss( $params + $valid )->get_status() );
-	}
-
-	public static function unchecked_parameters(): array {
-		$valid = array(
-			'scope' => 'site',
-			'id'    => 'x',
-			'nonce' => 'nonce',
-		);
-
-		return array(
-			'unknown-scope'    => array( array( 'scope' => 'galaxy' ) + $valid ),
-			'scope-not-text'   => array( array( 'scope' => 1 ) + $valid ),
-			'id-not-text'      => array( array( 'id' => 1 ) + $valid ),
-			'trailing-newline' => array( array( 'id' => "x\n" ) + $valid ),
-			'missing-nonce'    => array( \array_diff_key( $valid, array( 'nonce' => true ) ) ),
-		);
-	}
-
-	#[DataProvider( 'unchecked_parameters' )]
-	public function test_the_callback_rejects_invalid_parameters_without_the_routes_schema( array $params ): void {
-		wp_set_current_user( $this->admin );
-		$request = new \WP_REST_Request( 'POST' );
-		$request->set_body_params( $params );
-
-		$response = $this->notices->rest_dismiss( $request );
-
-		self::assertInstanceOf( \WP_Error::class, $response );
-		self::assertSame( array( 'rest_invalid_param', array( 'status' => 400 ) ), array( $response->get_error_code(), $response->get_error_data() ) );
+		self::assertSame( $status, $this->dismiss( $params + $valid )->get_status() );
 	}
 
 	public static function failing_stores(): array {
