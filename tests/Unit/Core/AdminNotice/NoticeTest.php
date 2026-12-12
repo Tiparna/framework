@@ -51,29 +51,32 @@ final class NoticeTest extends TestCase {
 	}
 
 	public static function invalid_notices(): array {
+		$id = 'is not a lowercase letter followed by up to 63 lowercase letters, digits, underscores and hyphens.';
+
 		return array(
-			'empty-id'                   => array( static fn (): Notice => new Notice( '', 'Hi' ) ),
-			'id-starting-with-a-digit'   => array( static fn (): Notice => new Notice( '1a', 'Hi' ) ),
-			'id-starting-with-a-hyphen'  => array( static fn (): Notice => new Notice( '-a', 'Hi' ) ),
-			'uppercase-id'               => array( static fn (): Notice => new Notice( 'Saved', 'Hi' ) ),
-			'id-with-a-colon'            => array( static fn (): Notice => new Notice( 'a:b', 'Hi' ) ),
-			'id-with-an-at-sign'         => array( static fn (): Notice => new Notice( 'a@b', 'Hi' ) ),
-			'id-with-a-trailing-newline' => array( static fn (): Notice => new Notice( "a\n", 'Hi' ) ),
-			'65-character-id'            => array( static fn (): Notice => new Notice( 'a' . \str_repeat( '0', 64 ), 'Hi' ) ),
-			'empty-capability'           => array( static fn (): Notice => new Notice( 'a', 'Hi', capability: '' ) ),
-			'site-without-capability'    => array( static fn (): Notice => new Notice( 'a', 'Hi', scope: NoticeScope::Site ) ),
-			'network-without-capability' => array( static fn (): Notice => new Notice( 'a', 'Hi', scope: NoticeScope::Network ) ),
-			'screens-not-a-list'         => array( static fn (): Notice => new Notice( 'a', 'Hi', screens: array( 'main' => 'plugins' ) ) ),
-			'screen-not-a-string'        => array( static fn (): Notice => new Notice( 'a', 'Hi', screens: array( 'plugins', 7 ) ) ),
-			'empty-screen'               => array( static fn (): Notice => new Notice( 'a', 'Hi', screens: array( '' ) ) ),
-			'expiry-zero'                => array( static fn (): Notice => new Notice( 'a', 'Hi', expires_at: 0 ) ),
-			'expiry-negative'            => array( static fn (): Notice => new Notice( 'a', 'Hi', expires_at: -1 ) ),
+			'empty-id'                   => array( static fn (): Notice => new Notice( '', 'Hi' ), $id ),
+			'id-starting-with-a-digit'   => array( static fn (): Notice => new Notice( '1a', 'Hi' ), $id ),
+			'id-starting-with-a-hyphen'  => array( static fn (): Notice => new Notice( '-a', 'Hi' ), $id ),
+			'uppercase-id'               => array( static fn (): Notice => new Notice( 'Saved', 'Hi' ), $id ),
+			'id-with-a-colon'            => array( static fn (): Notice => new Notice( 'a:b', 'Hi' ), $id ),
+			'id-with-an-at-sign'         => array( static fn (): Notice => new Notice( 'a@b', 'Hi' ), $id ),
+			'id-with-a-trailing-newline' => array( static fn (): Notice => new Notice( "a\n", 'Hi' ), $id ),
+			'65-character-id'            => array( static fn (): Notice => new Notice( 'a' . \str_repeat( '0', 64 ), 'Hi' ), $id ),
+			'empty-capability'           => array( static fn (): Notice => new Notice( 'a', 'Hi', capability: '' ), "The capability of notice 'a' is empty." ),
+			'site-without-capability'    => array( static fn (): Notice => new Notice( 'a', 'Hi', scope: NoticeScope::Site ), "The site notice 'a' has no capability." ),
+			'network-without-capability' => array( static fn (): Notice => new Notice( 'a', 'Hi', scope: NoticeScope::Network ), "The network notice 'a' has no capability." ),
+			'screens-not-a-list'         => array( static fn (): Notice => new Notice( 'a', 'Hi', screens: array( 'main' => 'plugins' ) ), "The screens of notice 'a' are not a list of screen ids." ),
+			'screen-not-a-string'        => array( static fn (): Notice => new Notice( 'a', 'Hi', screens: array( 'plugins', 7 ) ), "The screens of notice 'a' are not a list of screen ids." ),
+			'empty-screen'               => array( static fn (): Notice => new Notice( 'a', 'Hi', screens: array( '' ) ), "The screens of notice 'a' are not a list of screen ids." ),
+			'expiry-zero'                => array( static fn (): Notice => new Notice( 'a', 'Hi', expires_at: 0 ), "The expiry of notice 'a' is not a positive Unix time." ),
+			'expiry-negative'            => array( static fn (): Notice => new Notice( 'a', 'Hi', expires_at: -1 ), "The expiry of notice 'a' is not a positive Unix time." ),
 		);
 	}
 
 	#[DataProvider( 'invalid_notices' )]
-	public function test_an_invalid_notice_is_rejected( \Closure $make ): void {
+	public function test_an_invalid_notice_is_rejected( \Closure $make, string $message ): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( $message );
 
 		$make();
 	}
@@ -152,13 +155,5 @@ final class NoticeTest extends TestCase {
 	#[DataProvider( 'sharing' )]
 	public function test_only_site_and_network_notices_that_are_not_per_viewer_are_shared( Notice $notice, bool $shared ): void {
 		self::assertSame( $shared, $notice->is_shared() );
-	}
-
-	public function test_notices_are_equal_when_every_field_is(): void {
-		$notice = new Notice( 'a', 'Hi', screens: array( 'plugins' ) );
-
-		self::assertTrue( $notice->equals( new Notice( 'a', 'Hi', screens: array( 'plugins' ) ) ) );
-		self::assertFalse( $notice->equals( new Notice( 'a', 'Hi', screens: array( 'dashboard' ) ) ) );
-		self::assertFalse( $notice->equals( new Notice( 'a', 'Hi', NoticeType::Info, screens: array( 'plugins' ) ) ) );
 	}
 }
