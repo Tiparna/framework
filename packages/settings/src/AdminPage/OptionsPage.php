@@ -65,7 +65,7 @@ final class OptionsPage {
 	 * @version 2.0.0
 	 *
 	 * @param   PluginIdentity                 $identity   The plugin's identity, whose hook root starts the page's filters and whose prefix starts its field ids.
-	 * @param   string                         $id         The page's menu slug.
+	 * @param   non-falsy-string               $id         The page's menu slug.
 	 * @param   OptionsPageDefinitionInterface $definition The page's definition.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the id is not a valid key.

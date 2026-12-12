@@ -7,7 +7,6 @@ trait ReachesRedisTrait {
 		self::assertTrue( \method_exists( $GLOBALS['wp_object_cache'], 'redis_status' ) && $GLOBALS['wp_object_cache']->redis_status(), 'The test runs behind the Redis drop-in.' );
 	}
 
-	// The drop-in's client keeps its connection after a refusal makes the drop-in serve the request from memory.
 	protected static function redis(): object {
 		return $GLOBALS['wp_object_cache']->redis_instance();
 	}
@@ -32,25 +31,5 @@ trait ReachesRedisTrait {
 		\ksort( $sent );
 
 		return $sent;
-	}
-
-	// Redis refuses every write past its memory limit under its default noeviction policy.
-	protected static function refusing_writes( \Closure $during ): void {
-		self::refusing( array( 'CONFIG', 'SET', 'maxmemory', '1' ), array( 'CONFIG', 'SET', 'maxmemory', '0' ), $during );
-	}
-
-	protected static function refusing_deletes( \Closure $during ): void {
-		self::refusing( array( 'ACL', 'SETUSER', 'default', '-del', '-unlink' ), array( 'ACL', 'SETUSER', 'default', '+del', '+unlink' ), $during );
-	}
-
-	protected static function refusing( array $refuse, array $restore, \Closure $during ): void {
-		$log = \ini_set( 'error_log', \sys_get_temp_dir() . '/wp-framework-redis-refusals.log' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- The drop-in logs each refusal, and PHPUnit fails a separate process that writes to stderr.
-		self::redis()->executeRaw( $refuse );
-		try {
-			$during();
-		} finally {
-			self::redis()->executeRaw( $restore );
-			\ini_set( 'error_log', (string) $log ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- Restores the log the test redirected.
-		}
 	}
 }
