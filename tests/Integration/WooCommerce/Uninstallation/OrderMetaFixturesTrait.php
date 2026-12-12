@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Uninstall;
+namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Uninstallation;
 
-use DeepWebSolutions\Framework\Tests\Integration\Core\Uninstall\UninstallFixturesTrait;
+use DeepWebSolutions\Framework\Tests\Integration\Core\Uninstallation\UninstallFixturesTrait;
 use PHPUnit\Framework\Attributes\After;
 
 trait OrderMetaFixturesTrait {

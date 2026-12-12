@@ -60,9 +60,6 @@ return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/sco
 The plugin's main file requires `load.php` from the prefixed copy, registers the updater and returns on a site below the plugin's floors, where WordPress core's own requirements message shows to users who can activate plugins:
 
 ```php
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater;
-
 defined( 'ABSPATH' ) || exit;
 
 $acme_pb_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
@@ -71,8 +68,8 @@ if ( ! is_readable( $acme_pb_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_pb_bootstrap;
-Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! Requirements::check_floors( __FILE__ ) ) {
+Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 
@@ -81,13 +78,15 @@ require_once __DIR__ . '/functions.php';
 
 The updater offers the plugin's GitHub releases through WordPress's own update screens while the plugin's `Update URI` header points at its github.com repository. It installs the release asset named after the plugin's text domain, such as `acme-persona-bootstrap.zip`. The `{text_domain}/github_updater/config` filter, named after the text domain with underscores for its dashes, such as `acme_persona_bootstrap/github_updater/config`, adjusts the updater's configuration, which its docblock in `src/Updater.php` describes. It offers only tags such as `v2.1.0` or `v2.1.0-rc.1`, whose optional suffix is `-dev`, `-alpha`, `-beta` or `-rc` in lowercase, optionally numbered, because PHP's `version_compare()` misorders other suffixes, such as `-pre`, `-patch` or `-Beta`.
 
-`Requirements::print_admin_notice()` prints a notice to users who can activate plugins, as `wp_admin_notice()` prints it, so a plugin can report a problem before it boots:
+`AdminNotice::print()` prints a notice to users who can activate plugins, as `wp_admin_notice()` prints it, so a plugin can report a problem before it boots:
 
 ```php
+use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\AdminNotice;
+// ...
 add_action(
 	'admin_notices',
 	static function (): void {
-		Requirements::print_admin_notice( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
+		AdminNotice::print( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
 	}
 );
 ```
@@ -97,7 +96,7 @@ add_action(
 A plugin built on the package meets these limitations:
 
 1. If `load.php` exists but a file it requires is missing, an entry that requires it outside a `try`, as the one above does, fatals at include, while one that requires it inside a `try` can catch the failure and show a notice instead. An `uninstall.php` that requires it inside a `try` can likewise keep the plugin's data on a web request and rethrow under WP-CLI, which then keeps the files. On PHP 7.4 a failed `require` is fatal at include either way. A missing `vendor-prefixed/` unregisters the updater.
-2. Core and woocommerce print their boot and migration notices through `Requirements`, so a plugin that boots them without requiring `load.php` fatals when one of those notices renders.
+2. Core and woocommerce print their boot and migration notices through `AdminNotice`, so a plugin that boots them without requiring `load.php` fatals when one of those notices renders.
 3. Update offers come only from WordPress's own plugin update check. The updater caches each channel's release for an hour, or for five minutes when it found none, so a new release reaches the update check, Check again included, only once that cache expires. While its wordpress.org request fails, the check offers no Update URI release, so a new release waits for a later check that succeeds. A plugin active only on sites other than the main one is never offered a release, because WordPress checks only on the main site and in the network admin.
 
 ## Contract and versioning

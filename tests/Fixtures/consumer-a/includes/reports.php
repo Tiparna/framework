@@ -8,7 +8,7 @@
  * @package Acme\ConsumerA
  */
 
-use Acme\ConsumerA\Reports\Reports;
+use Acme\ConsumerA\Report\Reports;
 
 defined( 'ABSPATH' ) || exit;
 

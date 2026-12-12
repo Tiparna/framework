@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Permission;
+namespace DeepWebSolutions\Framework\Tests\Integration\Core\Capability;
 
-use DeepWebSolutions\Framework\Core\Permission\CapabilityGrants;
+use DeepWebSolutions\Framework\Core\Capability\CapabilityGrants;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesSitesTrait;

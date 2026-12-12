@@ -116,6 +116,9 @@ final class Fields {
 			} elseif ( isset( Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $setting['type'] ] ) ) {
 				$setting['custom_attributes'] = ( $setting['custom_attributes'] ?? array() ) + Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $setting['type'] ];
 				$settings[ $index ]           = $setting;
+			} elseif ( 'checkbox' === $setting['type'] && \array_key_exists( 'default', $setting ) ) {
+				$setting['default'] = \in_array( $setting['default'], array( 'yes', '1', true ), true ) ? 'yes' : 'no'; // Forms reads all three as checked, where WooCommerce checks only 'yes'.
+				$settings[ $index ] = $setting;
 			}
 
 			$this->owned[ $setting['id'] ?? '' ] = $setting; // is_field() has checked the id, which the Field shape leaves optional.

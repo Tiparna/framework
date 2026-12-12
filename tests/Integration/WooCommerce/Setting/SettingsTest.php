@@ -105,7 +105,7 @@ final class SettingsTest extends TestCase {
 		self::assertSame( $id, new SettingsSection( $id, $this->registered_section( 'products' ), $this->fields_definition() )->get_id() );
 	}
 
-	public function test_a_section_builds_its_fields_only_when_woocommerce_asks_for_them(): void {
+	public function test_a_section_builds_its_fields_only_and_each_time_woocommerce_asks_for_them(): void {
 		$definition = $this->fields_definition();
 		$tab        = new SettingsTab(
 			$this->prefix,
@@ -122,7 +122,7 @@ final class SettingsTest extends TestCase {
 		$tab->get_settings_for_section( 'advanced' );
 		$tab->get_settings_for_section( 'advanced' );
 
-		self::assertSame( array( array( $this->prefix, 'advanced' ) ), $definition->calls );
+		self::assertSame( array( array( $this->prefix, 'advanced' ), array( $this->prefix, 'advanced' ) ), $definition->calls );
 		self::assertSame(
 			array(
 				''         => 'General',
@@ -180,11 +180,19 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( 'via rest' ), \array_column( \array_filter( (array) $listed->get_data(), fn ( array $setting ): bool => "{$this->prefix}_name" === $setting['id'] ), 'value' ) );
 	}
 
-	public function test_a_registered_section_renders_under_its_parent_tab_and_saves_its_fields(): void {
+	public static function products_tab_spellings(): array {
+		return array(
+			'as-woocommerce-keys-it' => array( 'products' ),
+			'capitalized'            => array( 'Products' ),
+		);
+	}
+
+	#[DataProvider( 'products_tab_spellings' )]
+	public function test_a_registered_section_renders_under_its_parent_tab_and_saves_its_fields( string $tab ): void {
 		$spec = array(
 			'section' => array(
 				'id'     => $this->prefix,
-				'tab'    => 'products',
+				'tab'    => $tab,
 				'label'  => 'Acme',
 				'fields' => array( $this->field( 'text', 'name', array( 'validate' => 'acme:append' ) ) ),
 			),
@@ -198,7 +206,21 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( array( 'validate', "{$this->prefix}_name", 'v' ) ), $saved['records'] );
 	}
 
-	public function test_a_registered_section_builds_its_fields_once_from_its_tab_and_id(): void {
+	public function test_a_field_in_a_section_with_a_numeric_id_round_trips_through_woocommerces_rest_api(): void {
+		$this->add_tab_in_process(
+			array(
+				''     => $this->in_process_section( array( $this->field( 'text', 'name' ) ) ),
+				'2025' => $this->in_process_section( array( $this->field( 'text', 'year' ) ) ),
+			)
+		);
+
+		$updated = $this->rest( 'PUT', "/wc/v3/settings/$this->prefix/{$this->prefix}_year", array( 'value' => 'via rest' ) );
+
+		self::assertSame( 200, $updated->get_status() );
+		self::assertSame( 'via rest', get_option( "{$this->prefix}_year" ) );
+	}
+
+	public function test_a_registered_section_builds_its_fields_from_its_tab_and_id_each_time_woocommerce_asks(): void {
 		$definition = $this->fields_definition( array( $this->field( 'text', 'name' ) ) );
 		$section    = new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $definition );
 		$parent     = new SettingsTab( 'products', $this->tab( array() ), $this->fields_definition() );
@@ -207,7 +229,7 @@ final class SettingsTest extends TestCase {
 		$section->get_settings( $parent );
 		$fields = $section->get_settings( $parent );
 
-		self::assertSame( array( array( 'products', $this->prefix ) ), $definition->calls );
+		self::assertSame( array( array( 'products', $this->prefix ), array( 'products', $this->prefix ) ), $definition->calls );
 		self::assertSame( array( $this->field( 'text', 'name' ) ), $fields );
 	}
 
@@ -218,6 +240,16 @@ final class SettingsTest extends TestCase {
 		self::assertTrue( $registry->register( new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $this->fields_definition() ) ) );
 		self::assertFalse( $registry->register( new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $this->fields_definition() ) ) );
 		self::assertSame( array( SettingsSectionRegistry::class . '::register' ), $this->doing_it_wrong );
+	}
+
+	public function test_a_checkbox_defaulting_to_true_renders_checked_and_an_unchanged_save_stores_yes(): void {
+		$spec = $this->tab_spec( array( '' => self::section( 'General', array( $this->field( 'checkbox', 'flag', array( 'default' => true ) ) ) ) ) );
+
+		$screen = self::document( $this->open( $spec )['body'] );
+		$this->save( $spec, '', array() );
+
+		self::assertTrue( $screen->querySelector( "form#mainform input[type=checkbox][name=\"{$this->prefix}_flag\"]" )?->hasAttribute( 'checked' ) );
+		self::assertSame( 'yes', get_option( "{$this->prefix}_flag" ) );
 	}
 
 	public function test_a_disabled_field_is_never_saved_even_when_its_value_is_posted(): void {

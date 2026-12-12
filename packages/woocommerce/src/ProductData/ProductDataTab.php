@@ -287,9 +287,10 @@ final class ProductDataTab {
 				if ( Forms::is_disabled( $field ) ) { // WooCommerce ignores a checkbox's top-level disabled, and prints its hidden unchecked input even for a disabled checkbox.
 					$field['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + array( 'disabled' => 'disabled' );
 				} else {
-					echo Forms::render_hidden_input( $key, 'no' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_hidden_input() escapes the input.
+					$field['unchecked_value'] = 'no';
 				}
 
+				$field['value'] = \in_array( $field['value'], array( 'yes', '1', true ), true ) ? 'yes' : 'no'; // Forms reads all three as checked, where WooCommerce checks only 'yes'.
 				woocommerce_wp_checkbox( array( 'checked_value' => 'yes' ) + $field );
 				break;
 			case 'select':

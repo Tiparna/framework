@@ -34,7 +34,7 @@ final class ProductMeta {
 	 * @param   \WC_Product $product  The product.
 	 * @param   string      $key      The meta key.
 	 * @param   mixed       $fallback Optional. The value when the product has no meta under the key. Default is an empty string.
-	 * @param   string      $context  Optional. The context of WooCommerce's read, where view applies the woocommerce_product_get_{key} filter and edit returns the stored value. Default is view.
+	 * @param   string      $context  Optional. The context of WooCommerce's read, where view applies WooCommerce's filter for the key to a stored value, woocommerce_product_get_{key} or, for a variation, woocommerce_product_variation_get_{key}, and edit returns the stored value. Default is view.
 	 *
 	 * @return  mixed
 	 */

@@ -8,13 +8,13 @@
  * @package Acme\PersonaBootstrap
  */
 
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
+use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\AdminNotice;
 
 defined( 'ABSPATH' ) || exit;
 
 add_action(
 	'admin_notices',
 	static function (): void {
-		Requirements::print_admin_notice( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
+		AdminNotice::print( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
 	}
 );

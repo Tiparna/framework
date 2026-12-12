@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace Acme\ConsumerA\Reports;
+namespace Acme\ConsumerA\Report;
 
 use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
 

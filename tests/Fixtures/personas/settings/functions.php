@@ -13,9 +13,9 @@ use Acme\PersonaSettings\Settings;
 use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
 use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPage;
 use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
+use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Uninstall;
+namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Uninstallation;
 
-use DeepWebSolutions\Framework\Core\Uninstall\Uninstaller;
+use DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\WooCommerce\Uninstall\MetaTypes;
+use DeepWebSolutions\Framework\WooCommerce\Uninstallation\MetaTypes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

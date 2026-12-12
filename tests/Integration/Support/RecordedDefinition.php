@@ -2,9 +2,9 @@
 
 namespace DeepWebSolutions\Framework\Tests\Integration\Support;
 
-use DeepWebSolutions\Framework\Settings\AdminPage\OptionsPageDefinitionInterface;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
 use DeepWebSolutions\Framework\Settings\Forms;
+use DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
 use DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
 use DeepWebSolutions\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
 

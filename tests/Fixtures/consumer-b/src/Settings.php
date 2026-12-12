@@ -4,8 +4,8 @@ namespace Acme\ConsumerB;
 
 use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
 use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPage;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPageDefinitionInterface;
+use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
+use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

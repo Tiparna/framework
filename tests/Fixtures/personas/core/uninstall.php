@@ -12,7 +12,7 @@ use Acme\PersonaCore\Options;
 use Acme\PersonaCore\Plugin;
 use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
 use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Uninstall\Uninstaller;
+use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 

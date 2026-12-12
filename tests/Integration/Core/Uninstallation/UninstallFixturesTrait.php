@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Uninstall;
+namespace DeepWebSolutions\Framework\Tests\Integration\Core\Uninstallation;
 
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;

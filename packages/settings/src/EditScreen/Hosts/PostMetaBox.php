@@ -2,11 +2,11 @@
 
 namespace DeepWebSolutions\Framework\Settings\EditScreen\Hosts;
 
+use DeepWebSolutions\Framework\Settings\EditScreen\FormRows;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormHostInterface;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
 use DeepWebSolutions\Framework\Settings\EditScreen\Stores\MetadataStore;
-use DeepWebSolutions\Framework\Settings\Forms;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -17,8 +17,6 @@ use DeepWebSolutions\Framework\Settings\Forms;
  *
  * @since   2.0.0
  * @version 2.0.0
- *
- * @phpstan-import-type Row from ObjectFormHostInterface
  */
 final class PostMetaBox implements ObjectFormHostInterface {
 	// region FIELDS AND CONSTANTS
@@ -109,22 +107,14 @@ final class PostMetaBox implements ObjectFormHostInterface {
 	}
 
 	/**
-	 * Prints the form's rows stacked, a group's title as plain text, and needs no hosted form, so another host can print through it.
+	 * {@inheritDoc}
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
-	 *
-	 * @param   string    $title The form's title, escaped, which the box's own title shows instead.
-	 * @param   list<Row> $rows  The rows, one per field.
-	 *
-	 * @return  void
 	 */
 	#[\Override]
 	public function render_rows( string $title, array $rows ): void {
-		foreach ( $rows as $row ) {
-			$heading = \is_null( $row['label_for'] ) ? '<span class="post-attributes-label">' . $row['title'] . '</span>' : '<label class="post-attributes-label" for="' . Forms::escape_attribute( $row['label_for'] ) . '">' . $row['title'] . '</label>';
-			echo '<div class="form-field"><p class="post-attributes-label-wrapper">' . $heading . '</p>' . $row['control'] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The form escapes titles and controls.
-		}
+		FormRows::render_stacked( $rows ); // The box's own title shows the form's title.
 	}
 
 	// endregion
