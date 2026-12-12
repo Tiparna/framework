@@ -73,8 +73,6 @@ final class PostMetaBox implements ObjectFormHostInterface {
 		if ( \in_array( 'attachment', $this->post_types, true ) ) {
 			add_action( 'edit_attachment', array( $this, 'save_attachment' ) ); // WordPress saves an attachment without firing save_post.
 		}
-
-		add_filter( 'wp_refresh_nonces', array( $this, 'refresh_nonces' ), 11, 2 ); // After core's own refreshes at 10, which create the replace maps this adds to.
 	}
 
 	/**
@@ -154,7 +152,7 @@ final class PostMetaBox implements ObjectFormHostInterface {
 	}
 
 	/**
-	 * Prints the form inside the box and, on the block editor's screen, the script that copies the form's refreshed nonce into its field.
+	 * Prints the form inside the box.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -165,15 +163,6 @@ final class PostMetaBox implements ObjectFormHostInterface {
 	 */
 	public function render_meta_box( \WP_Post $post ): void {
 		$this->form->render( $post->ID );
-
-		// The block editor's heartbeat script sets only core's nonces, by name, while the classic editor's sets every one the heartbeat returns.
-		if ( true === get_current_screen()?->is_block_editor() ) {
-			$nonce_field = \array_key_first( $this->form->get_refreshed_nonces( $post->ID ) );
-			if ( ! \is_null( $nonce_field ) ) {
-				$nonce_field = esc_js( $nonce_field );
-				wp_add_inline_script( 'heartbeat', "jQuery( document ).on( 'heartbeat-tick', function ( event, data ) { var nonces = data['wp-refresh-metabox-loader-nonces']; if ( nonces && nonces.replace && nonces.replace['$nonce_field'] ) { jQuery( '#$nonce_field' ).val( nonces.replace['$nonce_field'] ); } } );" );
-			}
-		}
 	}
 
 	/**
@@ -205,35 +194,6 @@ final class PostMetaBox implements ObjectFormHostInterface {
 	 */
 	public function save_attachment( int $attachment_id ): void {
 		$this->form->save( $attachment_id );
-	}
-
-	/**
-	 * Adds the form's nonce to the nonces the heartbeat refreshes for a post of the box's types, in the classic editor and in the block editor's meta box loader.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   array<mixed> $response The heartbeat response.
-	 * @param   array<mixed> $data     The data the heartbeat sent.
-	 *
-	 * @return  array<mixed>
-	 */
-	public function refresh_nonces( array $response, array $data ): array {
-		foreach ( array( 'wp-refresh-post-nonces', 'wp-refresh-metabox-loader-nonces' ) as $key ) {
-			$refresh = $response[ $key ] ?? null;
-			$request = $data[ $key ] ?? null;
-			if ( ! \is_array( $refresh ) || ! isset( $refresh['replace'] ) || ! \is_array( $refresh['replace'] ) || ! \is_array( $request ) || ! \is_numeric( $request['post_id'] ?? null ) ) {
-				continue;
-			}
-
-			$post_id = (int) $request['post_id'];
-			if ( \in_array( get_post_type( $post_id ), $this->post_types, true ) ) {
-				$refresh['replace'] += $this->form->get_refreshed_nonces( $post_id );
-				$response[ $key ]    = $refresh;
-			}
-		}
-
-		return $response;
 	}
 
 	// endregion
