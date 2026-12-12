@@ -290,7 +290,7 @@ final class UninstallerTest extends TestCase {
 		}
 
 		self::assertCount( 1, $log );
-		self::assertStringContainsString( "] Uninstall could not unschedule: cron hook {$this->prefix}_cron: ", $log[0] );
+		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: cron hook {$this->prefix}_cron: ", $log[0] );
 		$this->assert_footprint_deleted();
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
@@ -494,7 +494,7 @@ final class UninstallerTest extends TestCase {
 		}
 
 		self::assertCount( 1, $log );
-		self::assertStringContainsString( "] Uninstall could not unschedule: Action Scheduler hook {$this->prefix}_as: The cancel failed.", $log[0] );
+		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: Action Scheduler hook {$this->prefix}_as: The cancel failed.", $log[0] );
 		$this->assert_footprint_deleted();
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
