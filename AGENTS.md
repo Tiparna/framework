@@ -32,6 +32,8 @@ Run the checks [CONTRIBUTING.md](CONTRIBUTING.md#before-opening-a-pull-request) 
 - `.wp-env.woocommerce-nightly.json`: a single site on WooCommerce's nightly trunk build, for `composer test:integration:woocommerce-nightly`, which CI runs nightly.
 - `.wp-env.php74.json`: a site below every other package's PHP and WordPress floors, where `composer test:integration:php74` drives bootstrap's code through WP-CLI.
 
+Every config but `.wp-env.php74.json` runs WordPress's latest release, and its `afterStart` script upgrades the database to it, because `wp-env start` updates core's files but not its database.
+
 ## Conventions
 
 1. **Gates and toggles.** `should_load()` is static, pure and total: no hooks, writes, notices, translation, user reads or construction. Read options with an explicit default. Detect companions by include-time constants, classes or functions, aware of network activation. Gates read no request-type facts, because `REST_REQUEST` is defined only on `parse_request` and `is_admin()` holds in admin-ajax requests; callbacks check the request type. A feature's toggle and settings UI live outside its gate; a gate mixing an environment check with a setting exposes the environment half as a static method.
