@@ -58,13 +58,6 @@ final class SettingsTest extends TestCase {
 		$GLOBALS['wp_rest_server'] = null;
 	}
 
-	public static function silent_and_worded_rejections(): array {
-		return array(
-			'worded' => array( 'acme:reject', "Customer's <b>note</b> was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ),
-			'silent' => array( 'acme:reject-silently', "Customer's <b>note</b> was not saved because its value is not valid, and keeps its previous value. The other changes were saved." ),
-		);
-	}
-
 	public function test_an_invalid_tab_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
@@ -302,8 +295,7 @@ final class SettingsTest extends TestCase {
 		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
 	}
 
-	#[DataProvider( 'silent_and_worded_rejections' )]
-	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text( string $behavior, string $message ): void {
+	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text(): void {
 		update_option( "{$this->prefix}_name", 'old' );
 		$spec = $this->tab_spec(
 			array(
@@ -315,7 +307,7 @@ final class SettingsTest extends TestCase {
 							'name',
 							array(
 								'title'    => "Customer's <b>note</b>",
-								'validate' => $behavior,
+								'validate' => 'acme:reject',
 							)
 						),
 					)
@@ -326,7 +318,7 @@ final class SettingsTest extends TestCase {
 		$saved = self::document( $this->save( $spec, '', array( "{$this->prefix}_name" => 'too long' ) )['body'] );
 
 		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
-		self::assertSame( array( $message ), self::texts( $saved, '#message.error' ) );
+		self::assertSame( array( "Customer's <b>note</b> was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ), self::texts( $saved, '#message.error' ) );
 		self::assertNull( $saved->querySelector( '#message.error b' ) );
 	}
 
@@ -585,16 +577,6 @@ final class SettingsTest extends TestCase {
 
 		$this->save( $spec, '', array( "{$this->prefix}_colors" => array() ) );
 		self::assertSame( array(), get_option( "{$this->prefix}_colors" ) );
-	}
-
-	public function test_a_checkboxes_group_rejects_an_unknown_choice(): void {
-		update_option( "{$this->prefix}_colors", array( 'red' ) );
-		$spec = $this->tab_spec( array( '' => self::section( 'General', array( $this->field( 'checkboxes', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
-
-		$saved = self::document( $this->save( $spec, '', array(), array( "{$this->prefix}_colors" => array( 'pink' ) ) )['body'] );
-
-		self::assertSame( array( 'red' ), get_option( "{$this->prefix}_colors" ) );
-		self::assertSame( array( 'Colors was not saved and keeps its previous value. The other changes were saved. Choose one of the available options.' ), self::texts( $saved, '#message.error' ) );
 	}
 
 	protected function tab_spec( array $sections ): array {

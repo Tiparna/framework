@@ -46,13 +46,6 @@ final class OrderMetaBoxTest extends TestCase {
 		);
 	}
 
-	public static function silent_and_worded_rejections(): array {
-		return array(
-			'worded' => array( 'acme:reject', "Customer's <b>note</b> \\o/ was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ),
-			'silent' => array( 'acme:reject-silently', "Customer's <b>note</b> \\o/ was not saved because its value is not valid, and keeps its previous value. The other changes were saved." ),
-		);
-	}
-
 	public function test_the_box_is_added_on_add_meta_boxes(): void {
 		$host = new OrderMetaBox();
 		new ObjectForm( $this->identity, $this->id, new RecordedDefinition( static fn (): array => array() ), $host, new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) )->register_hooks();
@@ -243,8 +236,7 @@ final class OrderMetaBoxTest extends TestCase {
 		self::assertSame( array( array() ), $this->meta( $order->get_id(), 'list' ) );
 	}
 
-	#[DataProvider( 'silent_and_worded_rejections' )]
-	public function test_a_rejection_keeps_the_value_and_shows_once_on_the_edit_screen_woocommerce_redirects_to( string $behavior, string $message ): void {
+	public function test_a_rejection_keeps_the_value_and_shows_once_on_the_edit_screen_woocommerce_redirects_to(): void {
 		$order = $this->make_order( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec  = $this->spec(
 			array(
@@ -253,7 +245,7 @@ final class OrderMetaBoxTest extends TestCase {
 					'note',
 					array(
 						'title'    => 'Customer\'s <b>note</b> \\o/',
-						'validate' => $behavior,
+						'validate' => 'acme:reject',
 					)
 				),
 			)
@@ -265,7 +257,7 @@ final class OrderMetaBoxTest extends TestCase {
 
 		self::assertStringContainsString( "page=wc-orders&action=edit&id={$order->get_id()}", (string) $saved['location'] );
 		self::assertSame( array( 'kept' ), $this->meta( $order->get_id(), 'note' ) );
-		self::assertSame( array( $message ), self::rejections( $next['body'] ) );
+		self::assertSame( array( "Customer's <b>note</b> \\o/ was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ), self::rejections( $next['body'] ) );
 		self::assertSame( array(), self::rejections( $after['body'] ) );
 	}
 

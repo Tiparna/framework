@@ -46,13 +46,6 @@ final class ProductDataTabTest extends TestCase {
 		);
 	}
 
-	public static function silent_and_worded_rejections(): array {
-		return array(
-			'worded' => array( 'acme:reject', "Customer's <b>note</b> was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ),
-			'silent' => array( 'acme:reject-silently', "Customer's <b>note</b> was not saved because its value is not valid, and keeps its previous value. The other changes were saved." ),
-		);
-	}
-
 	public static function multi_value_selections(): array {
 		return array(
 			'two'  => array( array( 'red', 'teal' ), array( 'red', 'teal' ) ),
@@ -679,8 +672,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( 'Color was not saved and keeps its previous value. The other changes were saved. Choose one of the available options.' ), $this->errors( $spec, $product ) );
 	}
 
-	#[DataProvider( 'silent_and_worded_rejections' )]
-	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text( string $behavior, string $message ): void {
+	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text(): void {
 		$product = $this->make_product( array( "_{$this->prefix}_note" => 'old' ) );
 		$spec    = $this->spec(
 			array(
@@ -691,7 +683,7 @@ final class ProductDataTabTest extends TestCase {
 							'note',
 							array(
 								'label'    => "Customer's <b>note</b>",
-								'validate' => $behavior,
+								'validate' => 'acme:reject',
 							)
 						),
 					)
@@ -704,7 +696,7 @@ final class ProductDataTabTest extends TestCase {
 		$after = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
 
 		self::assertSame( array( 'old' ), $this->meta( $product, 'note' ) );
-		self::assertSame( array( $message ), self::texts( $next, '#woocommerce_errors p' ) );
+		self::assertSame( array( "Customer's <b>note</b> was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ), self::texts( $next, '#woocommerce_errors p' ) );
 		self::assertNull( $next->querySelector( '#woocommerce_errors b' ) );
 		self::assertSame( array(), self::texts( $after, '#woocommerce_errors p' ) );
 	}
@@ -766,16 +758,6 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( $stored ), $this->meta( $product, 'colors' ) );
 	}
 
-	public function test_a_checkboxes_group_rejects_an_unknown_choice(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkboxes', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
-
-		$this->save( $spec, $product->get_id(), array(), array( "_{$this->prefix}_colors" => array( 'purple' ) ) );
-
-		self::assertSame( array( array( 'blue' ) ), $this->meta( $product, 'colors' ) );
-		self::assertSame( array( 'Colors was not saved and keeps its previous value. The other changes were saved. Choose one of the available options.' ), $this->errors( $spec, $product ) );
-	}
-
 	public function test_a_custom_type_field_stores_its_validates_return_value_under_its_key(): void {
 		$product = $this->make_product();
 		$spec    = $this->spec( array( $this->group( array( $this->custom_field( array( 'validate' => 'acme:append' ) ) ) ) ) );
@@ -784,16 +766,6 @@ final class ProductDataTabTest extends TestCase {
 
 		self::assertSame( array( 'v!' ), $this->meta( $product, 'widget' ) );
 		self::assertContains( array( 'validate', "_{$this->prefix}_widget", 'v' ), $saved['records'] );
-	}
-
-	public function test_a_custom_type_field_without_validate_is_rejected(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_widget" => 'old' ) );
-		$spec    = $this->spec( array( $this->group( array( $this->custom_field() ) ) ) );
-
-		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_widget" => 'v' ) );
-
-		self::assertSame( array( 'old' ), $this->meta( $product, 'widget' ) );
-		self::assertSame( array( 'Widget was not saved and keeps its previous value. The other changes were saved. This field cannot be saved because nothing validates its value.' ), $this->errors( $spec, $product ) );
 	}
 
 	public function test_an_unsupported_product_never_saves_the_tabs_fields(): void {

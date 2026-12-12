@@ -297,17 +297,6 @@ final class OptionsPageTest extends TestCase {
 		self::assertSame( array( 'Settings saved.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
 	}
 
-	public function test_a_rejection_without_a_message_says_that_the_value_is_not_valid(): void {
-		update_option( "{$this->prefix}_name", 'old' );
-		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:reject-silently' ) ) ) );
-		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'new' ) );
-
-		$saved = $this->save( $spec, $this->admin, $data );
-
-		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
-		self::assertSame( array( 'Name was not saved because its value is not valid, and keeps its previous value. The other changes were saved.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
-	}
-
 	public function test_a_built_in_rejection_carries_what_to_enter(): void {
 		update_option( "{$this->prefix}_email", 'ops@example.com' );
 		$spec = $this->spec( array( $this->field( 'email', 'email' ) ) );

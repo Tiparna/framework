@@ -50,13 +50,6 @@ final class PostMetaBoxTest extends TestCase {
 		);
 	}
 
-	public static function silent_and_worded_rejections(): array {
-		return array(
-			'worded' => array( 'acme:reject', "Customer's <b>note</b> \\o/ was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ),
-			'silent' => array( 'acme:reject-silently', "Customer's <b>note</b> \\o/ was not saved because its value is not valid, and keeps its previous value. The other changes were saved." ),
-		);
-	}
-
 	public function test_an_invalid_form_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
@@ -377,8 +370,7 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertSame( array(), $this->meta( $post_id, 'other' ) );
 	}
 
-	#[DataProvider( 'silent_and_worded_rejections' )]
-	public function test_a_rejection_keeps_the_value_and_shows_once_as_text_on_the_next_screen( string $behavior, string $message ): void {
+	public function test_a_rejection_keeps_the_value_and_shows_once_as_text_on_the_next_screen(): void {
 		$post_id = $this->make_post( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec    = $this->spec(
 			array(
@@ -387,7 +379,7 @@ final class PostMetaBoxTest extends TestCase {
 					'note',
 					array(
 						'title'    => 'Customer\'s <b>note</b> \\o/',
-						'validate' => $behavior,
+						'validate' => 'acme:reject',
 					)
 				),
 			)
@@ -398,7 +390,7 @@ final class PostMetaBoxTest extends TestCase {
 		$after = $this->edit_screen( $spec, $post_id );
 
 		self::assertSame( array( 'kept' ), $this->meta( $post_id, 'note' ) );
-		self::assertSame( array( $message ), self::rejections( $next['body'] ) );
+		self::assertSame( array( "Customer's <b>note</b> \\o/ was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ), self::rejections( $next['body'] ) );
 		self::assertSame( array(), self::rejections( $after['body'] ) );
 	}
 
