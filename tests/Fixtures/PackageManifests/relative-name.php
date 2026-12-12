@@ -2,6 +2,6 @@
 
 namespace DeepWebSolutions\Framework;
 
-function make_options_page(): Settings\AdminPage\OptionsPage {
-	return new Settings\AdminPage\OptionsPage();
+function make_options_page(): Settings\Option\OptionsPage {
+	return new Settings\Option\OptionsPage();
 }

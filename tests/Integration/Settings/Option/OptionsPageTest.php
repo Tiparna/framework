@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Settings\AdminPage;
+namespace DeepWebSolutions\Framework\Tests\Integration\Settings\Option;
 
-use DeepWebSolutions\Framework\Settings\AdminPage\OptionsPage;
+use DeepWebSolutions\Framework\Settings\Option\OptionsPage;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;

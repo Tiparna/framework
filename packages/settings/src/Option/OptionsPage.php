@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Settings\AdminPage;
+namespace DeepWebSolutions\Framework\Settings\Option;
 
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Core\Storage\StoredData;

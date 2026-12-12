@@ -202,7 +202,7 @@ final class PackageManifestsTest extends TestCase {
 	public function test_a_namespace_relative_name_resolves_against_its_namespace(): void {
 		$file = \dirname( __DIR__ ) . '/Fixtures/PackageManifests/relative-name.php';
 
-		self::assertContains( 'DeepWebSolutions\\Framework\\Settings\\AdminPage\\OptionsPage', self::referenced_names( $file ) );
+		self::assertContains( 'DeepWebSolutions\\Framework\\Settings\\Option\\OptionsPage', self::referenced_names( $file ) );
 	}
 
 	protected static function misplaced_classes( string $directory, string $prefix ): array {

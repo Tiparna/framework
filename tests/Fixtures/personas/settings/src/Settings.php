@@ -2,7 +2,7 @@
 
 namespace Acme\PersonaSettings;
 
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\AdminPage\OptionsPageDefinitionInterface;
+use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
