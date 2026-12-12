@@ -58,7 +58,7 @@ final class Plugin {
 		AdminNotices::class,
 		ProductData::class,
 		Exports::class,
-		Reports\Reports::class,
+		Report\Reports::class,
 		FaultInjector::class,
 	);
 

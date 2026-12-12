@@ -30,7 +30,7 @@ final class ConsumerABootTest extends TestCase {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
 		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
-		self::assertSame( array( 'Acme\\ConsumerA\\Reports\\Reports', 'Acme\\ConsumerA\\FaultInjector' ), $request['records']['consumer_a']['skipped'] );
+		self::assertSame( array( 'Acme\\ConsumerA\\Report\\Reports', 'Acme\\ConsumerA\\FaultInjector' ), $request['records']['consumer_a']['skipped'] );
 		self::assertFalse( $request['records']['reports_page_class'] );
 	}
 

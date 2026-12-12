@@ -14,7 +14,7 @@ final class ConsumersCoexistenceTest extends TestCase {
 	use InstallsConsumersTrait;
 
 	protected const array SKIPPED = array(
-		'consumer_a' => array( 'Acme\\ConsumerA\\Reports\\Reports', 'Acme\\ConsumerA\\FaultInjector' ),
+		'consumer_a' => array( 'Acme\\ConsumerA\\Report\\Reports', 'Acme\\ConsumerA\\FaultInjector' ),
 		'consumer_b' => array(),
 	);
 
