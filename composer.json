@@ -40,7 +40,7 @@
 		"ahegyes/wordpress-configs": "^2.0",
 		"automattic/jetpack-changelogger": "^7",
 		"composer/semver": "^3.4",
-		"johnpbloch/wordpress-core": "^7.1",
+		"johnpbloch/wordpress-core": "^7.2",
 		"nikic/php-parser": "^5",
 		"php-di/php-di": "^7.1.1",
 		"php-stubs/woocommerce-stubs": "^11.3",

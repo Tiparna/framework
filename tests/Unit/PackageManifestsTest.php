@@ -34,17 +34,17 @@ final class PackageManifestsTest extends TestCase {
 		),
 		'core'        => array(
 			'branch-alias' => array( 'dev-trunk' => '2.x-dev' ),
-			'requires-wp'  => '7.1',
+			'requires-wp'  => '7.2',
 		),
 		'settings'    => array(
 			'branch-alias' => array( 'dev-trunk' => '2.x-dev' ),
-			'requires-wp'  => '7.1',
+			'requires-wp'  => '7.2',
 		),
 		'woocommerce' => array(
 			'branch-alias'     => array( 'dev-trunk' => '2.x-dev' ),
 			'requires-plugins' => array( 'woocommerce' ),
 			'requires-wc'      => '11.3',
-			'requires-wp'      => '7.1',
+			'requires-wp'      => '7.2',
 		),
 	);
 

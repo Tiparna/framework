@@ -177,7 +177,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "d44c1620202b9c0bcfba1cd6afd8791327a3523e"
+                "reference": "5c2b67008e5dff1de5734d2b971d47051ab79d1b"
             },
             "require": {
                 "ahegyes/wp-framework-bootstrap": "^2.0",
@@ -194,7 +194,7 @@
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
                 },
-                "requires-wp": "7.1",
+                "requires-wp": "7.2",
                 "scoping-text-domain": "wp-framework"
             },
             "autoload": {

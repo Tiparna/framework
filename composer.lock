@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b07efed353be0b2cb46c91d377ab7025",
+    "content-hash": "648276f5a54964770c7573101920108d",
     "packages": [
         {
             "name": "ahegyes/wp-framework-bootstrap",
@@ -40,7 +40,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "4005b52ff3fca827e0a93d6452a30a77753b3a27"
+                "reference": "4eec459e282f0a1b113c3e8c918af246c67d4433"
             },
             "require": {
                 "ahegyes/wp-framework-bootstrap": "^2.0",
@@ -57,7 +57,7 @@
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
                 },
-                "requires-wp": "7.1",
+                "requires-wp": "7.2",
                 "scoping-text-domain": "wp-framework"
             },
             "autoload": {
@@ -81,7 +81,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/settings",
-                "reference": "871caa27457eb493745a7d2e95bf01930bbe087b"
+                "reference": "176c2f98385b7a98ec8fbdb751e1db3c82c7764a"
             },
             "require": {
                 "ahegyes/wp-framework-core": "^2.0",
@@ -92,7 +92,7 @@
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
                 },
-                "requires-wp": "7.1",
+                "requires-wp": "7.2",
                 "scoping-text-domain": "wp-framework"
             },
             "autoload": {
@@ -148,7 +148,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/woocommerce",
-                "reference": "824d11020a708f10f57e37ebe7b944bcdcba5c86"
+                "reference": "2c5f06c2ce446fd7fa2ed3663bf7ff09803f86ff"
             },
             "require": {
                 "ahegyes/wp-framework-settings": "^2.0",
@@ -159,7 +159,7 @@
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
                 },
-                "requires-wp": "7.1",
+                "requires-wp": "7.2",
                 "requires-wc": "11.3",
                 "requires-plugins": [
                     "woocommerce"

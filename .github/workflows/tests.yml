@@ -71,15 +71,10 @@ jobs:
       fail-fast: false
       matrix:
         wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-        # WordPress 7.2 has a branch and no release, so the version API offers none of its code.
-        include:
-          - wp: 7.2-branch
-            core: WordPress/WordPress#7.2-branch
     uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
     with:
       php-version: '8.5'
       wp-version: ${{ matrix.wp }}
-      wp-env-core: ${{ matrix.core }}
       composer-script: 'test:integration:run'
       wp-env-config-file: '.wp-env.tests.json'
 
@@ -90,15 +85,10 @@ jobs:
       fail-fast: false
       matrix:
         wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-        # WordPress 7.2 has a branch and no release, so the version API offers none of its code.
-        include:
-          - wp: 7.2-branch
-            core: WordPress/WordPress#7.2-branch
     uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
     with:
       php-version: '8.5'
       wp-version: ${{ matrix.wp }}
-      wp-env-core: ${{ matrix.core }}
       composer-script: 'test:integration:multisite:run'
       wp-env-config-file: '.wp-env.multisite.json'
 
@@ -109,16 +99,11 @@ jobs:
       fail-fast: false
       matrix:
         wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-        # WordPress 7.2 has a branch and no release, so the version API offers none of its code.
-        include:
-          - wp: 7.2-branch
-            core: WordPress/WordPress#7.2-branch
     uses: ahegyes/wordpress-configs/.github/workflows/reusable-playwright-e2e.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
     with:
       artifact-slug: wp-${{ matrix.wp }}
       php-version: '8.5'
       wp-version: ${{ matrix.wp }}
-      wp-env-core: ${{ matrix.core }}
       build-script: ''
       wp-env-config-file: '.wp-env.tests.json'
 
