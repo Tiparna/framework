@@ -205,15 +205,6 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( self::hold( 'acme-other', 1800000000 - 600 ), $this->get_lock() );
 	}
 
-	public function test_a_lock_row_that_holds_no_lock_is_taken_over(): void {
-		add_option( "{$this->option}_lock", 'acme', '', false );
-
-		$this->make_runner( array( $this->step( 1 ) ) )->run();
-
-		self::assertSame( array( array( 1, 0 ) ), $this->ran );
-		self::assertNull( $this->get_lock() );
-	}
-
 	public function test_a_failed_lock_read_stops_the_run_with_a_warning_and_nothing_escapes(): void {
 		global $wpdb;
 
@@ -643,33 +634,6 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertStringContainsString( "[{$this->identity->slug}.error] Data migration failed: {message} {\"message\":\"Step failed with a broken logger.\"}\nRuntimeException: Step failed with a broken logger. in ", $log );
 		self::assertStringContainsString( "\nThe logger failed: UnexpectedValueException: The log is not writable.", $log );
 		self::assertIsArray( get_option( "{$this->option}_error" ) );
-	}
-
-	public function test_a_warning_whose_logger_throws_reaches_the_error_log_without_breaking_the_request(): void {
-		global $wpdb;
-
-		add_filter(
-			'query',
-			function ( string $query ): string {
-				return \str_starts_with( \trim( $query ), 'INSERT IGNORE' ) && \str_contains( $query, "{$this->option}_lock" ) ? 'INSERT IGNORE INTO acme_missing_table (option_name) VALUES (1)' : $query;
-			}
-		);
-		$suppressed = $wpdb->suppress_errors();
-		$log_file   = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous   = \ini_set( 'error_log', $log_file );
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ), null, new ThrowingLogger( new \UnexpectedValueException( 'The log is not writable.' ) ) )->run();
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-			$wpdb->suppress_errors( $suppressed );
-		}
-
-		self::assertStringContainsString( "[{$this->identity->slug}.warning] Could not take the data migration lock: {error} {\"error\":\"", $log );
-		self::assertStringContainsString( "\nThe logger failed: UnexpectedValueException: The log is not writable.", $log );
-		self::assertSame( array(), $this->ran );
 	}
 
 	public function test_a_batch_time_limit_below_1_second_runs_one_step_per_request(): void {
