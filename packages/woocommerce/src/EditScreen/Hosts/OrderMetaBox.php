@@ -3,7 +3,7 @@
 namespace DeepWebSolutions\Framework\WooCommerce\EditScreen\Hosts;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
-use DeepWebSolutions\Framework\Settings\EditScreen\Hosts\PostMetaBox;
+use DeepWebSolutions\Framework\Settings\EditScreen\FormRows;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormHostInterface;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
@@ -101,7 +101,7 @@ final class OrderMetaBox implements ObjectFormHostInterface {
 	 */
 	#[\Override]
 	public function has_paragraph_rows(): bool {
-		return new PostMetaBox( array() )->has_paragraph_rows();
+		return false;
 	}
 
 	/**
@@ -112,7 +112,7 @@ final class OrderMetaBox implements ObjectFormHostInterface {
 	 */
 	#[\Override]
 	public function render_rows( string $title, array $rows ): void {
-		new PostMetaBox( array() )->render_rows( $title, $rows );
+		FormRows::render_stacked( $rows ); // The box's own title shows the form's title.
 	}
 
 	// endregion

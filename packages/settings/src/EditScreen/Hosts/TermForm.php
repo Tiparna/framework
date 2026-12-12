@@ -2,7 +2,7 @@
 
 namespace DeepWebSolutions\Framework\Settings\EditScreen\Hosts;
 
-use DeepWebSolutions\Framework\Settings\EditScreen\FormTable;
+use DeepWebSolutions\Framework\Settings\EditScreen\FormRows;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormHostInterface;
 use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
@@ -107,7 +107,7 @@ final class TermForm implements ObjectFormHostInterface {
 	 */
 	#[\Override]
 	public function render_rows( string $title, array $rows ): void {
-		FormTable::render_rows( $title, $rows );
+		FormRows::render_table( $title, $rows );
 	}
 
 	// endregion
