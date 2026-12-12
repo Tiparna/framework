@@ -25,16 +25,14 @@ final class WooCommerceLogger extends AbstractLogger {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PluginIdentity            $identity  The identity of the plugin, whose slug is the source that files every record under it in WooCommerce's log.
-	 * @param   string|null               $threshold Optional. The lowest level to log, which replaces the default of warning, or of every level under WP_DEBUG. Default is null.
-	 * @param   \WC_Logger_Interface|null $logger    Optional. The WooCommerce logger to write to. Default is null, which resolves WooCommerce's logger on the first record, so construction never needs WooCommerce. The error log fallback follows WooCommerce's logging settings, whichever logger is given.
+	 * @param   PluginIdentity $identity  The identity of the plugin, whose slug is the source that files every record under it in WooCommerce's log.
+	 * @param   string|null    $threshold Optional. The lowest level to log, which replaces the default of warning, or of every level under WP_DEBUG. Default is null.
 	 *
 	 * @throws  PsrInvalidArgumentException Thrown when the threshold is not a PSR-3 level.
 	 */
 	public function __construct(
 		protected PluginIdentity $identity,
-		?string $threshold = null,
-		protected ?\WC_Logger_Interface $logger = null
+		?string $threshold = null
 	) {
 		parent::__construct( $threshold );
 	}
@@ -85,9 +83,10 @@ final class WooCommerceLogger extends AbstractLogger {
 			}
 		}
 
-		$message        = self::interpolate( (string) $message, $context );
-		$this->logger ??= \function_exists( 'wc_get_logger' ) ? wc_get_logger() : null;
-		$this->logger?->log( $level, $message, array( 'source' => $this->identity->slug ) + $encoded );
+		$message = self::interpolate( (string) $message, $context );
+		if ( \function_exists( 'wc_get_logger' ) ) { // Resolved on each record, so constructing the logger never needs WooCommerce.
+			wc_get_logger()->log( $level, $message, array( 'source' => $this->identity->slug ) + $encoded );
+		}
 
 		if ( $severity < self::SEVERITIES[ PsrLogLevel::ERROR ] ) {
 			return;

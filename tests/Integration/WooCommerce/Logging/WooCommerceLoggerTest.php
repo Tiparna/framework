@@ -4,6 +4,7 @@ namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Logging;
 
 use Automattic\WooCommerce\Internal\Admin\Logging\LogHandlerFileV2;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
+use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesLogMessagesTrait;
 use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
@@ -16,6 +17,7 @@ use Psr\Log\LogLevel as PsrLogLevel;
 #[CoversClass( WooCommerceLogger::class )]
 final class WooCommerceLoggerTest extends TestCase {
 	use CapturesErrorLogTrait;
+	use IsolatesHooksTrait;
 	use ProvidesLogMessagesTrait;
 
 	protected \WC_Log_Handler_Interface $handler;
@@ -33,6 +35,7 @@ final class WooCommerceLoggerTest extends TestCase {
 				return true;
 			}
 		};
+		add_filter( 'woocommerce_register_log_handlers', fn (): array => array( $this->handler ) );
 	}
 
 	#[\Override]
@@ -136,7 +139,7 @@ final class WooCommerceLoggerTest extends TestCase {
 	public function test_an_exception_context_value_that_is_not_a_throwable_reaches_woocommerce_unchanged_and_the_error_log_without_a_trace(): void {
 		$this->logger()->error( 'Warm-up failed.', array( 'exception' => null ) );
 		update_option( 'woocommerce_logs_logging_enabled', 'no' );
-		$this->logger( null, 'acme', false )->error( 'Warm-up failed again.', array( 'exception' => 'Cache is cold.' ) );
+		$this->logger()->error( 'Warm-up failed again.', array( 'exception' => 'Cache is cold.' ) );
 
 		self::assertSame( array( 'exception' => null ), \array_intersect_key( $this->handler->records[0][2], array( 'exception' => true ) ) );
 		self::assertStringEndsWith( '[acme.error] Warm-up failed again.' . \PHP_EOL, $this->read_error_log() );
@@ -178,7 +181,7 @@ final class WooCommerceLoggerTest extends TestCase {
 		update_option( $option, $value );
 		$exception = new \RuntimeException( 'Gateway timed out.' );
 
-		$this->logger( null, 'acme', false )->error(
+		$this->logger()->error(
 			'Payment {id} failed.',
 			array(
 				'id'        => 7,
@@ -197,14 +200,13 @@ final class WooCommerceLoggerTest extends TestCase {
 	public function test_a_record_below_error_never_reaches_the_error_log(): void {
 		update_option( 'woocommerce_logs_logging_enabled', 'no' );
 
-		$this->logger( null, 'acme', false )->warning( 'Cache is cold.' );
+		$this->logger()->warning( 'Cache is cold.' );
 
 		self::assertStringNotContainsString( 'Cache is cold.', $this->read_error_log() );
 	}
 
-	// WooCommerce's own logger applies its logging switch and threshold, unless the test pins the threshold to keep every record.
-	protected function logger( ?string $threshold = null, string $source = 'acme', bool $keep_everything = true ): WooCommerceLogger {
-		return new WooCommerceLogger( new PluginIdentity( __FILE__, $source, 'acme' ), $threshold, new \WC_Logger( array( $this->handler ), $keep_everything ? PsrLogLevel::DEBUG : null ) );
+	protected function logger( ?string $threshold = null, string $source = 'acme' ): WooCommerceLogger {
+		return new WooCommerceLogger( new PluginIdentity( __FILE__, $source, 'acme' ), $threshold );
 	}
 
 	protected function messages(): array {
