@@ -313,6 +313,7 @@ final class Forms {
 			if ( ! self::is_group( $field ) ) {
 				$row['label_for'] = $row['id'];
 			}
+
 			$rows[] = $row;
 		}
 
@@ -605,6 +606,7 @@ final class Forms {
 		if ( 'checkbox' !== $field['type'] && '' !== ( $field['desc'] ?? '' ) ) {
 			$help[ "$id.description" ] = $field['desc'];
 		}
+
 		if ( \is_string( $field['desc_tip'] ?? null ) && '' !== $field['desc_tip'] ) {
 			$help[ "$id.help" ] = $field['desc_tip'];
 		}
@@ -744,9 +746,11 @@ final class Forms {
 		if ( ! \is_null( $min ) && self::compare_numbers( $number, $min ) < 0 ) {
 			return self::reject( 'number_below_min', $min );
 		}
+
 		if ( ! \is_null( $max ) && self::compare_numbers( $number, $max ) > 0 ) {
 			return self::reject( 'number_above_max', $max );
 		}
+
 		if ( 'any' === \strtolower( $attributes['step'] ) ) {
 			return $number;
 		}
@@ -798,6 +802,7 @@ final class Forms {
 		if ( '' === \trim( $digits, '0' ) ) {
 			return '0';
 		}
+
 		if ( 0.0 === (float) $text ) { // Digits a float rounds to zero would take an exponent's worth of zeros to write out.
 			return null;
 		}
@@ -898,6 +903,7 @@ final class Forms {
 			if ( ! self::is_text( $choice ) ) {
 				return self::reject( 'invalid_value' );
 			}
+
 			$choices[] = (string) $choice;
 		}
 

@@ -140,6 +140,7 @@ final class OptionsPage {
 				add_filter( "pre_update_option_{$field['id']}", array( $this, 'sanitize_submission' ), 10, 3 );
 			}
 		}
+
 		add_filter( "option_page_capability_$group", array( $this, 'get_capability' ) );
 	}
 
@@ -203,6 +204,7 @@ final class OptionsPage {
 		if ( 'options-general.php' !== $page['parent_slug'] ) { // WordPress core prints the settings errors on the pages under Settings itself.
 			settings_errors();
 		}
+
 		if ( \is_null( $tab ) ) {
 			echo '</div>';
 			return;
@@ -215,6 +217,7 @@ final class OptionsPage {
 				echo $link['slug'] === $tab['slug'] ? "<a href=\"$url\" class=\"nav-tab nav-tab-active\" aria-current=\"page\">" : "<a href=\"$url\" class=\"nav-tab\">"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The URL is escaped.
 				echo esc_html( $link['title'] ) . '</a>';
 			}
+
 			echo '</nav>';
 		}
 
@@ -317,6 +320,7 @@ final class OptionsPage {
 					if ( ! \is_null( $id ) ) {
 						Forms::check_helper_id( $id );
 					}
+
 					$kept = \is_null( $id ) || \str_starts_with( $id, "{$this->identity->prefix}_" );
 				} catch ( InvalidArgumentException ) {
 					$kept = false;
