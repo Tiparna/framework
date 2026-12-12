@@ -108,7 +108,7 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	/**
 	 * Returns the section's fields, built on first request, and hooks the section to own and save them.
 	 *
-	 * WooCommerce asks only the section its registry accepted, so a section refused for a taken id never claims the other section's fields.
+	 * WooCommerce asks only the section its registry accepted, so a section refused for a taken id never claims the other section's fields. The section hooks under the id of the tab WooCommerce passes, which its registry may have normalized from the one declared.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -119,8 +119,8 @@ final class SettingsSection extends WooCommerceSettingsSection {
 	 */
 	#[\Override]
 	public function get_settings( \WC_Settings_Page $parent_page ): array {
-		$this->owner->register_hooks( $this->get_parent_page_id() );
-		return $this->fields ??= $this->definition->get_section_fields( $this->get_parent_page_id(), $this->id );
+		$this->owner->register_hooks( $parent_page->get_id() );
+		return $this->fields ??= $this->definition->get_section_fields( $parent_page->get_id(), $this->id );
 	}
 
 	// endregion

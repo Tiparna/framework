@@ -180,11 +180,19 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( 'via rest' ), \array_column( \array_filter( (array) $listed->get_data(), fn ( array $setting ): bool => "{$this->prefix}_name" === $setting['id'] ), 'value' ) );
 	}
 
-	public function test_a_registered_section_renders_under_its_parent_tab_and_saves_its_fields(): void {
+	public static function products_tab_spellings(): array {
+		return array(
+			'as-woocommerce-keys-it' => array( 'products' ),
+			'capitalized'            => array( 'Products' ),
+		);
+	}
+
+	#[DataProvider( 'products_tab_spellings' )]
+	public function test_a_registered_section_renders_under_its_parent_tab_and_saves_its_fields( string $tab ): void {
 		$spec = array(
 			'section' => array(
 				'id'     => $this->prefix,
-				'tab'    => 'products',
+				'tab'    => $tab,
 				'label'  => 'Acme',
 				'fields' => array( $this->field( 'text', 'name', array( 'validate' => 'acme:append' ) ) ),
 			),
