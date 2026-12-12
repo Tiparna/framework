@@ -21,7 +21,6 @@ updates:
       day: monday
       time: '06:00'
       timezone: UTC
-    open-pull-requests-limit: 5
     cooldown:
       default-days: 7
     groups:
@@ -37,7 +36,6 @@ updates:
       day: monday
       time: '06:00'
       timezone: UTC
-    open-pull-requests-limit: 5
     cooldown:
       default-days: 7
     groups:
@@ -53,7 +51,6 @@ updates:
       day: monday
       time: '06:00'
       timezone: UTC
-    open-pull-requests-limit: 5
     cooldown:
       default-days: 7
     groups:
