@@ -11,6 +11,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
+use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
@@ -48,6 +49,7 @@ final class MigrationRunnerTest extends TestCase {
 	use CapturesErrorLogTrait;
 	use CreatesUsersTrait;
 	use DispatchesScheduledHooksTrait;
+	use InterceptsQueriesTrait;
 	use IsolatesHooksTrait;
 	use MigrationFixturesTrait;
 	use RendersAdminScreensTrait;
@@ -210,15 +212,8 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_failed_lock_read_stops_the_run_with_a_warning_and_nothing_escapes(): void {
 		global $wpdb;
 
-		add_filter( 'query', fn ( string $query ): string => \str_starts_with( \trim( $query ), 'SELECT option_value' ) && \str_contains( $query, "'{$this->option}_lock'" ) ? 'SELECT option_value FROM acme_missing_table' : $query );
-		$suppressed = $wpdb->suppress_errors();
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ) )->run();
-		} finally {
-			remove_all_filters( 'query' );
-			$wpdb->suppress_errors( $suppressed );
-		}
+		$this->fail_queries( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = '{$this->option}_lock'" );
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array(), $this->ran );
 		self::assertSame( array( 'warning' ), \array_column( $this->logger->records, 0 ) );
@@ -228,15 +223,8 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_failed_unlock_logs_a_warning_and_leaves_the_lock_to_expire(): void {
 		global $wpdb;
 
-		add_filter( 'query', fn ( string $query ): string => \str_starts_with( \trim( $query ), 'DELETE' ) && \str_contains( $query, "'{$this->option}_lock'" ) ? 'DELETE FROM acme_missing_table' : $query );
-		$suppressed = $wpdb->suppress_errors();
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ) )->run();
-		} finally {
-			remove_all_filters( 'query' );
-			$wpdb->suppress_errors( $suppressed );
-		}
+		$this->fail_queries( "DELETE FROM `{$wpdb->options}` WHERE option_name = '{$this->option}_lock'" );
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array( array( 1, 0 ) ), $this->ran );
 		self::assertSame( array( 'warning' ), \array_column( $this->logger->records, 0 ) );
@@ -247,19 +235,8 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_failed_revision_read_stops_the_run_with_an_error(): void {
 		global $wpdb;
 
-		add_filter(
-			'query',
-			function ( string $query ): string {
-				return \str_starts_with( \trim( $query ), 'SELECT option_value' ) && \str_contains( $query, "'$this->option'" ) ? 'SELECT option_value FROM acme_missing_table' : $query;
-			}
-		);
-		$suppressed = $wpdb->suppress_errors();
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ) )->run();
-		} finally {
-			$wpdb->suppress_errors( $suppressed );
-		}
+		$this->fail_queries( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = '{$this->option}'" );
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array(), $this->ran );
 		$error = get_option( "{$this->option}_error" );
