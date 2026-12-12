@@ -41,6 +41,25 @@ final class ErrorLogLoggerTest extends TestCase {
 		self::assertStringContainsString( "[acme.$level] Cache acme is cold.", (string) \file_get_contents( $this->log_file ) );
 	}
 
+	#[DataProvider( 'thresholds' )]
+	public function test_a_threshold_replaces_the_wp_debug_default( string $threshold, array $logged ): void {
+		$logger = new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ), $threshold );
+
+		foreach ( \array_keys( self::levels() ) as $level ) {
+			$logger->log( $level, 'Cache is cold.' );
+		}
+
+		\preg_match_all( '/\[acme\.(\w+)\] Cache is cold\./', (string) \file_get_contents( $this->log_file ), $matches );
+		self::assertSame( $logged, $matches[1] );
+	}
+
+	public function test_a_threshold_psr_3_does_not_define_is_rejected(): void {
+		$this->expectException( PsrInvalidArgumentException::class );
+		$this->expectExceptionMessage( "Log level 'verbose' is not a PSR-3 level." );
+
+		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ), 'verbose' );
+	}
+
 	#[DataProvider( 'levels' )]
 	public function test_every_record_fires_query_monitors_action_for_its_level( string $level ): void {
 		$received = array();
