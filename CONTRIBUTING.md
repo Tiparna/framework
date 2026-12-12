@@ -47,6 +47,6 @@ composer changelog:write
 
 Pushing the tag `v<version>` on that commit splits it to every mirror, where consumers' `vcs` repositories find the release.
 
-## WooCommerce floor
+## Floors
 
-The woocommerce package tracks the newest stable WooCommerce release until a tag. Raising the floor moves, in one commit, the manifest's `extra.requires-wc`, the root's `wp-plugin/woocommerce` constraint, the root's and the fixtures' `php-stubs/woocommerce-stubs` constraints, the fixtures' `WC requires at least` and `WC tested up to` headers, and the locks.
+A floor raise, of `require.php`, `extra.requires-wp` or `extra.requires-wc`, lands in one commit with every constraint, header, README block, test and lock that names the version.
