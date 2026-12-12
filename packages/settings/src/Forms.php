@@ -7,7 +7,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Renders the controls of field arrays, sanitizes their submissions and names their rejections, for every settings helper and object form.
+ * Holds the form contract every settings helper and object form shares: the grammar of a form's id, the controls of its field arrays, the sanitizing of their submissions, the naming of their rejections and the preparation of their rows.
  *
  * A field array is a WooCommerce settings array whose title the host prints as the row label. Keys are added to the shape, never repurposed.
  *
