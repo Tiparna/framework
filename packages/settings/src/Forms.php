@@ -724,9 +724,6 @@ final class Forms {
 	 * @return  string|\WP_Error
 	 */
 	protected static function sanitize_number( array $field, mixed $raw ): string|\WP_Error {
-		if ( \is_float( $raw ) && ! \is_finite( $raw ) ) {
-			return self::reject( 'invalid_number' );
-		}
 		if ( ! self::is_text( $raw ) ) {
 			return self::reject( 'invalid_value' );
 		}
