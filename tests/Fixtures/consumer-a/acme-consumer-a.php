@@ -38,25 +38,8 @@ define( 'ACME_CA_FILE', __FILE__ );
 require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so its restrictions also hold below the floors and on an incomplete build.
 Acme\ConsumerA\Safeguards::register();
 
-try {
-	$acme_ca_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
-	if ( ! is_readable( $acme_ca_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
-		throw new RuntimeException( 'The bootstrap package is missing.' );
-	}
-
-	require_once $acme_ca_bootstrap;
-	Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-	if ( ! Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
-		return;
-	}
-
-	require_once __DIR__ . '/vendor/autoload.php';
-	require_once __DIR__ . '/functions.php';
-} catch ( Throwable $error ) { // PHP throws an Error for a missing required file, so an incomplete build lands here.
-	if ( function_exists( 'wp_get_environment_type' ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
-		throw $error;
-	}
-
+$acme_ca_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+if ( ! is_readable( $acme_ca_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
 	add_action(
 		'all_admin_notices',
 		static function (): void {
@@ -65,4 +48,14 @@ try {
 			}
 		}
 	);
+	return;
 }
+
+require_once $acme_ca_bootstrap;
+Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
+	return;
+}
+
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/functions.php';
