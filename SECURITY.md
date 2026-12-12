@@ -6,15 +6,7 @@ Report it privately through [GitHub's security advisory form](https://github.com
 
 ## Supported versions
 
-Only the latest release line of each package receives security updates:
-
-| Package                            | Supported version |
-| ---------------------------------- | ----------------- |
-| `ahegyes/wp-framework-bootstrap`   | latest 2.x        |
-| `ahegyes/wp-framework-shared`      | latest 2.x        |
-| `ahegyes/wp-framework-core`        | latest 2.x        |
-| `ahegyes/wp-framework-settings`    | latest 2.x        |
-| `ahegyes/wp-framework-woocommerce` | latest 2.x        |
+Only the latest release of the current major version receives security updates. The five packages release together under one version.
 
 Older minor releases may receive critical fixes at the maintainer's discretion.
 
