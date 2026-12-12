@@ -12,8 +12,8 @@ use Acme\ConsumerA\Options;
 use Acme\ConsumerA\Plugin;
 use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
 use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\Uninstall\Uninstaller;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\WooCommerce\Uninstall\MetaTypes;
+use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
+use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\WooCommerce\Uninstallation\MetaTypes;
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 

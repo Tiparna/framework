@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Uninstall;
+namespace DeepWebSolutions\Framework\Tests\Integration\Core\Uninstallation;
 
-use DeepWebSolutions\Framework\Core\Uninstall\Uninstaller;
+use DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;

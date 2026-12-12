@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce\Uninstall;
+namespace DeepWebSolutions\Framework\WooCommerce\Uninstallation;
 
 \defined( 'ABSPATH' ) || exit;
 

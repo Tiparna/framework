@@ -6,8 +6,8 @@
  */
 
 use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Uninstall\Uninstaller;
-use DeepWebSolutions\Framework\WooCommerce\Uninstall\MetaTypes;
+use DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
+use DeepWebSolutions\Framework\WooCommerce\Uninstallation\MetaTypes;
 
 require_once dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 
