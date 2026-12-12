@@ -36,4 +36,8 @@ trait MigrationFixturesTrait {
 	protected function get_lock(): mixed {
 		return OptionRows::get( "{$this->option}_lock" )?->value;
 	}
+
+	protected function age_lock(): void {
+		update_option( "{$this->option}_lock", array( 'time' => \time() - 601 ) + $this->get_lock(), false );
+	}
 }
