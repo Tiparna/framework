@@ -27,13 +27,13 @@ abstract readonly class AbstractValueObject implements ValueObjectInterface {
 	// region HELPERS
 
 	/**
-	 * Returns whether two property values are equal, comparing dates by instant and value objects of one class through their own equals().
+	 * Returns whether two values are equal, recursing into arrays.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   mixed $value The property's value on this object.
-	 * @param   mixed $other The property's value on the other object.
+	 * @param   mixed $value The value on this object.
+	 * @param   mixed $other The value on the other object.
 	 *
 	 * @return  bool
 	 */
