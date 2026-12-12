@@ -206,6 +206,20 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( array( 'validate', "{$this->prefix}_name", 'v' ) ), $saved['records'] );
 	}
 
+	public function test_a_field_in_a_section_with_a_numeric_id_round_trips_through_woocommerces_rest_api(): void {
+		$this->add_tab_in_process(
+			array(
+				''     => $this->in_process_section( array( $this->field( 'text', 'name' ) ) ),
+				'2025' => $this->in_process_section( array( $this->field( 'text', 'year' ) ) ),
+			)
+		);
+
+		$updated = $this->rest( 'PUT', "/wc/v3/settings/$this->prefix/{$this->prefix}_year", array( 'value' => 'via rest' ) );
+
+		self::assertSame( 200, $updated->get_status() );
+		self::assertSame( 'via rest', get_option( "{$this->prefix}_year" ) );
+	}
+
 	public function test_a_registered_section_builds_its_fields_once_from_its_tab_and_id(): void {
 		$definition = $this->fields_definition( array( $this->field( 'text', 'name' ) ) );
 		$section    = new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $definition );

@@ -116,7 +116,7 @@ final class SettingsTab extends \WC_Settings_Page {
 	 */
 	#[\Override]
 	protected function get_settings_for_section_core( $section_id ): array {
-		$section_id = \is_string( $section_id ) ? $section_id : '';
+		$section_id = \is_int( $section_id ) || \is_string( $section_id ) ? (string) $section_id : ''; // WooCommerce's REST registrar passes get_sections()' keys, which PHP holds as integers for ids such as '2025'.
 		if ( ! isset( $this->sections[ $section_id ] ) ) {
 			return parent::get_settings_for_section_core( $section_id );
 		}
