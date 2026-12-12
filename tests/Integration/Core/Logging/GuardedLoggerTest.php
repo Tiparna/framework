@@ -32,7 +32,7 @@ final class GuardedLoggerTest extends TestCase {
 	public function test_a_record_passes_to_the_wrapped_logger_unchanged_and_skips_the_error_log(): void {
 		$inner = new RecordingLogger();
 
-		new GuardedLogger( $inner, new PluginIdentity( __FILE__, 'acme', 'acme' ) )->log( PsrLogLevel::INFO, 'Cache {name} is cold.', array( 'name' => 'acme' ) );
+		new GuardedLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ), $inner )->log( PsrLogLevel::INFO, 'Cache {name} is cold.', array( 'name' => 'acme' ) );
 
 		self::assertSame( array( array( PsrLogLevel::INFO, 'Cache {name} is cold.', array( 'name' => 'acme' ) ) ), $inner->records );
 		self::assertSame( '', \file_get_contents( $this->log_file ) );
@@ -42,7 +42,7 @@ final class GuardedLoggerTest extends TestCase {
 		$exception = new \RuntimeException( 'Cache is cold.' );
 		$failure   = new \UnexpectedValueException( 'The log is not writable.' );
 
-		new GuardedLogger( new ThrowingLogger( $failure ), new PluginIdentity( __FILE__, 'acme', 'acme' ) )->error(
+		new GuardedLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ), new ThrowingLogger( $failure ) )->error(
 			'Warm-up of {name} failed.',
 			array(
 				'name'      => 'acme',
@@ -59,7 +59,7 @@ final class GuardedLoggerTest extends TestCase {
 		$inner = new RecordingLogger();
 
 		try {
-			new GuardedLogger( $inner, new PluginIdentity( __FILE__, 'acme', 'acme' ) )->log( 'verbose', 'Cache is cold.' );
+			new GuardedLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ), $inner )->log( 'verbose', 'Cache is cold.' );
 			self::fail( 'The level was accepted.' );
 		} catch ( PsrInvalidArgumentException $exception ) {
 			self::assertSame( "Log level 'verbose' is not a PSR-3 level.", $exception->getMessage() );
