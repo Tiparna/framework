@@ -19,7 +19,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
  * @phpstan-import-type Field from Forms
  * @phpstan-import-type FieldRow from Forms
  * @phpstan-type        Tab array{slug: string, title: string}
- * @phpstan-type        Page array{parent: string, capability: string, page_title: string, menu_title: string, tabs: list<Tab>}
+ * @phpstan-type        Page array{parent_slug: string, capability: string, page_title: string, menu_title: string, tabs: list<Tab>}
  */
 final class OptionsPage {
 	// region FIELDS AND CONSTANTS
@@ -109,7 +109,7 @@ final class OptionsPage {
 	 */
 	public function add_page(): void {
 		$page = $this->get_page();
-		add_submenu_page( $page['parent'], $page['page_title'], $page['menu_title'], $page['capability'], $this->id, array( $this, 'render_page' ) );
+		add_submenu_page( $page['parent_slug'], $page['page_title'], $page['menu_title'], $page['capability'], $this->id, array( $this, 'render_page' ) );
 	}
 
 	/**
@@ -196,7 +196,7 @@ final class OptionsPage {
 		$tab  = \array_find( $page['tabs'], static fn ( array $tab ): bool => $slug === $tab['slug'] ) ?? $page['tabs'][0] ?? null;
 
 		echo '<div class="wrap"><h1>' . esc_html( $page['page_title'] ) . '</h1>';
-		if ( 'options-general.php' !== $page['parent'] ) { // WordPress core prints the settings errors on the pages under Settings itself.
+		if ( 'options-general.php' !== $page['parent_slug'] ) { // WordPress core prints the settings errors on the pages under Settings itself.
 			settings_errors();
 		}
 		if ( \is_null( $tab ) ) {

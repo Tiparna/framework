@@ -54,11 +54,11 @@ final class Settings implements ComponentInterface, OptionsPageDefinitionInterfa
 	#[\Override]
 	public function get_options_page( string $page_id ): array {
 		return array(
-			'parent'     => 'options-general.php',
-			'capability' => 'manage_options',
-			'page_title' => __( 'Acme Consumer B', 'acme-consumer-b' ),
-			'menu_title' => __( 'Acme Consumer B', 'acme-consumer-b' ),
-			'tabs'       => array(
+			'parent_slug' => 'options-general.php',
+			'capability'  => 'manage_options',
+			'page_title'  => __( 'Acme Consumer B', 'acme-consumer-b' ),
+			'menu_title'  => __( 'Acme Consumer B', 'acme-consumer-b' ),
+			'tabs'        => array(
 				array(
 					'slug'  => 'general',
 					'title' => __( 'General', 'acme-consumer-b' ),

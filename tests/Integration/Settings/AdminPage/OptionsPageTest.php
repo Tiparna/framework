@@ -114,11 +114,11 @@ final class OptionsPageTest extends TestCase {
 	public function test_the_definition_receives_the_pages_id_once(): void {
 		$definition = new RecordedDefinition(
 			static fn (): array => array(
-				'parent'     => 'options-general.php',
-				'capability' => 'manage_options',
-				'page_title' => 'Acme',
-				'menu_title' => 'Acme',
-				'tabs'       => array(),
+				'parent_slug' => 'options-general.php',
+				'capability'  => 'manage_options',
+				'page_title'  => 'Acme',
+				'menu_title'  => 'Acme',
+				'tabs'        => array(),
 			)
 		);
 		$page       = new OptionsPage( $this->identity, $this->id, $definition );
@@ -267,7 +267,7 @@ final class OptionsPageTest extends TestCase {
 	#[DataProvider( 'parents' )]
 	public function test_a_rejected_field_keeps_its_value_and_its_message_shows_once( string $parent_file ): void {
 		update_option( "{$this->prefix}_name", 'old' );
-		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:reject' ) ) ), array( 'parent' => $parent_file ) );
+		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:reject' ) ) ), array( 'parent_slug' => $parent_file ) );
 		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'too long' ) );
 
 		$saved = $this->save( $spec, $this->admin, $data );
@@ -287,7 +287,7 @@ final class OptionsPageTest extends TestCase {
 
 	#[DataProvider( 'parents' )]
 	public function test_a_valid_save_shows_settings_saved_once( string $parent_file ): void {
-		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent' => $parent_file ) );
+		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent_slug' => $parent_file ) );
 		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'new' ) );
 
 		$saved = $this->save( $spec, $this->admin, $data );
@@ -545,7 +545,7 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	public function test_the_submenu_entry_and_the_page_exist_only_for_users_holding_the_capability(): void {
-		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent' => 'tools.php' ) );
+		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent_slug' => 'tools.php' ) );
 		$link = '#menu-tools a[href$="?page=' . $this->id . '"]';
 
 		$admin_menu  = $this->admin_request( 'GET', 'tools.php', $this->admin, self::FIXTURE, $spec )['body'];
@@ -698,11 +698,11 @@ final class OptionsPageTest extends TestCase {
 				'slug'   => $this->slug,
 				'prefix' => $this->prefix,
 				'page'   => $page + array(
-					'parent'     => 'options-general.php',
-					'capability' => 'manage_options',
-					'page_title' => 'Acme settings',
-					'menu_title' => 'Acme',
-					'tabs'       => array( self::tab( 'general' ) ),
+					'parent_slug' => 'options-general.php',
+					'capability'  => 'manage_options',
+					'page_title'  => 'Acme settings',
+					'menu_title'  => 'Acme',
+					'tabs'        => array( self::tab( 'general' ) ),
 				),
 				'fields' => array( 'general' => $fields ),
 			),
@@ -711,7 +711,7 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	protected function open( array $spec, int $user_id, string $tab = '' ): array {
-		$parent_slug = $spec['page']['parent'];
+		$parent_slug = $spec['page']['parent_slug'];
 		$file        = \str_ends_with( $parent_slug, '.php' ) ? $parent_slug : 'admin.php';
 
 		return $this->admin_request( 'GET', "$file?page=$this->id" . ( '' === $tab ? '' : "&tab=$tab" ), $user_id, self::FIXTURE, $spec );
