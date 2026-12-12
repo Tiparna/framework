@@ -96,8 +96,8 @@ final class CapabilityGrantsTest extends TestCase {
 		$author   = $this->add_role( 'author' );
 		$user     = $this->make_user( 'acme_grants_user', $author );
 		$declared = array(
-			$editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ),
 			$author => array( $this->cap( 'a' ) ),
+			$editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ),
 		);
 
 		$this->grants( $declared )->run();
@@ -111,7 +111,7 @@ final class CapabilityGrantsTest extends TestCase {
 		);
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $author ) );
 		self::assertTrue( new \WP_User( $user )->has_cap( $this->cap( 'a' ) ) );
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_run_with_nothing_changed_makes_no_query(): void {
@@ -132,21 +132,21 @@ final class CapabilityGrantsTest extends TestCase {
 		$later    = $this->role( 'later' );
 		$editor   = $this->add_role( 'editor' );
 		$declared = array(
-			$later  => array( $this->cap( 'a' ) ),
 			$editor => array( $this->cap( 'a' ) ),
+			$later  => array( $this->cap( 'a' ) ),
 		);
 
 		$this->grants( $declared )->run();
 
 		self::assertArrayNotHasKey( $later, $this->stored_roles() );
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
 
 		add_role( $later, 'Later' );
 		$this->next_request();
 		$this->grants( $declared )->run();
 
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $later ) );
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_declared_pair_the_role_already_held_is_never_ledgered_or_revoked(): void {
@@ -154,7 +154,7 @@ final class CapabilityGrantsTest extends TestCase {
 
 		$this->grants( array( $editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ) ) )->run();
 
-		self::assertEquals( array( $editor => array( $this->cap( 'b' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'b' ) ) ), $this->ledger() );
 
 		$this->next_request();
 		$this->grants( array() )->run();
@@ -189,7 +189,7 @@ final class CapabilityGrantsTest extends TestCase {
 		$this->next_request();
 		$this->grants( $declared )->run();
 
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
 	}
 
 	public function test_a_declared_pair_removed_or_denied_by_hand_stays_so_when_a_later_run_grants_another(): void {
@@ -208,7 +208,7 @@ final class CapabilityGrantsTest extends TestCase {
 			),
 			$this->stored_caps( $editor )
 		);
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ), $this->cap( 'b' ), $this->cap( 'c' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ), $this->cap( 'b' ), $this->cap( 'c' ) ) ), $this->ledger() );
 	}
 
 	public function test_a_declared_role_deleted_and_created_again_in_a_later_request_is_granted_again(): void {
@@ -280,14 +280,14 @@ final class CapabilityGrantsTest extends TestCase {
 
 		$this->next_request();
 		$declared = array(
-			$editor => array( $this->cap( 'b' ) ),
 			$author => array( $this->cap( 'a' ) ),
+			$editor => array( $this->cap( 'b' ) ),
 		);
 		$this->grants( $declared )->run();
 
 		self::assertSame( array( $this->cap( 'b' ) => true ), $this->stored_caps( $editor ) );
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $author ) );
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_grant_the_roles_row_does_not_keep_is_logged_and_made_again_on_the_next_request(): void {
@@ -309,7 +309,7 @@ final class CapabilityGrantsTest extends TestCase {
 		$this->grants( $declared )->run();
 
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_revocation_the_roles_row_does_not_keep_stays_ledgered_and_is_made_again_on_the_next_request(): void {
@@ -321,7 +321,7 @@ final class CapabilityGrantsTest extends TestCase {
 		$this->grants( array() )->run();
 
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
 		self::assertSame( array( array( 'warning', 'The roles row did not keep the capability changes {changes}, so the next request makes them again.', array( 'changes' => "revoke {$this->cap( 'a' )} from $editor" ) ) ), $this->logger->records );
 
 		remove_all_filters( 'pre_update_option_' . wp_roles()->role_key );
@@ -347,7 +347,7 @@ final class CapabilityGrantsTest extends TestCase {
 		self::assertSame( array( $this->cap( 'b' ) => true ), $this->stored_caps( $author ) );
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
 		self::assertTrue( wp_roles()->get_role( $author )?->has_cap( $this->cap( 'b' ) ) );
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
 	}
 
 	public function test_a_grant_another_request_made_and_ledgered_after_this_one_loaded_its_options_stays_owned(): void {
@@ -367,7 +367,7 @@ final class CapabilityGrantsTest extends TestCase {
 		wp_cache_flush(); // A persistent store also took the stale options, which another request keeps only in its own memory.
 		$this->next_request();
 
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_pending_grant_another_request_made_after_this_one_loaded_its_options_stays_owned(): void {
@@ -406,7 +406,7 @@ final class CapabilityGrantsTest extends TestCase {
 			),
 			$this->stored_caps( $editor )
 		);
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_roles_row_that_cannot_be_read_is_logged_and_leaves_the_grants_to_the_next_request(): void {
@@ -479,7 +479,7 @@ final class CapabilityGrantsTest extends TestCase {
 		$this->grants( $declared )->run();
 
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
-		self::assertEquals( $declared, $this->ledger() );
+		self::assertSame( $declared, $this->ledger() );
 	}
 
 	public function test_a_run_interrupted_after_its_pending_write_converges_on_the_next(): void {
@@ -511,7 +511,7 @@ final class CapabilityGrantsTest extends TestCase {
 			),
 			$this->stored_caps( $editor )
 		);
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ) ), $this->ledger() );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ) ), $this->ledger() );
 		self::assertSame( array(), $this->logger->records );
 	}
 
@@ -582,7 +582,7 @@ final class CapabilityGrantsTest extends TestCase {
 		$this->grants( $grants )->run();
 
 		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
-		self::assertEquals( $grants, $this->ledger() );
+		self::assertSame( $grants, $this->ledger() );
 	}
 
 	#[Group( 'multisite' )]
@@ -605,7 +605,7 @@ final class CapabilityGrantsTest extends TestCase {
 		}
 
 		self::assertSame( array( $this->cap( 'a' ) => true ), $granted );
-		self::assertEquals( array( $editor => array( $this->cap( 'a' ) ) ), $ledger );
+		self::assertSame( array( $editor => array( $this->cap( 'a' ) ) ), $ledger );
 		self::assertSame( array(), $forgotten );
 		self::assertArrayNotHasKey( $editor, $this->stored_roles() );
 		self::assertFalse( get_option( "{$this->prefix}_capabilities" ) );
@@ -654,13 +654,16 @@ final class CapabilityGrantsTest extends TestCase {
 
 	// The order of a role's ledgered capabilities is not behavior.
 	protected function ledger(): array {
-		return \array_map(
+		$ledger = \array_map(
 			static function ( array $caps ): array {
 				\sort( $caps );
 				return $caps;
 			},
 			get_option( "{$this->prefix}_capabilities" )['grants'] ?? array()
 		);
+		\ksort( $ledger );
+
+		return $ledger;
 	}
 
 	protected function hooks_of( object $component ): array {
