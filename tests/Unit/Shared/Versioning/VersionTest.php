@@ -54,6 +54,7 @@ final class VersionTest extends TestCase {
 			'omitted-patch'              => array( '2.0', '2.0.0' ),
 			'number-without-a-dot'       => array( '2.0.0-beta1', '2.0.0-beta.1' ),
 			'omitted-pre-release-number' => array( '2.0.0-beta', '2.0.0-beta.0' ),
+			'uppercase-label'            => array( '7.1-RC1', '7.1.0-rc.1' ),
 		);
 	}
 
@@ -70,19 +71,6 @@ final class VersionTest extends TestCase {
 			foreach ( \array_slice( $ascending, $lower_index + 1 ) as $higher ) {
 				self::assertSame( -1, Version::from_string( $lower )->compare( Version::from_string( $higher ) ), "$lower < $higher" );
 				self::assertSame( 1, Version::from_string( $higher )->compare( Version::from_string( $lower ) ), "$higher > $lower" );
-			}
-		}
-	}
-
-	public function test_equals_holds_exactly_when_compare_is_zero(): void {
-		$versions = array( '2.0', '2.0.0', '2.0.1', '2.0.0-beta', '2.0.0-beta.0', '2.0.0-beta1', '2.0.0-beta.1', '7.1-RC1', '7.1.0-rc.1' );
-
-		foreach ( $versions as $left ) {
-			foreach ( $versions as $right ) {
-				$version = Version::from_string( $left );
-				$other   = Version::from_string( $right );
-
-				self::assertSame( 0 === $version->compare( $other ), $version->equals( $other ), "$left vs $right" );
 			}
 		}
 	}

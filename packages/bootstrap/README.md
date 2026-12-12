@@ -12,14 +12,14 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wp-framework-bootstrap": "^2.0"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" }
-  ],
-  "minimum-stability": "dev",
-  "prefer-stable": true
+	"require-dev": {
+		"ahegyes/wp-framework-bootstrap": "^2.0"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" }
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true
 }
 ```
 
@@ -33,19 +33,19 @@ WordPress loads every plugin into one PHP process, so each plugin ships the pack
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wordpress-configs": "^2.0",
-    "humbug/php-scoper": "^0.18"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-  ],
-  "scripts": {
-    "post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
-  },
-  "extra": {
-    "scoping-prefix": "Acme\\PersonaBootstrap\\Scoped"
-  }
+	"require-dev": {
+		"ahegyes/wordpress-configs": "^2.0",
+		"humbug/php-scoper": "^0.18"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
+	],
+	"scripts": {
+		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+	},
+	"extra": {
+		"scoping-prefix": "Acme\\PersonaBootstrap\\Scoped"
+	}
 }
 ```
 
@@ -91,6 +91,14 @@ add_action(
 	}
 );
 ```
+
+## Limitations
+
+A plugin built on the package meets these limitations:
+
+1. If `load.php` exists but a file it requires is missing, an entry that requires it outside a `try`, as the one above does, fatals at include, while one that requires it inside a `try` can catch the failure and show a notice instead. An `uninstall.php` that requires it inside a `try` can likewise keep the plugin's data on a web request and rethrow under WP-CLI, which then keeps the files. On PHP 7.4 a failed `require` is fatal at include either way. A missing `vendor-prefixed/` unregisters the updater.
+2. Core and woocommerce print their boot and migration notices through `Requirements`, so a plugin that boots them without requiring `load.php` fatals when one of those notices renders.
+3. Update offers come only from WordPress's own plugin update check. The updater caches each channel's release for an hour, or for five minutes when it found none, so a new release reaches the update check, Check again included, only once that cache expires. While its wordpress.org request fails, the check offers no Update URI release, so a new release waits for a later check that succeeds. A plugin active only on sites other than the main one is never offered a release, because WordPress checks only on the main site and in the network admin.
 
 ## Contract and versioning
 

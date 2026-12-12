@@ -85,7 +85,7 @@ final class AdminNotices implements ComponentInterface {
 			throw new InvalidArgumentException( "Notices prefix '$identity->prefix' has a 'network' or 'hidden' segment." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
 		}
 
-		$this->logger = new GuardedLogger( $logger, $identity );
+		$this->logger = new GuardedLogger( $identity, $logger );
 	}
 
 	// endregion
@@ -389,22 +389,17 @@ final class AdminNotices implements ComponentInterface {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   \WP_REST_Request<array<string, mixed>> $request The request, with the notice's scope and id and its dismissal nonce.
+	 * @param   \WP_REST_Request<array{scope: string, id: string, nonce: string}> $request The request, with the notice's scope and id and its dismissal nonce, which the route's schema validates.
 	 *
 	 * @return  \WP_REST_Response|\WP_Error
 	 */
 	public function rest_dismiss( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$params  = $request->get_params();
-		$scope   = \is_string( $params['scope'] ?? null ) ? NoticeScope::tryFrom( $params['scope'] ) : null;
-		$id      = $params['id'] ?? null;
-		$nonce   = $params['nonce'] ?? null;
+		$scope   = NoticeScope::from( $params['scope'] );
+		$id      = $params['id'];
 		$user_id = get_current_user_id();
 
-		if ( \is_null( $scope ) || ! \is_string( $id ) || 1 !== \preg_match( Notice::ID_PATTERN, $id ) || ! \is_string( $nonce ) ) {
-			return new \WP_Error( 'rest_invalid_param', 'The notice scope, id or nonce is invalid.', array( 'status' => 400 ) );
-		}
-
-		if ( false === wp_verify_nonce( $nonce, $this->get_nonce_action( $scope, $id ) ) ) {
+		if ( false === wp_verify_nonce( $params['nonce'], $this->get_nonce_action( $scope, $id ) ) ) {
 			return new \WP_Error( 'rest_forbidden', 'The nonce does not match a notice shown to this user.', array( 'status' => 403 ) );
 		}
 
@@ -461,13 +456,38 @@ final class AdminNotices implements ComponentInterface {
 		foreach ( $this->select( true ) as $notice ) {
 			$content = wp_kses_post( $this->get_message( $notice ) );
 
+			// Each link becomes an action labelled by its text, and wp_kses_post() has stripped any disallowed protocol from its address.
+			$actions   = array();
+			$url       = null;
+			$label     = '';
+			$processor = new \WP_HTML_Tag_Processor( $content );
+			while ( $processor->next_token() ) {
+				if ( '#text' === $processor->get_token_type() ) {
+					$label .= $processor->get_modifiable_text();
+				} elseif ( 'A' === $processor->get_tag() && ! $processor->is_tag_closer() ) {
+					$href  = $processor->get_attribute( 'href' );
+					$url   = \is_string( $href ) && '' !== $href ? $href : null;
+					$label = '';
+				} elseif ( 'A' === $processor->get_tag() ) {
+					$label = \trim( (string) \preg_replace( '/\s+/u', ' ', $label ) );
+					if ( ! \is_null( $url ) && '' !== $label ) {
+						$actions[] = array(
+							'label' => $label,
+							'url'   => $url,
+						);
+					}
+
+					$url = null;
+				}
+			}
+
 			// A space before each block element keeps paragraphs and list items apart once the tags are gone.
 			$spaced      = (string) \preg_replace( '#<(?=/?(?:p|br|div|li|ul|ol|h[1-6]|blockquote|pre|t[rdh]|d[ldt]|hr)\b)#i', ' <', $content );
 			$delivered[] = array(
 				'id'            => $this->get_dom_id( $notice ),
 				'status'        => $notice->type->value,
 				'content'       => \html_entity_decode( wp_strip_all_tags( $spaced, true ), \ENT_QUOTES | \ENT_HTML5, 'UTF-8' ),
-				'actions'       => $this->get_link_actions( $content ),
+				'actions'       => $actions,
 				'isDismissible' => $notice->dismissible,
 			);
 			$this->acknowledge( $notice );
@@ -793,43 +813,6 @@ final class AdminNotices implements ComponentInterface {
 		 */
 		$message = apply_filters( "{$this->identity->hook_root}/admin_notice/message", $notice->message, $notice->id, $notice->scope->value );
 		return \is_string( $message ) ? $message : $notice->message;
-	}
-
-	/**
-	 * Returns each link of a message's markup as a notices-store action: the link's text as its label and its address as its URL.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   string $markup The message's markup, after wp_kses_post() has stripped any disallowed protocol.
-	 *
-	 * @return  list<array{label: string, url: string}>
-	 */
-	protected function get_link_actions( string $markup ): array {
-		$actions   = array();
-		$url       = null;
-		$label     = '';
-		$processor = new \WP_HTML_Tag_Processor( $markup );
-		while ( $processor->next_token() ) {
-			if ( '#text' === $processor->get_token_type() ) {
-				$label .= $processor->get_modifiable_text();
-			} elseif ( 'A' === $processor->get_tag() && ! $processor->is_tag_closer() ) {
-				$href  = $processor->get_attribute( 'href' );
-				$url   = \is_string( $href ) && '' !== $href ? $href : null;
-				$label = '';
-			} elseif ( 'A' === $processor->get_tag() ) {
-				$label = \trim( (string) \preg_replace( '/\s+/u', ' ', $label ) );
-				if ( null !== $url && '' !== $label ) {
-					$actions[] = array(
-						'label' => $label,
-						'url'   => $url,
-					);
-				}
-				$url = null;
-			}
-		}
-
-		return $actions;
 	}
 
 	/**

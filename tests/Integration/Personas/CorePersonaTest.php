@@ -20,7 +20,7 @@ final class CorePersonaTest extends TestCase {
 
 		self::assertNull( $request['died'] );
 		self::assertFalse( $request['records']['woocommerce_present'] );
-		self::assertSame( 'booted', $request['records']['persona_core']['status'] );
+		self::assertSame( 'succeeded', $request['records']['persona_core']['status'] );
 		self::assertSame( 1, $request['records']['persona_core']['boot_succeeded'] );
 		self::assertSame( 'Acme\\PersonaCore\\Scoped\\DeepWebSolutions\\Framework\\Core\\Migration\\MigrationRunner', $request['records']['persona_core']['migrations'] );
 		self::assertTrue( $request['records']['greeting_shortcode'] );

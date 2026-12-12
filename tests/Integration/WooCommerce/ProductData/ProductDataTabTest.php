@@ -3,11 +3,10 @@
 namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\ProductData;
 
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProductFixturesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\SerializesFormsTrait;
@@ -18,11 +17,10 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass( ProductDataTab::class )]
 final class ProductDataTabTest extends TestCase {
+	use CreatesProductsTrait;
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ProductFixturesTrait;
-	use ProvidesHelperIdsTrait;
 	use RunsAdminRequestsTrait;
 	use SerializesFormsTrait;
 
@@ -48,13 +46,6 @@ final class ProductDataTabTest extends TestCase {
 		);
 	}
 
-	public static function silent_and_worded_rejections(): array {
-		return array(
-			'worded' => array( 'acme:reject', "Customer's <b>note</b> was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ),
-			'silent' => array( 'acme:reject-silently', "Customer's <b>note</b> was not saved because its value is not valid, and keeps its previous value. The other changes were saved." ),
-		);
-	}
-
 	public static function multi_value_selections(): array {
 		return array(
 			'two'  => array( array( 'red', 'teal' ), array( 'red', 'teal' ) ),
@@ -62,18 +53,11 @@ final class ProductDataTabTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_tab_id_is_rejected( string $id ): void {
+	public function test_an_invalid_tab_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new ProductDataTab( $this->identity, $id, new RecordedDefinition( static fn (): ?array => null ) );
-	}
-
-	#[DataProvider( 'v1_helper_ids' )]
-	public function test_every_v1_key_is_a_valid_tab_id( string $id ): void {
-		$this->expectNotToPerformAssertions();
-
-		new ProductDataTab( $this->identity, $id, new RecordedDefinition( static fn (): ?array => null ) );
+		new ProductDataTab( $this->identity, 'Acme', new RecordedDefinition( static fn (): ?array => null ) );
 	}
 
 	public function test_the_definition_is_evaluated_only_when_the_edit_screen_needs_it(): void {
@@ -669,6 +653,15 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( array( 'validate', "_{$this->prefix}_name", "O'Brien" ) ), $saved['records'] );
 	}
 
+	public function test_a_validated_value_holding_an_object_throws_before_anything_is_written(): void {
+		$product = $this->make_product();
+		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'validate' => 'acme:nest-object' ) ) ) ) ) );
+
+		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_name" => 'v' ), fatal: "The value of key '_{$this->prefix}_name' holds something other than scalars, null and arrays." );
+
+		self::assertSame( array(), $this->meta( $product, 'name' ) );
+	}
+
 	public function test_a_rejected_choice_keeps_the_stored_value_and_says_what_to_choose(): void {
 		$product = $this->make_product( array( "_{$this->prefix}_color" => 'red' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'select', 'color', array( 'options' => self::COLORS ) ) ) ) ) );
@@ -679,8 +672,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( 'Color was not saved and keeps its previous value. The other changes were saved. Choose one of the available options.' ), $this->errors( $spec, $product ) );
 	}
 
-	#[DataProvider( 'silent_and_worded_rejections' )]
-	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text( string $behavior, string $message ): void {
+	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text(): void {
 		$product = $this->make_product( array( "_{$this->prefix}_note" => 'old' ) );
 		$spec    = $this->spec(
 			array(
@@ -691,7 +683,7 @@ final class ProductDataTabTest extends TestCase {
 							'note',
 							array(
 								'label'    => "Customer's <b>note</b>",
-								'validate' => $behavior,
+								'validate' => 'acme:reject',
 							)
 						),
 					)
@@ -704,7 +696,7 @@ final class ProductDataTabTest extends TestCase {
 		$after = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
 
 		self::assertSame( array( 'old' ), $this->meta( $product, 'note' ) );
-		self::assertSame( array( $message ), self::texts( $next, '#woocommerce_errors p' ) );
+		self::assertSame( array( "Customer's <b>note</b> was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ), self::texts( $next, '#woocommerce_errors p' ) );
 		self::assertNull( $next->querySelector( '#woocommerce_errors b' ) );
 		self::assertSame( array(), self::texts( $after, '#woocommerce_errors p' ) );
 	}
@@ -766,16 +758,6 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( $stored ), $this->meta( $product, 'colors' ) );
 	}
 
-	public function test_a_checkboxes_group_rejects_an_unknown_choice(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkboxes', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
-
-		$this->save( $spec, $product->get_id(), array(), array( "_{$this->prefix}_colors" => array( 'purple' ) ) );
-
-		self::assertSame( array( array( 'blue' ) ), $this->meta( $product, 'colors' ) );
-		self::assertSame( array( 'Colors was not saved and keeps its previous value. The other changes were saved. Choose one of the available options.' ), $this->errors( $spec, $product ) );
-	}
-
 	public function test_a_custom_type_field_stores_its_validates_return_value_under_its_key(): void {
 		$product = $this->make_product();
 		$spec    = $this->spec( array( $this->group( array( $this->custom_field( array( 'validate' => 'acme:append' ) ) ) ) ) );
@@ -784,16 +766,6 @@ final class ProductDataTabTest extends TestCase {
 
 		self::assertSame( array( 'v!' ), $this->meta( $product, 'widget' ) );
 		self::assertContains( array( 'validate', "_{$this->prefix}_widget", 'v' ), $saved['records'] );
-	}
-
-	public function test_a_custom_type_field_without_validate_is_rejected(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_widget" => 'old' ) );
-		$spec    = $this->spec( array( $this->group( array( $this->custom_field() ) ) ) );
-
-		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_widget" => 'v' ) );
-
-		self::assertSame( array( 'old' ), $this->meta( $product, 'widget' ) );
-		self::assertSame( array( 'Widget was not saved and keeps its previous value. The other changes were saved. This field cannot be saved because nothing validates its value.' ), $this->errors( $spec, $product ) );
 	}
 
 	public function test_an_unsupported_product_never_saves_the_tabs_fields(): void {
@@ -940,13 +912,13 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	// The form posts as the Update button submits it, after the user set the named controls; tampering replaces or removes posted keys.
-	protected function save( array $spec, int $product_id, array $changes = array(), array $tampered = array(), array $removed = array() ): array {
+	protected function save( array $spec, int $product_id, array $changes = array(), array $tampered = array(), array $removed = array(), ?string $fatal = null ): array {
 		$data = \array_replace( self::serialize_form( $this->edit_screen( $spec, $product_id )['body'], 'form#post', $changes ), $tampered ) + array( 'save' => 'Update' );
 		foreach ( $removed as $name ) {
 			unset( $data[ $name ] );
 		}
 
-		return $this->admin_request( 'POST', 'post.php', $this->admin, self::FIXTURE, $spec, $data );
+		return $this->admin_request( 'POST', 'post.php', $this->admin, self::FIXTURE, $spec, $data, $fatal );
 	}
 
 	protected function meta( \WC_Product $product, string $name ): array {

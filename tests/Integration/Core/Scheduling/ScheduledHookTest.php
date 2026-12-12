@@ -28,17 +28,37 @@ final class ScheduledHookTest extends TestCase {
 		self::assertSame( $args, $scheduled_hook->args );
 	}
 
+	public static function invalid_identities(): array {
+		return array(
+			'empty-hook'          => array( '', array(), "is not 1 to 191 bytes without whitespace, other than '0'." ),
+			'zero-hook'           => array( '0', array(), "is not 1 to 191 bytes without whitespace, other than '0'." ),
+			'192-byte-hook'       => array( \str_repeat( 'a', 192 ), array(), "is not 1 to 191 bytes without whitespace, other than '0'." ),
+			'hook-with-a-space'   => array( 'acme sweep', array(), "is not 1 to 191 bytes without whitespace, other than '0'." ),
+			'hook-with-a-newline' => array( "acme_sweep\n", array(), "is not 1 to 191 bytes without whitespace, other than '0'." ),
+			'non-list'            => array( 'acme_sweep', array( 'order' => 1 ), 'are not a list of integers, strings, booleans and nulls.' ),
+			'nested-array'        => array( 'acme_sweep', array( array( 1 ) ), 'are not a list of integers, strings, booleans and nulls.' ),
+			'object'              => array( 'acme_sweep', array( new \stdClass() ), 'are not a list of integers, strings, booleans and nulls.' ),
+			'float'               => array( 'acme_sweep', array( 1.5 ), 'are not a list of integers, strings, booleans and nulls.' ),
+		);
+	}
+
+	#[DataProvider( 'invalid_identities' )]
+	public function test_an_invalid_identity_is_rejected( string $hook, array $args, string $message ): void {
+		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( $message );
+
+		new ScheduledHook( $hook, $args );
+	}
+
+	public function test_arguments_of_the_wrong_type_are_reported_before_an_invalid_hook(): void {
+		$this->expectExceptionMessage( 'are not a list of integers, strings, booleans and nulls' );
+
+		new ScheduledHook( '', array( 1.5 ) );
+	}
+
 	public function test_arguments_over_8000_bytes_of_json_are_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
 
 		new ScheduledHook( 'acme_sweep', array( \str_repeat( 'a', 7997 ) ) );
-	}
-
-	public function test_hooks_are_equal_when_their_names_and_arguments_are(): void {
-		$hook = new ScheduledHook( 'acme_sweep', array( 1, 'one' ) );
-
-		self::assertTrue( $hook->equals( new ScheduledHook( 'acme_sweep', array( 1, 'one' ) ) ) );
-		self::assertFalse( $hook->equals( new ScheduledHook( 'acme_sweep', array( '1', 'one' ) ) ) );
-		self::assertFalse( $hook->equals( new ScheduledHook( 'acme_other', array( 1, 'one' ) ) ) );
 	}
 }

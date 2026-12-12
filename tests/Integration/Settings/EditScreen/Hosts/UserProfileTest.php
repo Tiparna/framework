@@ -16,7 +16,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass( ObjectForm::class )]
 #[CoversClass( UserProfile::class )]
 final class UserProfileTest extends TestCase {
 	use CreatesUsersTrait;

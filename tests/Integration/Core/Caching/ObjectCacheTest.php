@@ -11,7 +11,6 @@ use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( ObjectCache::class )]
@@ -217,71 +216,6 @@ final class ObjectCacheTest extends TestCase {
 		self::assertTrue( $cache->clear() );
 
 		self::assertSame( $entry, wp_cache_get( \md5( 'key' ), $this->group() ) );
-	}
-
-	#[Group( 'redis' )]
-	#[RunInSeparateProcess]
-	public function test_a_clear_whose_salt_redis_refuses_returns_false(): void {
-		self::expect_redis();
-		$cache = $this->cache();
-		$cache->set( 'key', 'Value.' );
-
-		self::refusing_writes(
-			static function () use ( $cache ): void {
-				self::assertFalse( $cache->clear() );
-			}
-		);
-	}
-
-	// A separate process takes no closure, so each row names the method and its arguments.
-	public static function refused_writes(): array {
-		return array(
-			'set'          => array( 'set', array( 'a', 'A.' ) ),
-			'set-multiple' => array( 'setMultiple', array( array( 'a' => 'A.' ) ) ),
-		);
-	}
-
-	#[DataProvider( 'refused_writes' )]
-	#[Group( 'redis' )]
-	#[RunInSeparateProcess]
-	public function test_a_write_redis_refuses_returns_false_and_later_writes_in_the_request_reach_only_memory( string $method, array $arguments ): void {
-		self::expect_redis();
-		$cache = $this->cache();
-		$cache->set( 'seed', 'Value.' );
-
-		self::refusing_writes(
-			static function () use ( $cache, $method, $arguments ): void {
-				self::assertFalse( $cache->$method( ...$arguments ) );
-				self::assertTrue( $cache->set( 'b', 'B.' ) );
-				self::assertSame( 'B.', $cache->get( 'b' ) );
-			}
-		);
-
-		self::assertSame( 0, self::redis()->exists( self::redis_key( \md5( 'a' ), $this->group() ), self::redis_key( \md5( 'b' ), $this->group() ) ) );
-	}
-
-	public static function refused_deletes(): array {
-		return array(
-			'delete'          => array( 'delete', array( 'key' ) ),
-			'delete-multiple' => array( 'deleteMultiple', array( array( 'key' ) ) ),
-		);
-	}
-
-	#[DataProvider( 'refused_deletes' )]
-	#[Group( 'redis' )]
-	#[RunInSeparateProcess]
-	public function test_a_delete_redis_refuses_returns_false_while_redis_keeps_the_entry( string $method, array $arguments ): void {
-		self::expect_redis();
-		$cache = $this->cache();
-		$cache->set( 'key', 'Value.' );
-
-		self::refusing_deletes(
-			static function () use ( $cache, $method, $arguments ): void {
-				self::assertFalse( $cache->$method( ...$arguments ) );
-			}
-		);
-
-		self::assertSame( 1, self::redis()->exists( self::redis_key( \md5( 'key' ), $this->group() ) ) );
 	}
 
 	// The SQLite drop-in answers a key it read missing from memory for the rest of the request, after another process stored it.

@@ -5,7 +5,7 @@
  * Plugin Name:          Acme Persona WooCommerce
  * Description:          Adds a WooCommerce settings tab and a product data tab through the woocommerce package, without the plugin kernel.
  * Version:              1.0.0
- * Requires at least:    7.1
+ * Requires at least:    7.2
  * Requires PHP:         8.5
  * Requires Plugins:     woocommerce
  * WC requires at least: 11.3

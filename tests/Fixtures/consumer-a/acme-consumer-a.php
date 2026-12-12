@@ -5,7 +5,7 @@
  * Plugin Name:          Acme Consumer A
  * Description:          Adds a product data tab and an order-count export to WooCommerce, built on every framework package.
  * Version:              1.0.0
- * Requires at least:    7.1
+ * Requires at least:    7.2
  * Requires PHP:         8.5
  * Requires Plugins:     woocommerce
  * WC requires at least: 11.3
@@ -38,7 +38,6 @@ defined( 'ABSPATH' ) || exit;
  * @version 1.0.0
  */
 define( 'ACME_CA_FILE', __FILE__ );
-load_plugin_textdomain( 'acme-consumer-a', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- WordPress registers languages/ itself only for plugins it does not network-activate.
 
 require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
 Safeguards::register();

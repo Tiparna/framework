@@ -14,8 +14,10 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
  * @since   2.0.0
  * @version 2.0.0
  *
- * @phpstan-type Field array{type: string, id?: string, title?: string, desc?: string, desc_tip?: bool|string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: callable(mixed): (scalar|array<mixed>|\WP_Error|null), render?: callable(array<string, mixed>, mixed, string, string, bool): string}
- * @phpstan-type FieldRow array{field: Field&array{id: string, title: string}, value: mixed, name: string, id: string, label_for?: string}
+ * @phpstan-type FieldValidator callable(mixed): (scalar|array<mixed>|\WP_Error|null)
+ * @phpstan-type FieldRenderer  callable(array<string, mixed>, mixed, string, string, bool): string
+ * @phpstan-type Field          array{type: string, id?: string, title?: string, desc?: string, desc_tip?: bool|string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
+ * @phpstan-type FieldRow       array{field: Field&array{id: string, title: string}, value: mixed, name: string, id: string, label_for?: string}
  */
 final class Forms {
 	// region FIELDS AND CONSTANTS
@@ -311,6 +313,7 @@ final class Forms {
 			if ( ! self::is_group( $field ) ) {
 				$row['label_for'] = $row['id'];
 			}
+
 			$rows[] = $row;
 		}
 
@@ -603,6 +606,7 @@ final class Forms {
 		if ( 'checkbox' !== $field['type'] && '' !== ( $field['desc'] ?? '' ) ) {
 			$help[ "$id.description" ] = $field['desc'];
 		}
+
 		if ( \is_string( $field['desc_tip'] ?? null ) && '' !== $field['desc_tip'] ) {
 			$help[ "$id.help" ] = $field['desc_tip'];
 		}
@@ -722,9 +726,6 @@ final class Forms {
 	 * @return  string|\WP_Error
 	 */
 	protected static function sanitize_number( array $field, mixed $raw ): string|\WP_Error {
-		if ( \is_float( $raw ) && ! \is_finite( $raw ) ) {
-			return self::reject( 'invalid_number' );
-		}
 		if ( ! self::is_text( $raw ) ) {
 			return self::reject( 'invalid_value' );
 		}
@@ -745,9 +746,11 @@ final class Forms {
 		if ( ! \is_null( $min ) && self::compare_numbers( $number, $min ) < 0 ) {
 			return self::reject( 'number_below_min', $min );
 		}
+
 		if ( ! \is_null( $max ) && self::compare_numbers( $number, $max ) > 0 ) {
 			return self::reject( 'number_above_max', $max );
 		}
+
 		if ( 'any' === \strtolower( $attributes['step'] ) ) {
 			return $number;
 		}
@@ -799,6 +802,7 @@ final class Forms {
 		if ( '' === \trim( $digits, '0' ) ) {
 			return '0';
 		}
+
 		if ( 0.0 === (float) $text ) { // Digits a float rounds to zero would take an exponent's worth of zeros to write out.
 			return null;
 		}
@@ -899,6 +903,7 @@ final class Forms {
 			if ( ! self::is_text( $choice ) ) {
 				return self::reject( 'invalid_value' );
 			}
+
 			$choices[] = (string) $choice;
 		}
 

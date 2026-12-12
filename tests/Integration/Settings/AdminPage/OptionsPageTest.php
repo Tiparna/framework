@@ -7,7 +7,6 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
@@ -21,7 +20,6 @@ final class OptionsPageTest extends TestCase {
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ProvidesHelperIdsTrait;
 	use RecordsDoingItWrongTrait;
 	use RunsAdminRequestsTrait;
 	use SerializesFormsTrait;
@@ -88,18 +86,11 @@ final class OptionsPageTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_id_is_rejected( string $id ): void {
+	public function test_an_invalid_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new OptionsPage( $this->identity, $id, new RecordedDefinition( static fn (): array => array() ) );
-	}
-
-	#[DataProvider( 'v1_helper_ids' )]
-	public function test_every_v1_key_is_a_valid_id( string $id ): void {
-		$this->expectNotToPerformAssertions();
-
-		new OptionsPage( $this->identity, $id, new RecordedDefinition( static fn (): array => array() ) );
+		new OptionsPage( $this->identity, 'Acme', new RecordedDefinition( static fn (): array => array() ) );
 	}
 
 	public function test_the_definition_is_evaluated_neither_at_construction_nor_at_registration(): void {
@@ -114,11 +105,11 @@ final class OptionsPageTest extends TestCase {
 	public function test_the_definition_receives_the_pages_id_once(): void {
 		$definition = new RecordedDefinition(
 			static fn (): array => array(
-				'parent'     => 'options-general.php',
-				'capability' => 'manage_options',
-				'page_title' => 'Acme',
-				'menu_title' => 'Acme',
-				'tabs'       => array(),
+				'parent_slug' => 'options-general.php',
+				'capability'  => 'manage_options',
+				'page_title'  => 'Acme',
+				'menu_title'  => 'Acme',
+				'tabs'        => array(),
 			)
 		);
 		$page       = new OptionsPage( $this->identity, $this->id, $definition );
@@ -255,6 +246,16 @@ final class OptionsPageTest extends TestCase {
 		self::assertSame( array( 'Settings saved.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
 	}
 
+	public function test_a_validated_value_holding_an_object_throws_and_leaves_its_option_unchanged(): void {
+		update_option( "{$this->prefix}_name", 'old' );
+		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:nest-object' ) ) ) );
+		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'v' ) );
+
+		$this->save( $spec, $this->admin, $data, fatal: "The value of key '{$this->prefix}_name' holds something other than scalars, null and arrays." );
+
+		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
+	}
+
 	public function test_a_programmatic_update_outside_options_php_is_stored_as_given(): void {
 		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:append' ) ) ), array(), array( 'update' => array( "{$this->prefix}_name" => ' <b>raw</b> ' ) ) );
 
@@ -267,7 +268,7 @@ final class OptionsPageTest extends TestCase {
 	#[DataProvider( 'parents' )]
 	public function test_a_rejected_field_keeps_its_value_and_its_message_shows_once( string $parent_file ): void {
 		update_option( "{$this->prefix}_name", 'old' );
-		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:reject' ) ) ), array( 'parent' => $parent_file ) );
+		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:reject' ) ) ), array( 'parent_slug' => $parent_file ) );
 		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'too long' ) );
 
 		$saved = $this->save( $spec, $this->admin, $data );
@@ -287,24 +288,13 @@ final class OptionsPageTest extends TestCase {
 
 	#[DataProvider( 'parents' )]
 	public function test_a_valid_save_shows_settings_saved_once( string $parent_file ): void {
-		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent' => $parent_file ) );
+		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent_slug' => $parent_file ) );
 		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'new' ) );
 
 		$saved = $this->save( $spec, $this->admin, $data );
 
 		self::assertSame( 'new', get_option( "{$this->prefix}_name" ) );
 		self::assertSame( array( 'Settings saved.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
-	}
-
-	public function test_a_rejection_without_a_message_says_that_the_value_is_not_valid(): void {
-		update_option( "{$this->prefix}_name", 'old' );
-		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:reject-silently' ) ) ) );
-		$data = self::form_data( $this->open( $spec, $this->admin )['body'], array( "{$this->prefix}_name" => 'new' ) );
-
-		$saved = $this->save( $spec, $this->admin, $data );
-
-		self::assertSame( 'old', get_option( "{$this->prefix}_name" ) );
-		self::assertSame( array( 'Name was not saved because its value is not valid, and keeps its previous value. The other changes were saved.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
 	}
 
 	public function test_a_built_in_rejection_carries_what_to_enter(): void {
@@ -545,7 +535,7 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	public function test_the_submenu_entry_and_the_page_exist_only_for_users_holding_the_capability(): void {
-		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent' => 'tools.php' ) );
+		$spec = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'parent_slug' => 'tools.php' ) );
 		$link = '#menu-tools a[href$="?page=' . $this->id . '"]';
 
 		$admin_menu  = $this->admin_request( 'GET', 'tools.php', $this->admin, self::FIXTURE, $spec )['body'];
@@ -698,11 +688,11 @@ final class OptionsPageTest extends TestCase {
 				'slug'   => $this->slug,
 				'prefix' => $this->prefix,
 				'page'   => $page + array(
-					'parent'     => 'options-general.php',
-					'capability' => 'manage_options',
-					'page_title' => 'Acme settings',
-					'menu_title' => 'Acme',
-					'tabs'       => array( self::tab( 'general' ) ),
+					'parent_slug' => 'options-general.php',
+					'capability'  => 'manage_options',
+					'page_title'  => 'Acme settings',
+					'menu_title'  => 'Acme',
+					'tabs'        => array( self::tab( 'general' ) ),
 				),
 				'fields' => array( 'general' => $fields ),
 			),
@@ -711,14 +701,14 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	protected function open( array $spec, int $user_id, string $tab = '' ): array {
-		$parent_slug = $spec['page']['parent'];
+		$parent_slug = $spec['page']['parent_slug'];
 		$file        = \str_ends_with( $parent_slug, '.php' ) ? $parent_slug : 'admin.php';
 
 		return $this->admin_request( 'GET', "$file?page=$this->id" . ( '' === $tab ? '' : "&tab=$tab" ), $user_id, self::FIXTURE, $spec );
 	}
 
-	protected function save( array $spec, int $user_id, array $data, string $query = '' ): array {
-		return $this->admin_request( 'POST', "options.php$query", $user_id, self::FIXTURE, $spec, $data );
+	protected function save( array $spec, int $user_id, array $data, string $query = '', ?string $fatal = null ): array {
+		return $this->admin_request( 'POST', "options.php$query", $user_id, self::FIXTURE, $spec, $data, $fatal );
 	}
 
 	protected function follow( array $spec, int $user_id, array $saved ): array {

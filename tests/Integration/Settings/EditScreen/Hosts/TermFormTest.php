@@ -15,7 +15,6 @@ use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass( ObjectForm::class )]
 #[CoversClass( TermForm::class )]
 final class TermFormTest extends TestCase {
 	use CreatesUsersTrait;

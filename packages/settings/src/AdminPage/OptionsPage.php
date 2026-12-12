@@ -3,6 +3,7 @@
 namespace DeepWebSolutions\Framework\Settings\AdminPage;
 
 use DeepWebSolutions\Framework\Core\PluginIdentity;
+use DeepWebSolutions\Framework\Core\Storage\StoredData;
 use DeepWebSolutions\Framework\Settings\Forms;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 
@@ -19,7 +20,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
  * @phpstan-import-type Field from Forms
  * @phpstan-import-type FieldRow from Forms
  * @phpstan-type        Tab array{slug: string, title: string}
- * @phpstan-type        Page array{parent: string, capability: string, page_title: string, menu_title: string, tabs: list<Tab>}
+ * @phpstan-type        Page array{parent_slug: string, capability: string, page_title: string, menu_title: string, tabs: list<Tab>}
  */
 final class OptionsPage {
 	// region FIELDS AND CONSTANTS
@@ -65,7 +66,7 @@ final class OptionsPage {
 	 * @version 2.0.0
 	 *
 	 * @param   PluginIdentity                 $identity   The plugin's identity, whose hook root starts the page's filters and whose prefix starts its field ids.
-	 * @param   string                         $id         The page's menu slug.
+	 * @param   non-falsy-string               $id         The page's menu slug.
 	 * @param   OptionsPageDefinitionInterface $definition The page's definition.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the id is not a valid key.
@@ -109,7 +110,7 @@ final class OptionsPage {
 	 */
 	public function add_page(): void {
 		$page = $this->get_page();
-		add_submenu_page( $page['parent'], $page['page_title'], $page['menu_title'], $page['capability'], $this->id, array( $this, 'render_page' ) );
+		add_submenu_page( $page['parent_slug'], $page['page_title'], $page['menu_title'], $page['capability'], $this->id, array( $this, 'render_page' ) );
 	}
 
 	/**
@@ -139,6 +140,7 @@ final class OptionsPage {
 				add_filter( "pre_update_option_{$field['id']}", array( $this, 'sanitize_submission' ), 10, 3 );
 			}
 		}
+
 		add_filter( "option_page_capability_$group", array( $this, 'get_capability' ) );
 	}
 
@@ -166,6 +168,8 @@ final class OptionsPage {
 	 * @param   mixed  $old_value The stored value.
 	 * @param   string $option    The option's name, which is the field's id.
 	 *
+	 * @throws  InvalidArgumentException Thrown when the value validate returns holds anything but scalars, null and arrays, before it is stored.
+	 *
 	 * @return  mixed
 	 */
 	public function sanitize_submission( mixed $value, mixed $old_value, string $option ): mixed {
@@ -175,6 +179,7 @@ final class OptionsPage {
 		}
 
 		$result = Forms::sanitize_fields( array( $field ), \is_null( $value ) ? array() : array( $option => $value ) );
+		StoredData::check_values( $result['values'] );
 		if ( isset( $result['errors'][ $option ] ) ) {
 			add_settings_error( $option, $option, esc_html( Forms::get_rejection_message( Forms::get_title( $field ), $result['errors'][ $option ] ) ) );
 		}
@@ -196,9 +201,10 @@ final class OptionsPage {
 		$tab  = \array_find( $page['tabs'], static fn ( array $tab ): bool => $slug === $tab['slug'] ) ?? $page['tabs'][0] ?? null;
 
 		echo '<div class="wrap"><h1>' . esc_html( $page['page_title'] ) . '</h1>';
-		if ( 'options-general.php' !== $page['parent'] ) { // WordPress core prints the settings errors on the pages under Settings itself.
+		if ( 'options-general.php' !== $page['parent_slug'] ) { // WordPress core prints the settings errors on the pages under Settings itself.
 			settings_errors();
 		}
+
 		if ( \is_null( $tab ) ) {
 			echo '</div>';
 			return;
@@ -211,19 +217,12 @@ final class OptionsPage {
 				echo $link['slug'] === $tab['slug'] ? "<a href=\"$url\" class=\"nav-tab nav-tab-active\" aria-current=\"page\">" : "<a href=\"$url\" class=\"nav-tab\">"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The URL is escaped.
 				echo esc_html( $link['title'] ) . '</a>';
 			}
+
 			echo '</nav>';
 		}
 
 		$fields = $this->get_fields( $tab['slug'] );
-		$ids    = \array_column( $fields, 'id' );
-		wp_prime_option_caches( $ids );
-		$stored = array();
-		foreach ( $ids as $id ) {
-			$value = get_option( $id );
-			if ( false !== $value ) { // A field without a stored row shows its default.
-				$stored[ $id ] = $value;
-			}
-		}
+		$stored = \array_filter( get_options( \array_column( $fields, 'id' ) ), static fn ( mixed $value ): bool => false !== $value ); // A field without a stored row shows its default.
 
 		$rows = Forms::get_rows( $fields, $stored, '' );
 		if ( array() === $rows ) { // A tab without a field to save registers no settings group, so options.php would refuse its form.
@@ -321,6 +320,7 @@ final class OptionsPage {
 					if ( ! \is_null( $id ) ) {
 						Forms::check_helper_id( $id );
 					}
+
 					$kept = \is_null( $id ) || \str_starts_with( $id, "{$this->identity->prefix}_" );
 				} catch ( InvalidArgumentException ) {
 					$kept = false;

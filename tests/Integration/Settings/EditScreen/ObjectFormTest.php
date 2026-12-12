@@ -17,6 +17,7 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ final class ParagraphRowsHost implements ObjectFormHostInterface {
 
 #[CoversClass( ObjectForm::class )]
 final class ObjectFormTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
@@ -215,16 +217,9 @@ final class ObjectFormTest extends TestCase {
 		wp_set_current_user( $this->author_id );
 		$this->post_form( $this->post_id );
 		add_filter( 'update_user_metadata', static fn (): never => throw new \RuntimeException( 'The user meta is unavailable.' ) );
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
-
-		try {
-			$this->rejecting_form( new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) )->save( $this->post_id );
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$this->redirect_error_log();
+		$this->rejecting_form( new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) )->save( $this->post_id );
+		$log = $this->read_error_log();
 
 		self::assertSame( 'Saved.', get_post_meta( $this->post_id, "_{$this->prefix}_name", true ) );
 		self::assertStringContainsString( "[$this->slug.error] Could not add a user notice: The user meta is unavailable.", $log );

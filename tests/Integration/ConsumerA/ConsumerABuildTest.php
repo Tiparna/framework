@@ -55,7 +55,7 @@ final class ConsumerABuildTest extends TestCase {
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( self::BUILD_NOTICE, $request['body'] );
 		self::assertSame( 0, $request['records']['consumer_a']['boot_succeeded'] );
-		self::assertNotSame( 'booted', $request['records']['consumer_a']['status'] );
+		self::assertNotSame( 'succeeded', $request['records']['consumer_a']['status'] );
 		self::assertFalse( $request['records']['export_hooked'] );
 	}
 

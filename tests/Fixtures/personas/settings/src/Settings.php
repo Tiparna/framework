@@ -48,11 +48,11 @@ final class Settings implements OptionsPageDefinitionInterface {
 	#[\Override]
 	public function get_options_page( string $page_id ): array {
 		return array(
-			'parent'     => 'options-general.php',
-			'capability' => 'manage_options',
-			'page_title' => __( 'Acme Persona Settings', 'acme-persona-settings' ),
-			'menu_title' => __( 'Acme Persona Settings', 'acme-persona-settings' ),
-			'tabs'       => array(
+			'parent_slug' => 'options-general.php',
+			'capability'  => 'manage_options',
+			'page_title'  => __( 'Acme Persona Settings', 'acme-persona-settings' ),
+			'menu_title'  => __( 'Acme Persona Settings', 'acme-persona-settings' ),
+			'tabs'        => array(
 				array(
 					'slug'  => 'general',
 					'title' => __( 'General', 'acme-persona-settings' ),

@@ -5,6 +5,7 @@ namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Logging;
 use Automattic\WooCommerce\Internal\Admin\Logging\LogHandlerFileV2;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesLogMessagesTrait;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -14,19 +15,15 @@ use Psr\Log\LogLevel as PsrLogLevel;
 
 #[CoversClass( WooCommerceLogger::class )]
 final class WooCommerceLoggerTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use ProvidesLogMessagesTrait;
-
-	protected string $log_file;
-
-	protected string|false $previous_log_file;
 
 	protected \WC_Log_Handler_Interface $handler;
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->log_file          = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$this->previous_log_file = \ini_set( 'error_log', $this->log_file );
-		$this->handler           = new class() implements \WC_Log_Handler_Interface {
+		$this->redirect_error_log();
+		$this->handler = new class() implements \WC_Log_Handler_Interface {
 			public array $records = array();
 
 			#[\Override]
@@ -40,31 +37,8 @@ final class WooCommerceLoggerTest extends TestCase {
 
 	#[\Override]
 	protected function tearDown(): void {
-		\ini_set( 'error_log', (string) $this->previous_log_file );
-		wp_delete_file( $this->log_file );
 		delete_option( 'woocommerce_logs_logging_enabled' );
 		delete_option( 'woocommerce_logs_level_threshold' );
-	}
-
-	public static function levels(): array {
-		return array(
-			'emergency' => array( PsrLogLevel::EMERGENCY ),
-			'alert'     => array( PsrLogLevel::ALERT ),
-			'critical'  => array( PsrLogLevel::CRITICAL ),
-			'error'     => array( PsrLogLevel::ERROR ),
-			'warning'   => array( PsrLogLevel::WARNING ),
-			'notice'    => array( PsrLogLevel::NOTICE ),
-			'info'      => array( PsrLogLevel::INFO ),
-			'debug'     => array( PsrLogLevel::DEBUG ),
-		);
-	}
-
-	public static function thresholds(): array {
-		return array(
-			'error'   => array( PsrLogLevel::ERROR, array( PsrLogLevel::EMERGENCY, PsrLogLevel::ALERT, PsrLogLevel::CRITICAL, PsrLogLevel::ERROR ) ),
-			'warning' => array( PsrLogLevel::WARNING, array( PsrLogLevel::EMERGENCY, PsrLogLevel::ALERT, PsrLogLevel::CRITICAL, PsrLogLevel::ERROR, PsrLogLevel::WARNING ) ),
-			'debug'   => array( PsrLogLevel::DEBUG, \array_keys( self::levels() ) ),
-		);
 	}
 
 	public static function dropping_settings(): array {
@@ -165,7 +139,7 @@ final class WooCommerceLoggerTest extends TestCase {
 		$this->logger( null, 'acme', false )->error( 'Warm-up failed again.', array( 'exception' => 'Cache is cold.' ) );
 
 		self::assertSame( array( 'exception' => null ), \array_intersect_key( $this->handler->records[0][2], array( 'exception' => true ) ) );
-		self::assertStringEndsWith( '[acme.error] Warm-up failed again.' . \PHP_EOL, (string) \file_get_contents( $this->log_file ) );
+		self::assertStringEndsWith( '[acme.error] Warm-up failed again.' . \PHP_EOL, $this->read_error_log() );
 	}
 
 	public function test_a_context_value_that_cannot_be_encoded_reaches_woocommerces_file_format_as_its_type(): void {
@@ -212,7 +186,7 @@ final class WooCommerceLoggerTest extends TestCase {
 			)
 		);
 
-		$log = (string) \file_get_contents( $this->log_file );
+		$log = $this->read_error_log();
 		if ( $dropped ) {
 			self::assertStringContainsString( '[acme.error] Payment 7 failed.' . \PHP_EOL . 'RuntimeException: Gateway timed out. in ' . __FILE__, $log );
 		} else {
@@ -225,7 +199,7 @@ final class WooCommerceLoggerTest extends TestCase {
 
 		$this->logger( null, 'acme', false )->warning( 'Cache is cold.' );
 
-		self::assertStringNotContainsString( 'Cache is cold.', (string) \file_get_contents( $this->log_file ) );
+		self::assertStringNotContainsString( 'Cache is cold.', $this->read_error_log() );
 	}
 
 	// WooCommerce's own logger applies its logging switch and threshold, unless the test pins the threshold to keep every record.

@@ -5,7 +5,7 @@
  * Plugin Name:       Acme Persona Settings
  * Description:       Adds a settings page through the settings package, without the plugin kernel.
  * Version:           1.0.0
- * Requires at least: 7.1
+ * Requires at least: 7.2
  * Requires PHP:      8.5
  * Author:            Acme
  * License:           GPL-3.0-or-later

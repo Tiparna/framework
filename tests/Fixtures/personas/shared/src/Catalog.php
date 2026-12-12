@@ -32,17 +32,21 @@ final readonly class Catalog {
 	// region METHODS
 
 	/**
-	 * Returns the value the key holds, or the failure that names the key.
+	 * Returns the value the key holds, or the failure that says why it holds none.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
 	 * @param   string $key The key.
 	 *
-	 * @return  AbstractResult<string, UnknownKey>
+	 * @return  AbstractResult<string, EmptyKey|UnknownKey>
 	 */
 	#[\NoDiscard]
 	public function find( string $key ): AbstractResult {
+		if ( '' === $key ) {
+			return Failure::from( new EmptyKey() );
+		}
+
 		return isset( $this->values[ $key ] ) ? Success::from( $this->values[ $key ] ) : Failure::from( new UnknownKey( $key ) );
 	}
 
@@ -58,8 +62,11 @@ final readonly class Catalog {
 	 */
 	public function describe( string $key ): string {
 		$found = $this->find( $key );
+		if ( $found->is_success() ) {
+			return "found $found->value";
+		}
 
-		return $found->is_success() ? "found $found->value" : "unknown {$found->error->key}";
+		return $found->error instanceof EmptyKey ? 'empty key' : "unknown {$found->error->key}";
 	}
 
 	// endregion

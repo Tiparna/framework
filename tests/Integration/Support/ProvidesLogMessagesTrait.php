@@ -2,7 +2,30 @@
 
 namespace DeepWebSolutions\Framework\Tests\Integration\Support;
 
+use Psr\Log\LogLevel as PsrLogLevel;
+
 trait ProvidesLogMessagesTrait {
+	public static function levels(): array {
+		return array(
+			'emergency' => array( PsrLogLevel::EMERGENCY ),
+			'alert'     => array( PsrLogLevel::ALERT ),
+			'critical'  => array( PsrLogLevel::CRITICAL ),
+			'error'     => array( PsrLogLevel::ERROR ),
+			'warning'   => array( PsrLogLevel::WARNING ),
+			'notice'    => array( PsrLogLevel::NOTICE ),
+			'info'      => array( PsrLogLevel::INFO ),
+			'debug'     => array( PsrLogLevel::DEBUG ),
+		);
+	}
+
+	public static function thresholds(): array {
+		return array(
+			'error'   => array( PsrLogLevel::ERROR, array( PsrLogLevel::EMERGENCY, PsrLogLevel::ALERT, PsrLogLevel::CRITICAL, PsrLogLevel::ERROR ) ),
+			'warning' => array( PsrLogLevel::WARNING, array( PsrLogLevel::EMERGENCY, PsrLogLevel::ALERT, PsrLogLevel::CRITICAL, PsrLogLevel::ERROR, PsrLogLevel::WARNING ) ),
+			'debug'   => array( PsrLogLevel::DEBUG, \array_keys( self::levels() ) ),
+		);
+	}
+
 	public static function log_messages(): array {
 		$stringable  = new class() implements \Stringable {
 			#[\Override]

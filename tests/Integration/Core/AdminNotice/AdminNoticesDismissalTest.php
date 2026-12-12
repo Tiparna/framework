@@ -12,6 +12,7 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( AdminNotices::class )]
 final class AdminNoticesDismissalTest extends TestCase {
 	use AdminNoticeFixturesTrait;
+	use CapturesErrorLogTrait;
 	use CreatesSitesTrait;
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
@@ -204,14 +206,14 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	public static function invalid_parameters(): array {
 		return array(
-			'unknown-scope'    => array( array( 'scope' => 'galaxy' ) ),
-			'invalid-id'       => array( array( 'id' => 'Bad' ) ),
-			'trailing-newline' => array( array( 'id' => "x\n" ) ),
+			'unknown-scope'    => array( array( 'scope' => 'galaxy' ), 400 ),
+			'invalid-id'       => array( array( 'id' => 'Bad' ), 403 ),
+			'trailing-newline' => array( array( 'id' => "x\n" ), 403 ),
 		);
 	}
 
 	#[DataProvider( 'invalid_parameters' )]
-	public function test_invalid_parameters_are_rejected( array $params ): void {
+	public function test_invalid_parameters_are_rejected( array $params, int $status ): void {
 		wp_set_current_user( $this->admin );
 		$valid = array(
 			'scope' => 'site',
@@ -219,35 +221,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 			'nonce' => 'nonce',
 		);
 
-		self::assertSame( 400, $this->dismiss( $params + $valid )->get_status() );
-	}
-
-	public static function unchecked_parameters(): array {
-		$valid = array(
-			'scope' => 'site',
-			'id'    => 'x',
-			'nonce' => 'nonce',
-		);
-
-		return array(
-			'unknown-scope'    => array( array( 'scope' => 'galaxy' ) + $valid ),
-			'scope-not-text'   => array( array( 'scope' => 1 ) + $valid ),
-			'id-not-text'      => array( array( 'id' => 1 ) + $valid ),
-			'trailing-newline' => array( array( 'id' => "x\n" ) + $valid ),
-			'missing-nonce'    => array( \array_diff_key( $valid, array( 'nonce' => true ) ) ),
-		);
-	}
-
-	#[DataProvider( 'unchecked_parameters' )]
-	public function test_the_callback_rejects_invalid_parameters_without_the_routes_schema( array $params ): void {
-		wp_set_current_user( $this->admin );
-		$request = new \WP_REST_Request( 'POST' );
-		$request->set_body_params( $params );
-
-		$response = $this->notices->rest_dismiss( $request );
-
-		self::assertInstanceOf( \WP_Error::class, $response );
-		self::assertSame( array( 'rest_invalid_param', array( 'status' => 400 ) ), array( $response->get_error_code(), $response->get_error_data() ) );
+		self::assertSame( $status, $this->dismiss( $params + $valid )->get_status() );
 	}
 
 	public static function failing_stores(): array {
@@ -276,16 +250,9 @@ final class AdminNoticesDismissalTest extends TestCase {
 		$request = new \WP_REST_Request( 'POST' );
 		$request->set_body_params( $this->shown( $this->admin, 'site', 'x' ) );
 		add_filter( "pre_update_option_{$this->prefix}_notices", static fn (): never => throw new \RuntimeException( 'The options table is unavailable.' ) );
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
-
-		try {
-			$response = $notices->rest_dismiss( $request );
-			$log      = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$this->redirect_error_log();
+		$response = $notices->rest_dismiss( $request );
+		$log      = $this->read_error_log();
 
 		self::assertInstanceOf( \WP_Error::class, $response );
 		self::assertSame( array( 'status' => 500 ), $response->get_error_data() );

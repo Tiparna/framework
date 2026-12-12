@@ -57,7 +57,7 @@ final class CapabilityGrants implements ComponentInterface {
 		protected PsrLoggerInterface $logger
 	) {
 		$this->ledger_option = "{$identity->prefix}_capabilities";
-		$this->logger        = new GuardedLogger( $logger, $identity );
+		$this->logger        = new GuardedLogger( $identity, $logger );
 
 		foreach ( $grants as $role => $caps ) {
 			if ( ! \is_string( $role ) || '' === $role || ! \is_array( $caps ) || ! \array_is_list( $caps ) || ! \array_all( $caps, static fn ( mixed $cap ): bool => \is_string( $cap ) && '' !== $cap ) ) {
@@ -104,7 +104,7 @@ final class CapabilityGrants implements ComponentInterface {
 			return;
 		}
 
-		// The request loaded both autoloaded rows once, at its start, and the run writes each back whole, so it reads them as stored; the roles come first, because a run records its pending grants before it makes them.
+		// The request loaded both autoloaded rows once, at its start, and the run writes each back whole, so it reads them as stored. The roles come first, because a run records its pending grants before it makes them.
 		try {
 			$stored = $roles->use_db ? OptionRows::get( $roles->role_key )?->value : null;
 			$row    = self::parse_row( OptionRows::get( $this->ledger_option )?->value );
@@ -194,6 +194,7 @@ final class CapabilityGrants implements ComponentInterface {
 				}
 			}
 		}
+
 		foreach ( $revoked as $role => $caps ) {
 			$kept = self::get_capabilities( $stored, $role );
 			foreach ( $caps as $cap ) {

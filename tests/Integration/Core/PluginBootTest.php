@@ -9,6 +9,7 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass( PluginBoot::class )]
 final class PluginBootTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
@@ -64,7 +66,7 @@ final class PluginBootTest extends TestCase {
 
 		$boot->run( static fn (): bool => true );
 
-		self::assertSame( 'booted', $boot->status );
+		self::assertSame( 'succeeded', $boot->status );
 		self::assertSame( array( 'succeeded' ), $this->fired );
 	}
 
@@ -73,7 +75,7 @@ final class PluginBootTest extends TestCase {
 
 		$boot->run( '__return_true' );
 
-		self::assertSame( 'booted', $boot->status );
+		self::assertSame( 'succeeded', $boot->status );
 		self::assertSame( array( 'succeeded' ), $this->fired );
 	}
 
@@ -141,18 +143,11 @@ final class PluginBootTest extends TestCase {
 
 	#[DataProvider( 'logging_failures' )]
 	public function test_a_failure_whose_logger_throws_still_reaches_the_error_log_and_is_announced( \Throwable $logging_failure ): void {
-		$failure  = new \RuntimeException( 'composition failed' );
-		$boot     = new PluginBoot( $this->identity, new ThrowingLogger( $logging_failure ) );
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
-
-		try {
-			$boot->run( static fn (): bool => throw $failure );
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$failure = new \RuntimeException( 'composition failed' );
+		$boot    = new PluginBoot( $this->identity, new ThrowingLogger( $logging_failure ) );
+		$this->redirect_error_log();
+		$boot->run( static fn (): bool => throw $failure );
+		$log = $this->read_error_log();
 
 		self::assertSame( 'failed', $boot->status );
 		self::assertSame( array( 'failed' ), $this->fired );

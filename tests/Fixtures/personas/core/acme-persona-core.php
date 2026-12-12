@@ -5,7 +5,7 @@
  * Plugin Name:       Acme Persona Core
  * Description:       Adds a greeting shortcode and stores its settings by a migration, built on the core package alone.
  * Version:           1.0.0
- * Requires at least: 7.1
+ * Requires at least: 7.2
  * Requires PHP:      8.5
  * Author:            Acme
  * License:           GPL-3.0-or-later

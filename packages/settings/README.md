@@ -12,17 +12,17 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wp-framework-settings": "^2.0"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-settings" }
-  ],
-  "minimum-stability": "dev",
-  "prefer-stable": true
+	"require-dev": {
+		"ahegyes/wp-framework-settings": "^2.0"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-settings" }
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true
 }
 ```
 
@@ -36,24 +36,24 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wordpress-configs": "^2.0",
-    "humbug/php-scoper": "^0.18"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-  ],
-  "autoload": {
-    "psr-4": { "Acme\\PersonaSettings\\": "src/" },
-    "files": [ "vendor-prefixed/scoper-autoload.php" ]
-  },
-  "scripts": {
-    "post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
-  },
-  "extra": {
-    "scoping-prefix": "Acme\\PersonaSettings\\Scoped",
-    "text-domain": "acme-persona-settings"
-  }
+	"require-dev": {
+		"ahegyes/wordpress-configs": "^2.0",
+		"humbug/php-scoper": "^0.18"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
+	],
+	"autoload": {
+		"psr-4": { "Acme\\PersonaSettings\\": "src/" },
+		"files": [ "vendor-prefixed/scoper-autoload.php" ]
+	},
+	"scripts": {
+		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+	},
+	"extra": {
+		"scoping-prefix": "Acme\\PersonaSettings\\Scoped",
+		"text-domain": "acme-persona-settings"
+	}
 }
 ```
 
@@ -65,7 +65,7 @@ return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/sco
 
 ## Usage
 
-An `OptionsPage` stores each field in its own option through the Settings API, and an `ObjectForm` stores each field on the edited object through a store. The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
+An `OptionsPage` stores each field in its own option through the Settings API, and an `ObjectForm` stores each field on the edited object through a store. Both draw and sanitize their fields through `Forms`, which WooCommerce's screens also use. The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
 The helpers need no kernel. On `plugins_loaded` at priority 15 the plugin builds its `PluginIdentity` from the entry file, its slug and its prefix, and registers its settings page and a form on the post edit screen whose rejections core's `AdminNotices` reports, each taking the identity, whose slug roots their filters:
 
@@ -104,11 +104,11 @@ final class Settings implements OptionsPageDefinitionInterface {
 	#[\Override]
 	public function get_options_page( string $page_id ): array {
 		return array(
-			'parent'     => 'options-general.php',
-			'capability' => 'manage_options',
-			'page_title' => __( 'Acme Persona Settings', 'acme-persona-settings' ),
-			'menu_title' => __( 'Acme Persona Settings', 'acme-persona-settings' ),
-			'tabs'       => array(
+			'parent_slug' => 'options-general.php',
+			'capability'  => 'manage_options',
+			'page_title'  => __( 'Acme Persona Settings', 'acme-persona-settings' ),
+			'menu_title'  => __( 'Acme Persona Settings', 'acme-persona-settings' ),
+			'tabs'        => array(
 				array(
 					'slug'  => 'general',
 					'title' => __( 'General', 'acme-persona-settings' ),
@@ -166,6 +166,15 @@ final class Details implements ObjectFormDefinitionInterface {
 	// ...
 }
 ```
+
+## Limitations
+
+A plugin built on the package meets these limitations:
+
+1. The framework guarantees markup only for `Forms::render_control()`. In a host's paragraph rows, a help text holding a block element still ends the paragraph early, as in WooCommerce's own fields.
+2. A number field with a `step` and no parseable `min` counts its steps from zero on save, while the browser counts them from the value the control renders with, so a rendered value off the grid from zero is rejected at each save, and where the browser validates the form, the field saves no other number. On the profile and in the block editor, which never validate the form, a number the browser cannot parse posts as empty and clears the stored value.
+3. An object form field's `validate` runs only on its form; REST, imports, meta and order CRUD writes store what they are given, and so does a Custom Fields box for a key without a leading underscore: core's on a post type that supports `custom-fields`, orders in the posts table included, and WooCommerce's on the order tables' edit screen.
+4. `OptionsPage` reports a rejected field in the page's notices, not beside the field, which after the redirect shows its stored value rather than the rejected input. `ObjectForm` reports it as a one-shot user notice through the plugin's `AdminNotices`, shown in the post editor after the save, or else on the user's next admin screen of the site it was saved on, the network and user admin counting as the main site's; a newer rejection of the same field, on any object, replaces it, and a rejection whose notice fails to save goes unreported. A post editor left open past its form's nonce life of 12 to 24 hours, while the heartbeat keeps WordPress's own nonces fresh, saves the post without the form's fields and reports nothing, as ACF's and Meta Box's forms do.
 
 ## Contract and versioning
 

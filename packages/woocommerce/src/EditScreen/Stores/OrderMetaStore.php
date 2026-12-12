@@ -27,13 +27,15 @@ final class OrderMetaStore implements ObjectStoreInterface {
 	 */
 	#[\Override]
 	public function get_values( int $object_id, array $keys ): array {
-		$order  = wc_get_order( $object_id );
+		$order = wc_get_order( $object_id );
+		if ( ! $order instanceof \WC_Abstract_Order ) {
+			return array();
+		}
+
 		$values = array();
-		if ( $order instanceof \WC_Abstract_Order ) {
-			foreach ( $keys as $key ) {
-				if ( $order->meta_exists( $key ) ) {
-					$values[ $key ] = $order->get_meta( $key, true, 'edit' );
-				}
+		foreach ( $keys as $key ) {
+			if ( $order->meta_exists( $key ) ) {
+				$values[ $key ] = $order->get_meta( $key, true, 'edit' );
 			}
 		}
 
@@ -60,6 +62,7 @@ final class OrderMetaStore implements ObjectStoreInterface {
 			// PHP turns an integer-like key into an int, which never matches the string keys WooCommerce reads back, so each write would add a row.
 			$order->update_meta_data( (string) $key, $value ); // @phpstan-ignore argument.type (WooCommerce stores any value its data store can serialize, though its docblock lists only strings and arrays.)
 		}
+
 		$order->save();
 	}
 

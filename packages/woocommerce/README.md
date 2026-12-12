@@ -12,18 +12,18 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wp-framework-woocommerce": "^2.0"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-settings" },
-    { "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-woocommerce" }
-  ],
-  "minimum-stability": "dev",
-  "prefer-stable": true
+	"require-dev": {
+		"ahegyes/wp-framework-woocommerce": "^2.0"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-settings" },
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-woocommerce" }
+	],
+	"minimum-stability": "dev",
+	"prefer-stable": true
 }
 ```
 
@@ -37,25 +37,25 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 
 ```json
 {
-  "require-dev": {
-    "ahegyes/wordpress-configs": "^2.0",
-    "humbug/php-scoper": "^0.18",
-    "php-stubs/woocommerce-stubs": "^11.3"
-  },
-  "repositories": [
-    { "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-  ],
-  "autoload": {
-    "psr-4": { "Acme\\PersonaWooCommerce\\": "src/" },
-    "files": [ "vendor-prefixed/scoper-autoload.php" ]
-  },
-  "scripts": {
-    "post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
-  },
-  "extra": {
-    "scoping-prefix": "Acme\\PersonaWooCommerce\\Scoped",
-    "text-domain": "acme-persona-woocommerce"
-  }
+	"require-dev": {
+		"ahegyes/wordpress-configs": "^2.0",
+		"humbug/php-scoper": "^0.18",
+		"php-stubs/woocommerce-stubs": "^11.3"
+	},
+	"repositories": [
+		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
+	],
+	"autoload": {
+		"psr-4": { "Acme\\PersonaWooCommerce\\": "src/" },
+		"files": [ "vendor-prefixed/scoper-autoload.php" ]
+	},
+	"scripts": {
+		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+	},
+	"extra": {
+		"scoping-prefix": "Acme\\PersonaWooCommerce\\Scoped",
+		"text-domain": "acme-persona-woocommerce"
+	}
 }
 ```
 
@@ -178,6 +178,17 @@ Uninstaller::run(
 	)
 );
 ```
+
+## Limitations
+
+A plugin built on the package meets these limitations:
+
+1. Over WC REST, `validate` receives WooCommerce's normalized value: unknown multiselect choices are already dropped and text already sanitized. A rejected value is not stored, but the response echoes it. Grouped `option[key]` ids would bypass that call to `validate`, hence flat ids. WC REST lists only WooCommerce's own field types, so custom-type and `checkboxes` fields are not reachable there. WooCommerce's `rest-api-v4` routes, a feature it ships off, store the fields on its own tabs through `update_option()`, so no `validate` or number bound runs there.
+2. A product field's `validate` runs only on the classic product edit form; WC REST `meta_data`, CSV import and CRUD writes store what they are given.
+3. WC-rendered controls carry WooCommerce's markup, and the row printed around a custom-type or `checkboxes` field on a WooCommerce settings screen or the product data panel imitates it. On a WooCommerce settings screen a field's `render` callable needs a type WooCommerce does not draw: on one of its own types WooCommerce draws its control and the callable never runs.
+4. `ProductDataTab` reports a rejected field in the page's notices, not beside the field, which after the redirect shows its stored value rather than the rejected input.
+5. With WooCommerce's beta `settings-ui` feature on, the sections a framework tab defines stay classic, and a framework section registered on any tab renders in its Settings UI, which saves through the same form post. A field the Settings UI's schema refuses, such as a `checkboxes` or custom-type field holding an array or a radio listing disabled choices, renders that section classic, with a `_doing_it_wrong` notice under `WP_DEBUG`; a field it has no control for, such as one of those types holding no array or WooCommerce's `color`, makes the page fail to render and offer WooCommerce's "Use classic settings" link, under which every field saves.
+6. On a WooCommerce settings screen a cleared checkbox or multiselect posts nothing, so one the section does not render at save is stored cleared.
 
 ## Contract and versioning
 

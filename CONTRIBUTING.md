@@ -7,13 +7,12 @@ Each package keeps to the dependency edges that [AGENTS.md](AGENTS.md) maps, bec
 Install the dependencies on the PHP, Node and npm versions the README lists, then run the local equivalents of the CI checks:
 
 ```sh
-composer packages-install
-npm install
-composer quality-check
+npm run packages-install:all
+npm run quality-check:all
 composer test:integration:multisite
 composer test:integration:php74
-npm run lint:scripts
-npm run test:e2e
+composer test:integration:redis
+composer test:integration:sqlite
 composer test:integration:lowest
 git checkout tests/Fixtures/consumer-a/composer.json tests/Fixtures/consumer-a/composer.lock
 npm run audit
@@ -47,6 +46,6 @@ composer changelog:write
 
 Pushing the tag `v<version>` on that commit splits it to every mirror, where consumers' `vcs` repositories find the release.
 
-## WooCommerce floor
+## Floors
 
-The woocommerce package tracks the newest stable WooCommerce release until a tag. Raising the floor moves, in one commit, the manifest's `extra.requires-wc`, the root's `wp-plugin/woocommerce` constraint, the root's and the fixtures' `php-stubs/woocommerce-stubs` constraints, the fixtures' `WC requires at least` and `WC tested up to` headers, and the locks.
+A floor raise, of `require.php`, `extra.requires-wp` or `extra.requires-wc`, lands in one commit with every constraint, header, README block, test and lock that names the version.

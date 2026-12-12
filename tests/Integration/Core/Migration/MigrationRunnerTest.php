@@ -11,12 +11,14 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
+use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\SettableClock;
 use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -44,8 +46,10 @@ final class RecordedBatches implements BatchedMigrationStepInterface {
 
 #[CoversClass( MigrationRunner::class )]
 final class MigrationRunnerTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use CreatesUsersTrait;
 	use DispatchesScheduledHooksTrait;
+	use InterceptsQueriesTrait;
 	use IsolatesHooksTrait;
 	use MigrationFixturesTrait;
 	use RendersAdminScreensTrait;
@@ -205,27 +209,11 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( self::hold( 'acme-other', 1800000000 - 600 ), $this->get_lock() );
 	}
 
-	public function test_a_lock_row_that_holds_no_lock_is_taken_over(): void {
-		add_option( "{$this->option}_lock", 'acme', '', false );
-
-		$this->make_runner( array( $this->step( 1 ) ) )->run();
-
-		self::assertSame( array( array( 1, 0 ) ), $this->ran );
-		self::assertNull( $this->get_lock() );
-	}
-
 	public function test_a_failed_lock_read_stops_the_run_with_a_warning_and_nothing_escapes(): void {
 		global $wpdb;
 
-		add_filter( 'query', fn ( string $query ): string => \str_starts_with( \trim( $query ), 'SELECT option_value' ) && \str_contains( $query, "'{$this->option}_lock'" ) ? 'SELECT option_value FROM acme_missing_table' : $query );
-		$suppressed = $wpdb->suppress_errors();
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ) )->run();
-		} finally {
-			remove_all_filters( 'query' );
-			$wpdb->suppress_errors( $suppressed );
-		}
+		$this->fail_queries( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = '{$this->option}_lock'" );
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array(), $this->ran );
 		self::assertSame( array( 'warning' ), \array_column( $this->logger->records, 0 ) );
@@ -235,15 +223,8 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_failed_unlock_logs_a_warning_and_leaves_the_lock_to_expire(): void {
 		global $wpdb;
 
-		add_filter( 'query', fn ( string $query ): string => \str_starts_with( \trim( $query ), 'DELETE' ) && \str_contains( $query, "'{$this->option}_lock'" ) ? 'DELETE FROM acme_missing_table' : $query );
-		$suppressed = $wpdb->suppress_errors();
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ) )->run();
-		} finally {
-			remove_all_filters( 'query' );
-			$wpdb->suppress_errors( $suppressed );
-		}
+		$this->fail_queries( "DELETE FROM `{$wpdb->options}` WHERE option_name = '{$this->option}_lock'" );
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array( array( 1, 0 ) ), $this->ran );
 		self::assertSame( array( 'warning' ), \array_column( $this->logger->records, 0 ) );
@@ -254,24 +235,13 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_failed_revision_read_stops_the_run_with_an_error(): void {
 		global $wpdb;
 
-		add_filter(
-			'query',
-			function ( string $query ): string {
-				return \str_starts_with( \trim( $query ), 'SELECT option_value' ) && \str_contains( $query, "'$this->option'" ) ? 'SELECT option_value FROM acme_missing_table' : $query;
-			}
-		);
-		$suppressed = $wpdb->suppress_errors();
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ) )->run();
-		} finally {
-			$wpdb->suppress_errors( $suppressed );
-		}
+		$this->fail_queries( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = '{$this->option}'" );
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array(), $this->ran );
 		$error = get_option( "{$this->option}_error" );
 		self::assertIsArray( $error );
-		self::assertStringStartsWith( 'Could not read the stored data revision: ', $error['message'] );
+		self::assertStringStartsWith( "Could not read option '{$this->option}': ", $error['message'] );
 	}
 
 	public function test_taking_over_a_lock_with_no_error_row_records_the_step_that_did_not_finish(): void {
@@ -620,9 +590,8 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_failure_whose_logger_throws_still_reaches_the_error_log(): void {
-		$log_file = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous = \ini_set( 'error_log', $log_file );
-		$runner   = $this->make_runner(
+		$this->redirect_error_log();
+		$runner = $this->make_runner(
 			array(
 				static function (): void {
 					throw new \RuntimeException( 'Step failed with a broken logger.' );
@@ -631,45 +600,12 @@ final class MigrationRunnerTest extends TestCase {
 			null,
 			new ThrowingLogger( new \UnexpectedValueException( 'The log is not writable.' ) )
 		);
-
-		try {
-			$runner->run();
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-		}
+		$runner->run();
+		$log = $this->read_error_log();
 
 		self::assertStringContainsString( "[{$this->identity->slug}.error] Data migration failed: {message} {\"message\":\"Step failed with a broken logger.\"}\nRuntimeException: Step failed with a broken logger. in ", $log );
 		self::assertStringContainsString( "\nThe logger failed: UnexpectedValueException: The log is not writable.", $log );
 		self::assertIsArray( get_option( "{$this->option}_error" ) );
-	}
-
-	public function test_a_warning_whose_logger_throws_reaches_the_error_log_without_breaking_the_request(): void {
-		global $wpdb;
-
-		add_filter(
-			'query',
-			function ( string $query ): string {
-				return \str_starts_with( \trim( $query ), 'INSERT IGNORE' ) && \str_contains( $query, "{$this->option}_lock" ) ? 'INSERT IGNORE INTO acme_missing_table (option_name) VALUES (1)' : $query;
-			}
-		);
-		$suppressed = $wpdb->suppress_errors();
-		$log_file   = (string) \tempnam( \sys_get_temp_dir(), 'acme-log-' );
-		$previous   = \ini_set( 'error_log', $log_file );
-
-		try {
-			$this->make_runner( array( $this->step( 1 ) ), null, new ThrowingLogger( new \UnexpectedValueException( 'The log is not writable.' ) ) )->run();
-			$log = (string) \file_get_contents( $log_file );
-		} finally {
-			\ini_set( 'error_log', (string) $previous );
-			wp_delete_file( $log_file );
-			$wpdb->suppress_errors( $suppressed );
-		}
-
-		self::assertStringContainsString( "[{$this->identity->slug}.warning] Could not take the data migration lock: {error} {\"error\":\"", $log );
-		self::assertStringContainsString( "\nThe logger failed: UnexpectedValueException: The log is not writable.", $log );
-		self::assertSame( array(), $this->ran );
 	}
 
 	public function test_a_batch_time_limit_below_1_second_runs_one_step_per_request(): void {

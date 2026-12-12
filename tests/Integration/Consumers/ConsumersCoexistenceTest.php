@@ -42,7 +42,7 @@ final class ConsumersCoexistenceTest extends TestCase {
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( '/wp-admin/plugins.php?activate=true', (string) $request['location'] );
-		self::assertSame( 'booted', $request['records'][ \str_replace( '-', '_', $active ) ]['status'] );
+		self::assertSame( 'succeeded', $request['records'][ \str_replace( '-', '_', $active ) ]['status'] );
 		self::assertTrue( $request['records'][ \str_replace( '-', '_', $activated ) ]['functions_loaded'] );
 		self::assertSame( array( 'acme-consumer-a/acme-consumer-a.php', 'acme-consumer-b/acme-consumer-b.php', 'woocommerce/woocommerce.php' ), get_option( 'active_plugins' ) );
 	}
@@ -60,7 +60,7 @@ final class ConsumersCoexistenceTest extends TestCase {
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
 		foreach ( self::SKIPPED as $consumer => $skipped ) {
-			self::assertSame( 'booted', $request['records'][ $consumer ]['status'] );
+			self::assertSame( 'succeeded', $request['records'][ $consumer ]['status'] );
 			self::assertSame( 1, $request['records'][ $consumer ]['boot_succeeded'] );
 			self::assertSame( $skipped, $request['records'][ $consumer ]['skipped'] );
 		}

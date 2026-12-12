@@ -7,12 +7,14 @@ use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( Uninstaller::class )]
 final class UninstallerTest extends TestCase {
+	use CapturesErrorLogTrait;
 	use CreatesUsersTrait;
 	use InterceptsQueriesTrait;
 	use IsolatesHooksTrait;
@@ -206,15 +208,14 @@ final class UninstallerTest extends TestCase {
 		update_option( "{$this->prefix}_remove_data", 'yes' );
 		update_option( "{$this->prefix}_settings", 'x' );
 
-		$log = $this->capture_error_log(
-			fn () => Uninstaller::run(
-				$this->uninstalled_plugin(),
-				array( 'options' => array( "{$this->prefix}_settings" ) ),
-				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) + $this->recording_cleanup()
-			)
+		$this->redirect_error_log();
+		Uninstaller::run(
+			$this->uninstalled_plugin(),
+			array( 'options' => array( "{$this->prefix}_settings" ) ),
+			array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) + $this->recording_cleanup()
 		);
 
-		self::assertSame( array(), $log );
+		self::assertSame( '', $this->read_error_log() );
 		$context = array(
 			'scope'       => 'site',
 			'site_id'     => get_current_blog_id(),
@@ -277,20 +278,20 @@ final class UninstallerTest extends TestCase {
 		update_option( "{$this->prefix}_remove_data", 'yes' );
 		wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron" );
 		add_filter( 'pre_unschedule_hook', '__return_false' );
+		$this->redirect_error_log();
 		try {
-			$log = $this->capture_error_log(
-				fn () => Uninstaller::run(
-					$this->uninstalled_plugin(),
-					array( 'cron_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
-					array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
-				)
+			Uninstaller::run(
+				$this->uninstalled_plugin(),
+				array( 'cron_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
+				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 			);
 		} finally {
 			remove_filter( 'pre_unschedule_hook', '__return_false' ); // The fixtures' own unscheduling must not be refused.
 		}
 
-		self::assertCount( 1, $log );
-		self::assertStringContainsString( "] Uninstall could not unschedule: cron hook {$this->prefix}_cron: ", $log[0] );
+		$log = $this->read_error_log();
+		self::assertSame( 1, \substr_count( $log, "\n" ) );
+		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: cron hook {$this->prefix}_cron: ", $log );
 		$this->assert_footprint_deleted();
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
@@ -481,20 +482,20 @@ final class UninstallerTest extends TestCase {
 			throw new \LogicException( 'The cancel failed.' );
 		};
 		add_action( 'action_scheduler_bulk_cancel_actions', $listener );
+		$this->redirect_error_log();
 		try {
-			$log = $this->capture_error_log(
-				fn () => Uninstaller::run(
-					$this->uninstalled_plugin(),
-					array( 'as_hooks' => array( "{$this->prefix}_as" ) ) + $this->footprint(),
-					array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
-				)
+			Uninstaller::run(
+				$this->uninstalled_plugin(),
+				array( 'as_hooks' => array( "{$this->prefix}_as" ) ) + $this->footprint(),
+				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 			);
 		} finally {
 			remove_action( 'action_scheduler_bulk_cancel_actions', $listener );
 		}
 
-		self::assertCount( 1, $log );
-		self::assertStringContainsString( "] Uninstall could not unschedule: Action Scheduler hook {$this->prefix}_as: The cancel failed.", $log[0] );
+		$log = $this->read_error_log();
+		self::assertSame( 1, \substr_count( $log, "\n" ) );
+		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: Action Scheduler hook {$this->prefix}_as: The cancel failed.", $log );
 		$this->assert_footprint_deleted();
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}

@@ -2,9 +2,9 @@
 
 namespace DeepWebSolutions\Framework\Tests\Integration\ConsumerA;
 
+use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProductFixturesTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,9 +12,9 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversNothing]
 final class ConsumerAUninstallTest extends TestCase {
+	use CreatesProductsTrait;
 	use CreatesUsersTrait;
 	use InstallsConsumersTrait;
-	use ProductFixturesTrait;
 
 	protected const string DIR = 'acme-consumer-a-uninstall';
 

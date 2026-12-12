@@ -3,6 +3,7 @@
 namespace DeepWebSolutions\Framework\WooCommerce\ProductData;
 
 use DeepWebSolutions\Framework\Core\PluginIdentity;
+use DeepWebSolutions\Framework\Core\Storage\StoredData;
 use DeepWebSolutions\Framework\Settings\Forms;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 
@@ -16,9 +17,11 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
  * @since   2.0.0
  * @version 2.0.0
  *
- * @phpstan-type ProductField array{type: string, id?: string, label?: string, description?: string, desc_tip?: bool, name?: string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, style?: string, wrapper_class?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: callable(mixed): (scalar|array<mixed>|\WP_Error|null), render?: callable(array<string, mixed>, mixed, string, string, bool): string}
- * @phpstan-type Group array{class?: list<string>, fields: list<ProductField>}
- * @phpstan-type Tab array{label: string, priority?: int, class?: list<string>, groups: list<Group>}
+ * @phpstan-import-type FieldValidator from Forms
+ * @phpstan-import-type FieldRenderer from Forms
+ * @phpstan-type        ProductField array{type: string, id?: string, label?: string, description?: string, desc_tip?: bool, name?: string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, style?: string, wrapper_class?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
+ * @phpstan-type        Group array{class?: list<string>, fields: list<ProductField>}
+ * @phpstan-type        Tab array{label: string, priority?: int, class?: list<string>, groups: list<Group>}
  */
 final class ProductDataTab {
 	// region FIELDS AND CONSTANTS
@@ -100,7 +103,7 @@ final class ProductDataTab {
 			'label'    => $tab['label'],
 			'target'   => "{$this->id}_product_data",
 			'class'    => $tab['class'] ?? array(),
-			'priority' => $tab['priority'] ?? 65,
+			'priority' => $tab['priority'] ?? 65, // Between WooCommerce's variations tab at 60 and its advanced tab at 70.
 		);
 
 		return $tabs;
@@ -125,10 +128,12 @@ final class ProductDataTab {
 		foreach ( $this->get_groups( $tab, $product ) as $group ) {
 			echo '<div class="' . esc_attr( \implode( ' ', \array_merge( array( 'options_group' ), $group['class'] ?? array() ) ) ) . '">';
 			foreach ( $group['fields'] as $field ) {
-				self::render_field( $field, $product );
+				self::print_row( $field, $product );
 			}
+
 			echo '</div>';
 		}
+
 		echo '</div>';
 	}
 
@@ -141,6 +146,8 @@ final class ProductDataTab {
 	 * @version 2.0.0
 	 *
 	 * @param   \WC_Product $product The product being saved.
+	 *
+	 * @throws  InvalidArgumentException Thrown when the value a field's validate returns holds anything but scalars, null and arrays, before any value is set.
 	 *
 	 * @return  void
 	 */
@@ -168,9 +175,11 @@ final class ProductDataTab {
 		}
 
 		$result = Forms::sanitize_fields( \array_values( $fields ), $submitted );
+		StoredData::check_values( $result['values'] );
 		foreach ( $result['values'] as $id => $value ) {
 			$product->update_meta_data( self::get_key( $fields[ $id ] ), $value ); // @phpstan-ignore argument.type (WooCommerce stores any value its data store can serialize, though its docblock lists only strings and arrays.)
 		}
+
 		foreach ( $result['errors'] as $id => $error ) {
 			// WooCommerce prints its meta box errors through wp_kses_post(), which would keep markup from a label or a rejection's message.
 			\WC_Admin_Meta_Boxes::add_error( esc_html( Forms::get_rejection_message( self::get_title( $fields[ $id ] ), $error ) ) );
@@ -236,7 +245,7 @@ final class ProductDataTab {
 	 *
 	 * @return  void
 	 */
-	protected static function render_field( array $field, \WC_Product $product ): void {
+	protected static function print_row( array $field, \WC_Product $product ): void {
 		if ( ! isset( $field['id'] ) ) {
 			return;
 		}
@@ -267,6 +276,7 @@ final class ProductDataTab {
 				if ( \is_string( $field['value'] ) ) { // WooCommerce prints the value through esc_attr(), which leaves an escaped value unchanged.
 					$field['value'] = Forms::escape_attribute( $field['value'] );
 				}
+
 				$field['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + ( Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $field['type'] ] ?? array() );
 				woocommerce_wp_text_input( $field );
 				break;
@@ -279,6 +289,7 @@ final class ProductDataTab {
 				} else {
 					echo Forms::render_hidden_input( $key, 'no' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_hidden_input() escapes the input.
 				}
+
 				woocommerce_wp_checkbox( array( 'checked_value' => 'yes' ) + $field );
 				break;
 			case 'select':
@@ -288,6 +299,7 @@ final class ProductDataTab {
 				if ( ! Forms::is_disabled( $field ) ) {
 					echo Forms::render_hidden_input( $key, '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_hidden_input() escapes the input.
 				}
+
 				$field['name']              = "{$key}[]";
 				$field['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + array( 'multiple' => 'multiple' );
 				woocommerce_wp_select( $field );

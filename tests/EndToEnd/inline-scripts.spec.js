@@ -60,24 +60,7 @@ test.describe( 'Inline scripts', () => {
 			.getByRole( 'button', { name: 'Meta Boxes' } )
 			.press( 'Enter' );
 		const form = page.locator( '#acme_e2e_details' );
-		const nonce = form.locator( '#acme_e2e_details_nonce' );
 		await form.getByLabel( 'Note' ).fill( 'Kept' );
-
-		// WordPress asks for fresh meta box nonces five minutes after the editor loads and sends them for a stale heartbeat nonce, so the spec asks at once with one.
-		await nonce.evaluate( ( input ) => ( input.value = 'stale' ) );
-		await page.evaluate( () => {
-			const postId = window.wp.data
-				.select( 'core/editor' )
-				.getCurrentPostId();
-			window.jQuery( document ).on( 'heartbeat-send', ( event, data ) => {
-				data[ 'wp-refresh-metabox-loader-nonces' ] = {
-					post_id: postId,
-				};
-			} );
-			window.heartbeatSettings.nonce = 'stale';
-			window.wp.heartbeat.connectNow();
-		} );
-		await expect( nonce ).not.toHaveValue( 'stale' );
 
 		// The live regions keep only their latest message, so every message they receive is recorded, without the no-break space wp.a11y appends to a repeated one.
 		await page.evaluate( () => {

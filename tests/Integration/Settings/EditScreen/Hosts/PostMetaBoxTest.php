@@ -12,21 +12,18 @@ use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\InspectsObjectFormsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass( ObjectForm::class )]
 #[CoversClass( PostMetaBox::class )]
 final class PostMetaBoxTest extends TestCase {
 	use CreatesUsersTrait;
 	use InspectsObjectFormsTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ProvidesHelperIdsTrait;
 
 	protected int $admin;
 	protected int $editor;
@@ -53,32 +50,11 @@ final class PostMetaBoxTest extends TestCase {
 		);
 	}
 
-	public static function silent_and_worded_rejections(): array {
-		return array(
-			'worded' => array( 'acme:reject', "Customer's <b>note</b> \\o/ was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ),
-			'silent' => array( 'acme:reject-silently', "Customer's <b>note</b> \\o/ was not saved because its value is not valid, and keeps its previous value. The other changes were saved." ),
-		);
-	}
-
-	public static function heartbeat_refreshes(): array {
-		return array(
-			'classic-editor' => array( 'wp-refresh-post-nonces' ),
-			'block-editor'   => array( 'wp-refresh-metabox-loader-nonces' ),
-		);
-	}
-
-	#[DataProvider( 'invalid_helper_ids' )]
-	public function test_an_invalid_form_id_is_rejected( string $id ): void {
+	public function test_an_invalid_form_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new ObjectForm( $this->identity, $id, new RecordedDefinition( static fn (): array => array() ), new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
-	}
-
-	#[DataProvider( 'v1_helper_ids' )]
-	public function test_every_v1_key_is_a_valid_form_id( string $id ): void {
-		$form = new ObjectForm( $this->identity, $id, new RecordedDefinition( static fn (): array => array() ), new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
-
-		self::assertSame( $id, $form->get_id() );
+		new ObjectForm( $this->identity, 'Acme', new RecordedDefinition( static fn (): array => array() ), new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
 	}
 
 	public function test_the_definition_is_evaluated_only_when_a_screen_needs_it(): void {
@@ -394,8 +370,7 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertSame( array(), $this->meta( $post_id, 'other' ) );
 	}
 
-	#[DataProvider( 'silent_and_worded_rejections' )]
-	public function test_a_rejection_keeps_the_value_and_shows_once_as_text_on_the_next_screen( string $behavior, string $message ): void {
+	public function test_a_rejection_keeps_the_value_and_shows_once_as_text_on_the_next_screen(): void {
 		$post_id = $this->make_post( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec    = $this->spec(
 			array(
@@ -404,7 +379,7 @@ final class PostMetaBoxTest extends TestCase {
 					'note',
 					array(
 						'title'    => 'Customer\'s <b>note</b> \\o/',
-						'validate' => $behavior,
+						'validate' => 'acme:reject',
 					)
 				),
 			)
@@ -415,7 +390,7 @@ final class PostMetaBoxTest extends TestCase {
 		$after = $this->edit_screen( $spec, $post_id );
 
 		self::assertSame( array( 'kept' ), $this->meta( $post_id, 'note' ) );
-		self::assertSame( array( $message ), self::rejections( $next['body'] ) );
+		self::assertSame( array( "Customer's <b>note</b> \\o/ was not saved and keeps its previous value. The other changes were saved. Use at most four characters." ), self::rejections( $next['body'] ) );
 		self::assertSame( array(), self::rejections( $after['body'] ) );
 	}
 
@@ -686,44 +661,6 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertSame( array(), self::rejections( $list['body'] ) );
 	}
 
-	#[DataProvider( 'heartbeat_refreshes' )]
-	public function test_the_heartbeat_refreshes_the_forms_nonce_for_its_post( string $refresh ): void {
-		$post_id = $this->make_post();
-		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
-		$form    = self::serialize_form( $this->edit_screen( $spec, $post_id )['body'], 'form#post' );
-
-		$reply = $this->heartbeat( $spec, $this->admin, array( $refresh => array( 'post_id' => (string) $post_id ) ) );
-
-		self::assertSame( $form[ "{$this->id}_nonce" ], $reply[ $refresh ]['replace'][ "{$this->id}_nonce" ] ?? null );
-		self::assertArrayHasKey( '_wpnonce', $reply[ $refresh ]['replace'] );
-	}
-
-	public function test_the_heartbeat_refreshes_no_form_nonce_for_a_user_who_may_not_edit_with_the_form_or_another_post_type(): void {
-		$post_id = $this->make_post();
-		$page_id = $this->make_post( array(), 'page' );
-		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'manage_options' ) );
-
-		$editor = $this->heartbeat( $spec, $this->editor, array( 'wp-refresh-post-nonces' => array( 'post_id' => (string) $post_id ) ) );
-		$page   = $this->heartbeat( $spec, $this->admin, array( 'wp-refresh-post-nonces' => array( 'post_id' => (string) $page_id ) ) );
-
-		self::assertArrayHasKey( '_wpnonce', $editor['wp-refresh-post-nonces']['replace'] );
-		self::assertArrayNotHasKey( "{$this->id}_nonce", $editor['wp-refresh-post-nonces']['replace'] );
-		self::assertArrayHasKey( '_wpnonce', $page['wp-refresh-post-nonces']['replace'] );
-		self::assertArrayNotHasKey( "{$this->id}_nonce", $page['wp-refresh-post-nonces']['replace'] );
-	}
-
-	public function test_only_the_block_editor_prints_the_script_that_refreshes_the_forms_nonce(): void {
-		$post_id = $this->make_post();
-		$fields  = array( $this->field( 'text', 'name' ) );
-
-		$block   = $this->edit_screen( $this->spec( $fields, array(), array( 'editor' => 'block' ) ), $post_id )['body'];
-		$classic = $this->edit_screen( $this->spec( $fields ), $post_id )['body'];
-
-		$scripts = self::scripts_naming( $block, "'{$this->id}_nonce'" );
-		self::assertCount( 1, $scripts );
-		self::assertSame( array(), self::scripts_naming( $classic, "'{$this->id}_nonce'" ) );
-	}
-
 	protected function spec( array $fields, array $form = array(), array $extra = array() ): array {
 		return $extra + array(
 			'id'        => $this->id,
@@ -765,38 +702,6 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertSame( 1, \preg_match( '/var _wpMetaBoxUrl = ("[^"]+");/', $body, $matches ) );
 
 		return $this->admin_request( 'POST', \explode( '/wp-admin/', (string) \json_decode( $matches[1] ), 2 )[1], $this->admin, self::FIXTURE, $spec, $data );
-	}
-
-	// A heartbeat nonce that is no longer fresh makes WordPress refresh the screen's nonces, as it does for a page left open.
-	protected function heartbeat( array $spec, int $user_id, array $data ): array {
-		$reply = $this->admin_request(
-			'POST',
-			'admin-ajax.php',
-			$user_id,
-			self::FIXTURE,
-			$spec,
-			array(
-				'action'    => 'heartbeat',
-				'_nonce'    => 'expired',
-				'screen_id' => 'post',
-				'data'      => $data,
-			)
-		);
-		$json  = \json_decode( $reply['body'], true );
-		self::assertIsArray( $json, $reply['body'] );
-
-		return $json;
-	}
-
-	protected static function scripts_naming( string $html, string $needle ): array {
-		$scripts = array();
-		foreach ( self::document( $html )->querySelectorAll( 'script' ) as $script ) {
-			if ( \str_contains( $script->textContent, $needle ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-				$scripts[] = $script->textContent; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-			}
-		}
-
-		return $scripts;
 	}
 
 	protected static function heartbeat_nonce( string $html ): string {

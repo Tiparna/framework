@@ -48,6 +48,7 @@ final class FormTable {
 			$heading = \is_null( $row['label_for'] ) ? $row['title'] : '<label for="' . Forms::escape_attribute( $row['label_for'] ) . '">' . $row['title'] . '</label>';
 			echo '<tr><th scope="row">' . $heading . '</th><td>' . $row['control'] . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The form escapes titles and controls.
 		}
+
 		echo '</table>';
 	}
 
