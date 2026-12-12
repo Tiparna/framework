@@ -79,7 +79,7 @@ final class OrderMetaBox implements ObjectFormHostInterface {
 	 */
 	#[\Override]
 	public function get_object_capability(): string {
-		return 'edit_post';
+		return 'edit_post'; // WooCommerce maps edit_post to the order type's capabilities on its order tables too.
 	}
 
 	/**

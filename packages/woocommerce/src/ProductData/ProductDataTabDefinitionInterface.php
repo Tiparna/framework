@@ -18,6 +18,8 @@ interface ProductDataTabDefinitionInterface {
 	/**
 	 * Returns the definition of the tab for the product, or null when the tab does not apply to it, which must not throw.
 	 *
+	 * Null keeps a save from storing the tab's fields. A condition the edit screen can change before saving, such as the product type or virtual and downloadable, also goes in the tab's class as show_if_{type} or hide_if_{type}, which WooCommerce's script toggles, so the tab hides as soon as the screen changes the condition, rather than taking values its save then drops.
+	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
