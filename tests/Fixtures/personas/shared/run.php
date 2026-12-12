@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Prints, as JSON, what the scoped shared package returns in plain PHP: a parsed and compared version, a rejected one, both branches of a result, a narrowed result and the equality of value objects.
+ * Prints, as JSON, what the scoped shared package returns in plain PHP: a parsed and compared version, a rejected one, both branches of a result, a narrowed result, and the equality and array round trip of value objects.
  *
  * @since   1.0.0
  * @version 1.0.0
@@ -37,6 +37,7 @@ echo \json_encode(
 		),
 		'narrowed'  => array( $acme_catalog->describe( 'acme' ), $acme_catalog->describe( 'other' ) ),
 		'equality'  => array( new Point( 1, 2 )->equals( new Point( 1, 2 ) ), new Point( 1, 2 )->equals( new Point( 2, 1 ) ) ),
+		'arrayable' => array( new Point( 1, 2 )->to_array(), Point::from_array( new Point( 1, 2 )->to_array() )?->equals( new Point( 1, 2 ) ), Point::from_array( array( 'x' => '1' ) ) ),
 	),
 	\JSON_THROW_ON_ERROR
 );

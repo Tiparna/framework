@@ -61,7 +61,7 @@ return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/sco
 
 ## Usage
 
-A `Version` parses and compares versions, a result is a `Success` or a `Failure` whose `match()` takes one callback per branch, and a value object equals any other of its class with the same values. The package throws its mirrors of PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException`, which extend them and implement `ExceptionInterface`, so a caller catches the framework's failures by that interface. A script loads the project's autoloader and imports the package under the project's prefix:
+A `Version` parses and compares versions, a result is a `Success` or a `Failure` whose `match()` takes one callback per branch, a value object equals any other of its class with the same values, and an `ArrayableInterface` object round-trips through an array of scalars that any store keeps, whatever prefix scopes its class. The package throws its mirrors of PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException`, which extend them and implement `ExceptionInterface`, so a caller catches the framework's failures by that interface. A script loads the project's autoloader and imports the package under the project's prefix:
 
 ```php
 use Acme\PersonaShared\Catalog;
@@ -93,12 +93,13 @@ echo \json_encode(
 		),
 		'narrowed'  => array( $acme_catalog->describe( 'acme' ), $acme_catalog->describe( 'other' ) ),
 		'equality'  => array( new Point( 1, 2 )->equals( new Point( 1, 2 ) ), new Point( 1, 2 )->equals( new Point( 2, 1 ) ) ),
+		'arrayable' => array( new Point( 1, 2 )->to_array(), Point::from_array( new Point( 1, 2 )->to_array() )?->equals( new Point( 1, 2 ) ), Point::from_array( array( 'x' => '1' ) ) ),
 	),
 	\JSON_THROW_ON_ERROR
 );
 ```
 
-An operation with failures its caller branches on returns `AbstractResult<T, E>` under `#[\NoDiscard]`, and `is_success()` or `is_failure()` narrows the result to its `value` or its `error`. A failure carries an error object, and a value object declares its values as promoted properties:
+An operation with failures its caller branches on returns `AbstractResult<T, E>` under `#[\NoDiscard]`, and `is_success()` or `is_failure()` narrows the result to its `value` or its `error`. A failure carries an error object, and a value object declares its values as promoted properties and, when it is stored, reads itself back from its array form, null for a row it cannot read:
 
 ```php
 final readonly class Catalog {
@@ -134,13 +135,20 @@ final readonly class UnknownKey implements ErrorInterface {
 ```
 
 ```php
-final readonly class Point extends AbstractValueObject {
+final readonly class Point extends AbstractValueObject implements ArrayableInterface {
 	// ...
 
 	public function __construct(
 		public int $x,
 		public int $y
 	) {}
+
+	// ...
+
+	#[\Override]
+	public static function from_array( array $row ): ?self {
+		return \is_int( $row['x'] ?? null ) && \is_int( $row['y'] ?? null ) ? new self( $row['x'], $row['y'] ) : null;
+	}
 
 	// ...
 }
