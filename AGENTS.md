@@ -9,7 +9,7 @@ wordpress-framework/
 ├── packages/               # the five packages, each split to its read-only wp-framework-<dir> mirror
 │   ├── bootstrap/          # the floor gate and the GitHub updater, loaded by path through load.php before any autoloader
 │   ├── shared/             # WordPress-free kernel types: exceptions, results, value objects and versions
-│   ├── core/               # the kernel and boot boundary, migrations, scheduling, admin notices, caching, logging, capability grants, storage and uninstall
+│   ├── core/               # the kernel and boot boundary, migrations, scheduling, admin notices, asset registration, caching, a clock, logging, capability grants, storage and uninstall
 │   ├── settings/           # options pages and edit-screen forms
 │   └── woocommerce/        # WooCommerce settings tabs, product data tabs, order meta and logging
 ├── tests/                  # the suites, fixture plugins, personas and scripts the README's testing strategy describes
