@@ -91,7 +91,7 @@ echo \json_encode(
 			Success::from( 'acme' )->match( static fn ( string $value ): string => "found $value", static fn (): string => 'failed' ),
 			Failure::from( new UnknownKey( 'acme' ) )->match( static fn (): string => 'found', static fn ( UnknownKey $error ): string => "unknown $error->key" ),
 		),
-		'narrowed'  => array( $acme_catalog->describe( 'acme' ), $acme_catalog->describe( 'other' ) ),
+		'narrowed'  => array( $acme_catalog->describe( 'acme' ), $acme_catalog->describe( 'other' ), $acme_catalog->describe( '' ) ),
 		'equality'  => array( new Point( 1, 2 )->equals( new Point( 1, 2 ) ), new Point( 1, 2 )->equals( new Point( 2, 1 ) ) ),
 		'arrayable' => array( new Point( 1, 2 )->to_array(), Point::from_array( new Point( 1, 2 )->to_array() )?->equals( new Point( 1, 2 ) ), Point::from_array( array( 'x' => '1' ) ) ),
 	),
@@ -107,6 +107,10 @@ final readonly class Catalog {
 
 	#[\NoDiscard]
 	public function find( string $key ): AbstractResult {
+		if ( '' === $key ) {
+			return Failure::from( new EmptyKey() );
+		}
+
 		return isset( $this->values[ $key ] ) ? Success::from( $this->values[ $key ] ) : Failure::from( new UnknownKey( $key ) );
 	}
 
@@ -114,8 +118,11 @@ final readonly class Catalog {
 
 	public function describe( string $key ): string {
 		$found = $this->find( $key );
+		if ( $found->is_success() ) {
+			return "found $found->value";
+		}
 
-		return $found->is_success() ? "found $found->value" : "unknown {$found->error->key}";
+		return $found->error instanceof EmptyKey ? 'empty key' : "unknown {$found->error->key}";
 	}
 
 	// ...

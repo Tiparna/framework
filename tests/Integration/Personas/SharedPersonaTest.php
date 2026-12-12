@@ -31,7 +31,7 @@ final class SharedPersonaTest extends TestCase {
 				'version'   => array( '2.1.0-rc.1', 1 ),
 				'rejected'  => 'Acme\\PersonaShared\\Scoped\\DeepWebSolutions\\Framework\\Shared\\Exception\\InvalidArgumentException',
 				'results'   => array( 'found acme', 'unknown acme' ),
-				'narrowed'  => array( 'found box', 'unknown other' ),
+				'narrowed'  => array( 'found box', 'unknown other', 'empty key' ),
 				'equality'  => array( true, false ),
 				'arrayable' => array(
 					array(
