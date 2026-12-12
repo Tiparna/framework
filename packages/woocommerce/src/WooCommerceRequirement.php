@@ -2,7 +2,7 @@
 
 namespace DeepWebSolutions\Framework\WooCommerce;
 
-use DeepWebSolutions\Framework\Bootstrap\Requirements;
+use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
 use DeepWebSolutions\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;
@@ -52,13 +52,13 @@ final class WooCommerceRequirement {
 				if ( ! \defined( 'WC_VERSION' ) ) {
 					$requirements = validate_plugin_requirements( plugin_basename( $identity->file ) ); // WordPress core names a missing WooCommerce only for a plugin whose Requires Plugins header lists it.
 					if ( is_wp_error( $requirements ) ) {
-						Requirements::print_admin_notice( $requirements );
+						AdminNotice::print( $requirements );
 					}
 
 					return;
 				}
 
-				Requirements::print_admin_notice(
+				AdminNotice::print(
 					\sprintf(
 						/* translators: 1: The plugin's name. 2: The lowest WooCommerce version the plugin runs on. */
 						esc_html__( '%1$s needs WooCommerce %2$s or later, so its features stay off until WooCommerce is updated.', 'wp-framework' ),
