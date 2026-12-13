@@ -2,7 +2,6 @@
 
 namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Setting;
 
-use Automattic\WooCommerce\Admin\Settings\SettingsSectionRegistry;
 use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
@@ -53,7 +52,6 @@ final class SettingsTest extends TestCase {
 
 	#[\Override]
 	protected function tearDown(): void {
-		SettingsSectionRegistry::get_instance()->unregister_all();
 		$this->reset_settings_pages();
 		$GLOBALS['wp_rest_server'] = null;
 	}
@@ -69,22 +67,24 @@ final class SettingsTest extends TestCase {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new SettingsSection( 'Acme', $this->registered_section( 'products' ), $this->fields_definition() );
+		new SettingsSection( 'Acme', 'products', $this->section_definition() );
 	}
 
 	public static function ids_woocommerce_rewrites(): array {
 		return array(
+			'capitalized'     => array( 'Acme' ),
 			'double-hyphen'   => array( 'acme--settings' ),
 			'trailing-hyphen' => array( 'acme-settings-' ),
 		);
 	}
 
 	#[DataProvider( 'ids_woocommerce_rewrites' )]
-	public function test_an_id_woocommerce_would_rewrite_is_rejected_as_a_tab_id_a_section_key_and_a_section_id( string $id ): void {
+	public function test_an_id_woocommerce_would_rewrite_is_rejected_as_a_tab_id_a_section_key_a_section_id_and_a_sections_tab( string $id ): void {
 		$builds = array(
 			'tab-id'      => fn (): SettingsTab => new SettingsTab( $id, $this->tab( array() ), $this->fields_definition() ),
 			'section-key' => fn (): SettingsTab => new SettingsTab( $this->prefix, $this->tab( array( $id => 'Acme' ) ), $this->fields_definition() ),
-			'section-id'  => fn (): SettingsSection => new SettingsSection( $id, $this->registered_section( 'products' ), $this->fields_definition() ),
+			'section-id'  => fn (): SettingsSection => new SettingsSection( $id, 'products', $this->section_definition() ),
+			'section-tab' => fn (): SettingsSection => new SettingsSection( $this->prefix, $id, $this->section_definition() ),
 		);
 
 		$rejected = array();
@@ -102,7 +102,7 @@ final class SettingsTest extends TestCase {
 	#[DataProvider( 'v1_helper_ids' )]
 	public function test_every_v1_key_is_a_valid_tab_and_section_id( string $id ): void {
 		self::assertSame( $id, new SettingsTab( $id, $this->tab( array() ), $this->fields_definition() )->get_id() );
-		self::assertSame( $id, new SettingsSection( $id, $this->registered_section( 'products' ), $this->fields_definition() )->get_id() );
+		self::assertSame( array( $id => 'Acme' ), new SettingsSection( $id, 'products', $this->section_definition() )->add_section( array() ) );
 	}
 
 	public function test_a_section_builds_its_fields_only_and_each_time_woocommerce_asks_for_them(): void {
@@ -180,19 +180,11 @@ final class SettingsTest extends TestCase {
 		self::assertSame( array( 'via rest' ), \array_column( \array_filter( (array) $listed->get_data(), fn ( array $setting ): bool => "{$this->prefix}_name" === $setting['id'] ), 'value' ) );
 	}
 
-	public static function products_tab_spellings(): array {
-		return array(
-			'as-woocommerce-keys-it' => array( 'products' ),
-			'capitalized'            => array( 'Products' ),
-		);
-	}
-
-	#[DataProvider( 'products_tab_spellings' )]
-	public function test_a_registered_section_renders_under_its_parent_tab_and_saves_its_fields( string $tab ): void {
+	public function test_a_section_renders_under_its_tab_and_saves_its_fields(): void {
 		$spec = array(
 			'section' => array(
 				'id'     => $this->prefix,
-				'tab'    => $tab,
+				'tab'    => 'products',
 				'label'  => 'Acme',
 				'fields' => array( $this->field( 'text', 'name', array( 'validate' => 'acme:append' ) ) ),
 			),
@@ -220,26 +212,68 @@ final class SettingsTest extends TestCase {
 		self::assertSame( 'via rest', get_option( "{$this->prefix}_year" ) );
 	}
 
-	public function test_a_registered_section_builds_its_fields_from_its_tab_and_id_each_time_woocommerce_asks(): void {
-		$definition = $this->fields_definition( array( $this->field( 'text', 'name' ) ) );
-		$section    = new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $definition );
-		$parent     = new SettingsTab( 'products', $this->tab( array() ), $this->fields_definition() );
+	public function test_a_section_builds_its_fields_and_label_from_its_tab_and_id_each_time_woocommerce_asks(): void {
+		$definition = $this->section_definition( array( $this->field( 'text', 'name' ) ) );
+		$section    = new SettingsSection( $this->prefix, 'products', $definition );
 		self::assertSame( array(), $definition->calls );
 
-		$section->get_settings( $parent );
-		$fields = $section->get_settings( $parent );
+		$section->add_fields( array(), $this->prefix );
+		$fields = $section->add_fields( array(), $this->prefix );
+		$other  = $section->add_fields( array(), 'other' );
+		$section->add_section( array() );
+		$listed = $section->add_section( array( 'inventory' => 'Inventory' ) );
 
-		self::assertSame( array( array( 'products', $this->prefix ), array( 'products', $this->prefix ) ), $definition->calls );
+		self::assertSame( array( array( 'products', $this->prefix ), array( 'products', $this->prefix ), array( 'products', $this->prefix, 'section' ), array( 'products', $this->prefix, 'section' ) ), $definition->calls );
 		self::assertSame( array( $this->field( 'text', 'name' ) ), $fields );
+		self::assertSame( array(), $other );
+		self::assertSame(
+			array(
+				'inventory'   => 'Inventory',
+				$this->prefix => 'Acme',
+			),
+			$listed
+		);
 	}
 
-	public function test_a_section_whose_id_is_taken_is_rejected_by_the_registry(): void {
-		$registry = SettingsSectionRegistry::get_instance();
+	public function test_a_tab_that_filters_its_settings_without_a_section_id_keeps_them(): void {
+		new SettingsSection( 'extra', $this->prefix, $this->section_definition( array( $this->field( 'text', 'name' ) ) ) )->register_hooks();
+		apply_filters( "woocommerce_get_settings_$this->prefix", array(), 'extra' ); // Hooks the section's owner, as WooCommerce's settings registrar does on every admin request.
+
+		self::assertSame( array( $this->field( 'text', 'own' ) ), apply_filters( "woocommerce_get_settings_$this->prefix", array( $this->field( 'text', 'own' ) ) ) );
+	}
+
+	public function test_of_two_sections_sharing_an_id_on_a_tab_the_first_keeps_it_and_the_second_stays_off_it(): void {
+		$first  = $this->section_definition( array( $this->field( 'text', 'name' ) ), 'First' );
+		$second = $this->section_definition( array( $this->field( 'text', 'other' ) ), 'Second' );
+		new SettingsSection( $this->prefix, 'products', $first )->register_hooks();
+		new SettingsSection( $this->prefix, 'products', $second )->register_hooks();
 		$this->record_doing_it_wrong();
 
-		self::assertTrue( $registry->register( new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $this->fields_definition() ) ) );
-		self::assertFalse( $registry->register( new SettingsSection( $this->prefix, $this->registered_section( 'products' ), $this->fields_definition() ) ) );
-		self::assertSame( array( SettingsSectionRegistry::class . '::register' ), $this->doing_it_wrong );
+		$sections = apply_filters( 'woocommerce_get_sections_products', array() );
+		$fields   = apply_filters( 'woocommerce_get_settings_products', array(), $this->prefix );
+
+		self::assertSame( 'First', $sections[ $this->prefix ] );
+		self::assertSame( array( $this->field( 'text', 'name' ) ), $fields );
+		self::assertSame( array(), $second->calls );
+		self::assertSame( array( SettingsSection::class . '::add_section' ), $this->doing_it_wrong );
+	}
+
+	public function test_a_section_whose_id_is_one_of_its_tabs_own_stays_off_it_and_leaves_its_fields_alone(): void {
+		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-products.php';
+		$definition = $this->section_definition( array( $this->field( 'text', 'name' ) ) );
+		new SettingsSection( 'inventory', 'products', $definition )->register_hooks();
+		$products = new \WC_Settings_Products();
+		$own      = \Closure::bind( fn (): array => $this->get_settings_for_inventory_section(), $products, \WC_Settings_Products::class )();
+		$this->record_doing_it_wrong();
+
+		$sections = $products->get_sections();
+		$fields   = $products->get_settings_for_section( 'inventory' );
+
+		self::assertSame( __( 'Inventory', 'woocommerce' ), $sections['inventory'] );
+		self::assertSame( $own, $fields );
+		self::assertSame( array(), $definition->calls );
+		self::assertSame( array(), \array_filter( $GLOBALS['wp_filter']['woocommerce_get_settings_products']->callbacks[ \PHP_INT_MAX ] ?? array(), static fn ( array $callback ): bool => \is_array( $callback['function'] ) && $callback['function'][0] instanceof Fields ) );
+		self::assertSame( array( SettingsSection::class . '::add_section' ), $this->doing_it_wrong );
 	}
 
 	public function test_a_checkbox_defaulting_to_true_renders_checked_and_an_unchanged_save_stores_yes(): void {
@@ -660,10 +694,12 @@ final class SettingsTest extends TestCase {
 		);
 	}
 
-	protected function registered_section( string $tab ): array {
-		return array(
-			'tab'   => $tab,
-			'label' => 'Acme',
+	protected function section_definition( array $fields = array(), string $label = 'Acme' ): RecordedDefinition {
+		return new RecordedDefinition(
+			static fn ( string $tab_id, string $section_id, string $part = 'fields' ): array => match ( $part ) {
+				'section' => array( 'label' => $label ),
+				default   => $fields,
+			}
 		);
 	}
 

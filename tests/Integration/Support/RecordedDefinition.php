@@ -6,9 +6,9 @@ use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormDefinitionInterface
 use DeepWebSolutions\Framework\Settings\Forms;
 use DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
 use DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
-use DeepWebSolutions\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
+use DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
 
-final class RecordedDefinition implements OptionsPageDefinitionInterface, ObjectFormDefinitionInterface, SectionFieldsDefinitionInterface, ProductDataTabDefinitionInterface {
+final class RecordedDefinition implements OptionsPageDefinitionInterface, ObjectFormDefinitionInterface, SettingsSectionDefinitionInterface, ProductDataTabDefinitionInterface {
 	public array $calls = array();
 
 	public function __construct(
@@ -33,6 +33,11 @@ final class RecordedDefinition implements OptionsPageDefinitionInterface, Object
 	#[\Override]
 	public function get_section_fields( string $tab_id, string $section_id ): array {
 		return $this->record( $tab_id, $section_id );
+	}
+
+	#[\Override]
+	public function get_settings_section( string $tab_id, string $section_id ): array {
+		return $this->record( $tab_id, $section_id, 'section' );
 	}
 
 	#[\Override]
