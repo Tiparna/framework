@@ -97,11 +97,11 @@ final class Fields {
 	 * @version 2.0.0
 	 *
 	 * @param   array<mixed> $settings   The section's settings.
-	 * @param   string       $section_id The section's id.
+	 * @param   string       $section_id The section's id, which a tab overriding WooCommerce's settings methods may leave out for its default section.
 	 *
 	 * @return  array<mixed>
 	 */
-	public function claim( array $settings, string $section_id ): array {
+	public function claim( array $settings, string $section_id = '' ): array {
 		if ( ! \in_array( $section_id, $this->section_ids, true ) ) {
 			return $settings;
 		}

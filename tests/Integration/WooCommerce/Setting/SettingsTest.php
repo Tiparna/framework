@@ -237,6 +237,7 @@ final class SettingsTest extends TestCase {
 
 	public function test_a_tab_that_filters_its_settings_without_a_section_id_keeps_them(): void {
 		new SettingsSection( 'extra', $this->prefix, $this->section_definition( array( $this->field( 'text', 'name' ) ) ) )->register_hooks();
+		apply_filters( "woocommerce_get_settings_$this->prefix", array(), 'extra' ); // Hooks the section's owner, as WooCommerce's settings registrar does on every admin request.
 
 		self::assertSame( array( $this->field( 'text', 'own' ) ), apply_filters( "woocommerce_get_settings_$this->prefix", array( $this->field( 'text', 'own' ) ) ) );
 	}

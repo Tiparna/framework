@@ -10,7 +10,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Adds a section of framework field arrays to a WooCommerce settings tab, WooCommerce's or a plugin's, through WooCommerce's sections and settings filters, saved through WooCommerce's settings API.
  *
- * A component constructs the section and calls its register_hooks() in its own register_hooks(), as WooCommerce's own sections join a tab when they load. The tab must return no fields for a section it does not define, as WooCommerce's own tabs and a SettingsTab do. The section stays off a tab whose own or registered sections already hold its id, and owns its fields after WooCommerce's settings filter, including fields other plugins add there.
+ * A component constructs the section and calls its register_hooks() in its own register_hooks(), as WooCommerce's own sections join a tab when they load. The tab must return no fields for a section it does not define, as WooCommerce's own tabs and a SettingsTab do. A section whose id the tab's own or registered sections already hold stays off the tab's list and leaves that section's fields alone where it has any. The section owns its fields after WooCommerce's settings filter, including fields other plugins add there.
  *
  * @since   2.0.0
  * @version 2.0.0
