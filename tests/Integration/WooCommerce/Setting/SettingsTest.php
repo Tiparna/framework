@@ -220,9 +220,10 @@ final class SettingsTest extends TestCase {
 		$section->add_fields( array(), $this->prefix );
 		$fields = $section->add_fields( array(), $this->prefix );
 		$other  = $section->add_fields( array(), 'other' );
+		$section->add_section( array() );
 		$listed = $section->add_section( array( 'inventory' => 'Inventory' ) );
 
-		self::assertSame( array( array( 'products', $this->prefix ), array( 'products', $this->prefix ), array( 'products', $this->prefix, 'section' ) ), $definition->calls );
+		self::assertSame( array( array( 'products', $this->prefix ), array( 'products', $this->prefix ), array( 'products', $this->prefix, 'section' ), array( 'products', $this->prefix, 'section' ) ), $definition->calls );
 		self::assertSame( array( $this->field( 'text', 'name' ) ), $fields );
 		self::assertSame( array(), $other );
 		self::assertSame(
@@ -232,6 +233,12 @@ final class SettingsTest extends TestCase {
 			),
 			$listed
 		);
+	}
+
+	public function test_a_tab_that_filters_its_settings_without_a_section_id_keeps_them(): void {
+		new SettingsSection( 'extra', $this->prefix, $this->section_definition( array( $this->field( 'text', 'name' ) ) ) )->register_hooks();
+
+		self::assertSame( array( $this->field( 'text', 'own' ) ), apply_filters( "woocommerce_get_settings_$this->prefix", array( $this->field( 'text', 'own' ) ) ) );
 	}
 
 	public function test_of_two_sections_sharing_an_id_on_a_tab_the_first_keeps_it_and_the_second_stays_off_it(): void {

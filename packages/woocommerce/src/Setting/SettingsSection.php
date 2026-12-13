@@ -10,7 +10,7 @@ use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Adds a section of framework field arrays to a WooCommerce settings tab, WooCommerce's or a plugin's, through WooCommerce's sections and settings filters, saved through WooCommerce's settings API.
  *
- * A component constructs the section and calls its register_hooks() in its own register_hooks(), as WooCommerce's own sections join a tab when they load. The section stays off a tab that already lists its id, and owns its fields after WooCommerce's settings filter, including fields other plugins add there.
+ * A component constructs the section and calls its register_hooks() in its own register_hooks(), as WooCommerce's own sections join a tab when they load. The tab must return no fields for a section it does not define, as WooCommerce's own tabs and a SettingsTab do. The section stays off a tab whose own or registered sections already hold its id, and owns its fields after WooCommerce's settings filter, including fields other plugins add there.
  *
  * @since   2.0.0
  * @version 2.0.0
@@ -110,11 +110,11 @@ final class SettingsSection {
 	 * @version 2.0.0
 	 *
 	 * @param   array<mixed> $settings   The fields WooCommerce holds for the requested section.
-	 * @param   string       $section_id The requested section's id.
+	 * @param   mixed        $section_id The requested section's id, which a tab overriding WooCommerce's settings methods may leave out.
 	 *
 	 * @return  array<mixed>
 	 */
-	public function add_fields( array $settings, string $section_id ): array {
+	public function add_fields( array $settings, mixed $section_id = '' ): array {
 		if ( $this->id !== $section_id || array() !== $settings ) {
 			return $settings;
 		}
