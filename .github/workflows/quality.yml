@@ -16,7 +16,7 @@ jobs:
     name: Lint PHP
     permissions:
       contents: read
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-php-lint.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-lint.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       scripts: '["lint:php:phpcs", "lint:php:phpcs:tests", "lint:php:phpstan", "changelog:validate"]'
 
@@ -24,7 +24,7 @@ jobs:
     name: Lint scripts
     permissions:
       contents: read
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-scripts-styles-lint.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-scripts-styles-lint.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       scripts: '["lint:scripts"]'
 
@@ -32,7 +32,7 @@ jobs:
     name: PHP 7.4 syntax (bootstrap)
     permissions:
       contents: read
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-php-syntax-check.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-versions: '["7.4"]'
       paths: '["packages/bootstrap"]'
@@ -76,7 +76,7 @@ jobs:
     needs: consumer-a-build
     permissions:
       contents: read
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-plugin-check.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-plugin-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       artifact: consumer-a
       plugin-slug: acme-consumer-a
@@ -88,7 +88,7 @@ jobs:
     needs: consumer-a-build
     permissions:
       contents: read
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-php-syntax-check.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       artifact: consumer-a
       php-versions: '["7.4"]'

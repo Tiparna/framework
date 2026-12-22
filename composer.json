@@ -18,10 +18,6 @@
 			"options": { "symlink": true }
 		},
 		{
-			"type": "vcs",
-			"url": "https://github.com/ahegyes/wordpress-configs"
-		},
-		{
 			"type": "composer",
 			"url": "https://repo.wp-packages.org",
 			"only": ["wp-plugin/*", "wp-theme/*"]
@@ -37,7 +33,6 @@
 		"ahegyes/wp-framework-woocommerce": "^2.0"
 	},
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
 		"automattic/jetpack-changelogger": "^7",
 		"composer/semver": "^3.4",
 		"johnpbloch/wordpress-core": "^7.2",
@@ -45,6 +40,7 @@
 		"php-di/php-di": "^7.1.1",
 		"php-stubs/woocommerce-stubs": "^11.3",
 		"phpunit/phpunit": "^13",
+		"tiparna/configs": "^2.0",
 		"wp-plugin/plugin-check": "^2.2",
 		"wp-plugin/redis-cache": "^3.0",
 		"wp-plugin/sqlite-object-cache": "^1.6",

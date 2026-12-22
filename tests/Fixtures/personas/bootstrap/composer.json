@@ -13,10 +13,6 @@
 		{
 			"type": "vcs",
 			"url": "https://github.com/ahegyes/wp-framework-bootstrap"
-		},
-		{
-			"type": "vcs",
-			"url": "https://github.com/ahegyes/wordpress-configs"
 		}
 	],
 
@@ -24,9 +20,9 @@
 		"php": ">=7.4"
 	},
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
 		"ahegyes/wp-framework-bootstrap": "^2.0",
-		"humbug/php-scoper": "^0.18"
+		"humbug/php-scoper": "^0.18",
+		"tiparna/configs": "^2.0"
 	},
 
 	"minimum-stability": "dev",
@@ -34,7 +30,7 @@
 
 	"scripts": {
 		"post-autoload-dump": [
-			"DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
+			"Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
 		]
 	},
 

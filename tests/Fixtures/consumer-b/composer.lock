@@ -4,149 +4,9 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dc93ed1817ef41266d2d95904ad22eab",
+    "content-hash": "7ed1d9fffc73c796fd1136b3c354bcb9",
     "packages": [],
     "packages-dev": [
-        {
-            "name": "ahegyes/wordpress-configs",
-            "version": "v2.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/ahegyes/wordpress-configs.git",
-                "reference": "3ab27078278cdae9c8499ed6da33968355c2d445"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/ahegyes/wordpress-configs/zipball/3ab27078278cdae9c8499ed6da33968355c2d445",
-                "reference": "3ab27078278cdae9c8499ed6da33968355c2d445",
-                "shasum": ""
-            },
-            "require": {
-                "composer/class-map-generator": "^1",
-                "johnbillion/wp-compat": "^3",
-                "nikic/php-parser": "^5",
-                "php": ">=8.5",
-                "php-stubs/wordpress-stubs": "^7.1",
-                "phpcompatibility/phpcompatibility-wp": "^3@alpha",
-                "phpstan/extension-installer": "^1",
-                "phpstan/phpstan": "^2",
-                "phpstan/phpstan-deprecation-rules": "^2",
-                "phpstan/phpstan-strict-rules": "^2",
-                "roave/security-advisories": "dev-latest",
-                "sniccowp/php-scoper-wordpress-excludes": "^7.1",
-                "swissspidy/phpstan-no-private": "^1",
-                "symfony/filesystem": "^7.4",
-                "symfony/finder": "^7.4",
-                "szepeviktor/phpstan-wordpress": "^2",
-                "wp-coding-standards/wpcs": "^3.4.1"
-            },
-            "conflict": {
-                "humbug/php-scoper": "<0.18 || >=0.19"
-            },
-            "require-dev": {
-                "composer/composer": "^2",
-                "composer/semver": "^3",
-                "dompdf/dompdf": "^3.1",
-                "humbug/php-scoper": "^0.18",
-                "infection/infection": "^0.35",
-                "php-di/php-di": "^7",
-                "php-stubs/woocommerce-stubs": "^11.1",
-                "phpunit/phpunit": "^13",
-                "psr/container": "^2",
-                "psr/log": "^3",
-                "symfony/yaml": "^8.1"
-            },
-            "suggest": {
-                "humbug/php-scoper": "Required for the dependency-scoping pipeline (ScopePhpDependencies + the scoper-base config).",
-                "jetbrains/phpstorm-stubs": "The dependency-scoping pipeline reads PHP's own symbols from it, and humbug/php-scoper installs it."
-            },
-            "type": "library",
-            "autoload": {
-                "classmap": [
-                    "php/composer",
-                    "php/phpstan"
-                ]
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "DeepWebSolutions\\Config\\Tests\\": "tests/"
-                },
-                "exclude-from-classmap": [
-                    "/tests/Fixtures/"
-                ]
-            },
-            "scripts": {
-                "generate-autoloader": [
-                    "@composer dump-autoload --ignore-platform-req=php+ -o"
-                ],
-                "packages-install": [
-                    "@composer install --ignore-platform-req=php+ --no-interaction"
-                ],
-                "packages-update": [
-                    "@composer clear-cache",
-                    "@composer update --ignore-platform-req=php+ --no-interaction"
-                ],
-                "format:php": [
-                    "phpcbf --standard=./phpcs.dist.xml --basepath=. ./ -v"
-                ],
-                "format:php:tests": [
-                    "phpcbf --standard=./phpcs.tests.dist.xml --basepath=. ./tests -v"
-                ],
-                "lint:php": [
-                    "@lint:php:phpcs",
-                    "@lint:php:phpcs:tests",
-                    "@lint:php:phpstan"
-                ],
-                "lint:php:phpcs": [
-                    "phpcs --standard=./phpcs.dist.xml --basepath=. ./ -v"
-                ],
-                "lint:php:phpcs:tests": [
-                    "phpcs --standard=./phpcs.tests.dist.xml --basepath=. ./tests -v"
-                ],
-                "lint:php:phpstan": [
-                    "phpstan analyse -v --memory-limit=1G"
-                ],
-                "test": [
-                    "@test:unit"
-                ],
-                "test:unit": [
-                    "@php vendor/bin/phpunit --testsuite=Unit"
-                ],
-                "test:unit:mutation": [
-                    "Composer\\Config::disableProcessTimeout",
-                    "@php vendor/bin/infection --threads=max --show-mutations=0"
-                ],
-                "test:all": [
-                    "@test:unit",
-                    "@test:unit:mutation"
-                ],
-                "quality-check": [
-                    "@composer validate --strict",
-                    "@lint:php",
-                    "@test"
-                ],
-                "quality-check:all": [
-                    "@composer validate --strict",
-                    "@lint:php",
-                    "@test:all"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Contributors",
-                    "homepage": "https://github.com/ahegyes/wordpress-configs/graphs/contributors"
-                }
-            ],
-            "description": "Shared tooling that lets WordPress projects be checked, scoped and released the same way.",
-            "support": {
-                "source": "https://github.com/ahegyes/wordpress-configs/tree/v2.0.0",
-                "issues": "https://github.com/ahegyes/wordpress-configs/issues"
-            },
-            "time": "2026-12-05T14:29:38+00:00"
-        },
         {
             "name": "ahegyes/wp-framework-bootstrap",
             "version": "dev-trunk",
@@ -4883,6 +4743,84 @@
             ],
             "time": "2026-11-26T14:19:01+00:00",
             "published-time": "2026-11-29T12:26:00+00:00"
+        },
+        {
+            "name": "tiparna/configs",
+            "version": "v2.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Tiparna/configs.git",
+                "reference": "34ae261ac683bcbeeda3e1f7735844eedae66e70"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Tiparna/configs/zipball/34ae261ac683bcbeeda3e1f7735844eedae66e70",
+                "reference": "34ae261ac683bcbeeda3e1f7735844eedae66e70",
+                "shasum": ""
+            },
+            "require": {
+                "composer/class-map-generator": "^1",
+                "johnbillion/wp-compat": "^3.1",
+                "nikic/php-parser": "^5",
+                "php": ">=8.5",
+                "php-stubs/wordpress-stubs": "^7.2",
+                "phpcompatibility/phpcompatibility-wp": "^3@alpha",
+                "phpstan/extension-installer": "^1",
+                "phpstan/phpstan": "^2",
+                "phpstan/phpstan-deprecation-rules": "^2",
+                "phpstan/phpstan-strict-rules": "^2",
+                "roave/security-advisories": "dev-latest",
+                "sniccowp/php-scoper-wordpress-excludes": "^7.2",
+                "swissspidy/phpstan-no-private": "^1",
+                "symfony/filesystem": "^7.4",
+                "symfony/finder": "^7.4",
+                "szepeviktor/phpstan-wordpress": "^2",
+                "wp-coding-standards/wpcs": "^3.4.1"
+            },
+            "conflict": {
+                "humbug/php-scoper": "<0.18 || >=0.19"
+            },
+            "require-dev": {
+                "composer/composer": "^2",
+                "composer/semver": "^3",
+                "dompdf/dompdf": "^3.1",
+                "humbug/php-scoper": "^0.18",
+                "infection/infection": "^0.35",
+                "php-di/php-di": "^7",
+                "php-stubs/woocommerce-stubs": "^11.1",
+                "phpunit/phpunit": "^13",
+                "psr/container": "^2",
+                "psr/log": "^3",
+                "symfony/yaml": "^8.1"
+            },
+            "suggest": {
+                "humbug/php-scoper": "Required for the dependency-scoping pipeline (ScopePhpDependencies + the scoper-base config).",
+                "jetbrains/phpstorm-stubs": "The dependency-scoping pipeline reads PHP's own symbols from it, and humbug/php-scoper installs it."
+            },
+            "type": "library",
+            "autoload": {
+                "classmap": [
+                    "php/composer",
+                    "php/phpstan"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Tiparna contributors",
+                    "homepage": "https://github.com/tiparna/configs/graphs/contributors"
+                }
+            ],
+            "description": "Shared tooling that lets WordPress projects be checked, scoped and released the same way.",
+            "support": {
+                "issues": "https://github.com/Tiparna/configs/issues",
+                "source": "https://github.com/Tiparna/configs/tree/v2.0.0"
+            },
+            "time": "2026-12-22T11:23:23+00:00",
+            "published-time": "2026-12-22T11:32:27+00:00"
         },
         {
             "name": "webmozart/assert",

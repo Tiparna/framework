@@ -29,23 +29,20 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 A project that runs beside other copies of the package, as every WordPress plugin does, ships it prefixed under its own namespace, because unprefixed copies resolve to one of them, chosen by the order their autoloaders register in, so the other projects silently run it.
 
-[wordpress-configs](https://github.com/ahegyes/wordpress-configs) prefixes the package with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. The project adds to its `composer.json`:
+[tiparna/configs](https://github.com/tiparna/configs) prefixes the package with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. The project adds to its `composer.json`:
 
 ```json
 {
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
-		"humbug/php-scoper": "^0.18"
+		"humbug/php-scoper": "^0.18",
+		"tiparna/configs": "^2.0"
 	},
-	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-	],
 	"autoload": {
 		"psr-4": { "Acme\\PersonaShared\\": "src/" },
 		"files": [ "vendor-prefixed/scoper-autoload.php" ]
 	},
 	"scripts": {
-		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+		"post-autoload-dump": [ "Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
 	},
 	"extra": {
 		"scoping-prefix": "Acme\\PersonaShared\\Scoped"
@@ -56,7 +53,7 @@ A project that runs beside other copies of the package, as every WordPress plugi
 Its `scoper.inc.php` names the package to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
 ```
 
 ## Usage

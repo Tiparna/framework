@@ -24,4 +24,4 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-workflow-checks.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-workflow-checks.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0

@@ -32,23 +32,20 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 WordPress loads every plugin into one PHP process, so each plugin ships the framework prefixed under its own namespace. Two plugins that ship the packages unprefixed fatal with "Cannot redeclare class …" once both load bootstrap's files, and their autoloaded classes resolve to one plugin's copy, chosen by the order the plugins load in, so the other plugin silently runs it. WordPress, WooCommerce (`WC_*`, `wc_*`, `WC()`, `Automattic\WooCommerce\*`) and Action Scheduler (`as_*`, `ActionScheduler*`) symbols stay global, and `Psr\*` is prefixed with the framework, so the plugin's container and logger implement the same prefixed interfaces.
 
-[wordpress-configs](https://github.com/ahegyes/wordpress-configs) prefixes the packages with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. The plugin adds to its `composer.json`:
+[tiparna/configs](https://github.com/tiparna/configs) prefixes the packages with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. The plugin adds to its `composer.json`:
 
 ```json
 {
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
-		"humbug/php-scoper": "^0.18"
+		"humbug/php-scoper": "^0.18",
+		"tiparna/configs": "^2.0"
 	},
-	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-	],
 	"autoload": {
 		"psr-4": { "Acme\\PersonaSettings\\": "src/" },
 		"files": [ "vendor-prefixed/scoper-autoload.php" ]
 	},
 	"scripts": {
-		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+		"post-autoload-dump": [ "Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
 	},
 	"extra": {
 		"scoping-prefix": "Acme\\PersonaSettings\\Scoped",
@@ -60,7 +57,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 Its `scoper.inc.php` names the packages to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
 ```
 
 ## Usage

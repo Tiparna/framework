@@ -9,10 +9,6 @@
 			"type": "path",
 			"url": "../../../packages/*",
 			"options": { "symlink": false }
-		},
-		{
-			"type": "vcs",
-			"url": "https://github.com/ahegyes/wordpress-configs"
 		}
 	],
 
@@ -20,14 +16,14 @@
 		"php": ">=8.5"
 	},
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
 		"ahegyes/wp-framework-bootstrap": "^2.0",
 		"ahegyes/wp-framework-core": "^2.0",
 		"ahegyes/wp-framework-settings": "^2.0",
 		"ahegyes/wp-framework-shared": "^2.0",
 		"humbug/php-scoper": "^0.18",
 		"laravel/serializable-closure": "^2.1",
-		"php-di/php-di": "^7.1.1"
+		"php-di/php-di": "^7.1.1",
+		"tiparna/configs": "^2.0"
 	},
 
 	"minimum-stability": "dev",
@@ -44,7 +40,7 @@
 
 	"scripts": {
 		"post-autoload-dump": [
-			"DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
+			"Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
 		]
 	},
 
