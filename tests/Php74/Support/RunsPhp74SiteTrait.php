@@ -23,7 +23,7 @@ trait RunsPhp74SiteTrait {
 	protected function php74_request( array $plugins ): array {
 		$this->wp_cli( 'option', 'update', 'active_plugins', \json_encode( $plugins, \JSON_THROW_ON_ERROR ), '--format=json', '--skip-plugins' );
 		// The file is required rather than run through eval-file, which evaluates it after its opening tag, where a strict_types declaration fails.
-		$lines = \preg_split( '/\R/', \trim( $this->wp_cli( 'eval', "require ABSPATH . 'wp-content/mu-plugins/wp-framework/tests/Php74/Support/php74-request.php';" ) ) );
+		$lines = \preg_split( '/\R/', \trim( $this->wp_cli( 'eval', "require ABSPATH . 'wp-content/mu-plugins/framework/tests/Php74/Support/php74-request.php';" ) ) );
 
 		return \json_decode( (string) \end( $lines ), true, flags: \JSON_THROW_ON_ERROR );
 	}

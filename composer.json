@@ -139,8 +139,8 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"@fixtures:build",
-			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/wp-framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --exclude-group=without-woocommerce ${OBJECT_CACHE_EXCLUSIONS:---exclude-group=redis} --exclude-group=local-environment",
-			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/wp-framework env WP_ENVIRONMENT_TYPE=local vendor/bin/phpunit --testsuite=Integration --group=local-environment"
+			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --exclude-group=without-woocommerce ${OBJECT_CACHE_EXCLUSIONS:---exclude-group=redis} --exclude-group=local-environment",
+			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/framework env WP_ENVIRONMENT_TYPE=local vendor/bin/phpunit --testsuite=Integration --group=local-environment"
 		],
 		"test:integration:multisite": [
 			"Composer\\Config::disableProcessTimeout",
@@ -152,7 +152,7 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"@fixtures:build",
-			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/mu-plugins/wp-framework vendor/bin/phpunit --testsuite=Integration --group=multisite --group=without-woocommerce"
+			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --group=multisite --group=without-woocommerce"
 		],
 		"test:integration:php74": [
 			"Composer\\Config::disableProcessTimeout",
@@ -216,7 +216,7 @@
 			"@putenv CI=1",
 			"tests/bin/prefer-lowest.sh consumer-a",
 			"@fixtures:build:consumer-a",
-			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/wp-framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --filter Integration.ConsumerA."
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --filter Integration.ConsumerA."
 		],
 
 		"quality-check": [
