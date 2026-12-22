@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
 trait ProvidesHelperIdsTrait {
 	public static function invalid_helper_ids(): array {
@@ -19,10 +19,10 @@ trait ProvidesHelperIdsTrait {
 
 	public static function v1_helper_ids(): array {
 		return array(
-			'option-key'                      => array( 'dws_lowc_version' ),
-			'meta-key'                        => array( '_dws_lo_parent' ),
-			'prefix-with-trailing-underscore' => array( '_dws_owwc_' ),
-			'hyphenated-prefix'               => array( '_dws-qrwc_' ),
+			'option-key'                      => array( 'tiparna_lowc_version' ),
+			'meta-key'                        => array( '_tiparna_lo_parent' ),
+			'prefix-with-trailing-underscore' => array( '_tiparna_owwc_' ),
+			'hyphenated-prefix'               => array( '_tiparna-qrwc_' ),
 			'slug'                            => array( 'linked-orders-for-woocommerce' ),
 		);
 	}

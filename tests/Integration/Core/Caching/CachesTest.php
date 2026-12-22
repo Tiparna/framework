@@ -1,20 +1,20 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Caching;
+namespace Tiparna\Framework\Tests\Integration\Core\Caching;
 
-use DeepWebSolutions\Framework\Core\Caching\CacheEntries;
-use DeepWebSolutions\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
-use DeepWebSolutions\Framework\Core\Caching\ObjectCache;
-use DeepWebSolutions\Framework\Core\Caching\TransientCache;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesSitesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheInterface as PsrCacheInterface;
 use Psr\SimpleCache\InvalidArgumentException as PsrInvalidArgumentException;
+use Tiparna\Framework\Core\Caching\CacheEntries;
+use Tiparna\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
+use Tiparna\Framework\Core\Caching\ObjectCache;
+use Tiparna\Framework\Core\Caching\TransientCache;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 
 #[CoversClass( TransientCache::class )]
 #[CoversClass( ObjectCache::class )]

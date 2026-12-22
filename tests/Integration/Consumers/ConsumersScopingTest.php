@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Consumers;
+namespace Tiparna\Framework\Tests\Integration\Consumers;
 
-use DeepWebSolutions\Framework\Tests\Support\CopiesFixturesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Support\CopiesFixturesTrait;
 
 #[CoversNothing]
 final class ConsumersScopingTest extends TestCase {
@@ -16,13 +16,13 @@ final class ConsumersScopingTest extends TestCase {
 		$psr = array( 'clock', 'container', 'log', 'simple-cache' );
 
 		return array(
-			'consumer-a'          => array( 'consumer-a', null, array( 'wp-framework-bootstrap', 'wp-framework-core', 'wp-framework-settings', 'wp-framework-shared', 'wp-framework-woocommerce' ), $psr ),
-			'consumer-b'          => array( 'consumer-b', null, array( 'wp-framework-bootstrap', 'wp-framework-core', 'wp-framework-settings', 'wp-framework-shared' ), $psr ),
-			'persona-bootstrap'   => array( 'personas/bootstrap', array( 'ahegyes', 'scoper-autoload.php' ), array( 'wp-framework-bootstrap' ), array() ),
-			'persona-shared'      => array( 'personas/shared', array( 'ahegyes', 'scoper-autoload.php' ), array( 'wp-framework-shared' ), array() ),
-			'persona-core'        => array( 'personas/core', null, array( 'wp-framework-bootstrap', 'wp-framework-core', 'wp-framework-shared' ), $psr ),
-			'persona-settings'    => array( 'personas/settings', array( 'ahegyes', 'psr', 'scoper-autoload.php' ), array( 'wp-framework-bootstrap', 'wp-framework-core', 'wp-framework-settings', 'wp-framework-shared' ), $psr ),
-			'persona-woocommerce' => array( 'personas/woocommerce', array( 'ahegyes', 'psr', 'scoper-autoload.php' ), array( 'wp-framework-bootstrap', 'wp-framework-core', 'wp-framework-settings', 'wp-framework-shared', 'wp-framework-woocommerce' ), $psr ),
+			'consumer-a'          => array( 'consumer-a', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared', 'framework-woocommerce' ), $psr ),
+			'consumer-b'          => array( 'consumer-b', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared' ), $psr ),
+			'persona-bootstrap'   => array( 'personas/bootstrap', array( 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap' ), array() ),
+			'persona-shared'      => array( 'personas/shared', array( 'scoper-autoload.php', 'tiparna' ), array( 'framework-shared' ), array() ),
+			'persona-core'        => array( 'personas/core', null, array( 'framework-bootstrap', 'framework-core', 'framework-shared' ), $psr ),
+			'persona-settings'    => array( 'personas/settings', array( 'psr', 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared' ), $psr ),
+			'persona-woocommerce' => array( 'personas/woocommerce', array( 'psr', 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared', 'framework-woocommerce' ), $psr ),
 		);
 	}
 
@@ -40,9 +40,9 @@ final class ConsumersScopingTest extends TestCase {
 			self::assertSame( $top_level, self::list_entries( "$build/vendor-prefixed" ) );
 		}
 
-		self::assertSame( $packages, self::list_entries( "$build/vendor-prefixed/ahegyes" ) );
+		self::assertSame( $packages, self::list_entries( "$build/vendor-prefixed/tiparna" ) );
 		self::assertSame( $psr, self::list_entries( "$build/vendor-prefixed/psr" ) );
-		self::assertSame( \in_array( 'wp-framework-bootstrap', $packages, true ), \is_file( "$build/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php" ) );
+		self::assertSame( \in_array( 'framework-bootstrap', $packages, true ), \is_file( "$build/vendor-prefixed/tiparna/framework-bootstrap/load.php" ) );
 	}
 
 	#[RunInSeparateProcess]
@@ -57,11 +57,11 @@ final class ConsumersScopingTest extends TestCase {
 		foreach ( $builds as $prefix => $classes ) {
 			self::assertTrue( \interface_exists( $prefix . 'Psr\\Log\\LoggerInterface' ) );
 			foreach ( $classes as $class ) {
-				self::assertTrue( \class_exists( $prefix . 'DeepWebSolutions\\Framework\\' . $class ) );
+				self::assertTrue( \class_exists( $prefix . 'Tiparna\\Framework\\' . $class ) );
 			}
 		}
 
-		$logger = 'DeepWebSolutions\\Framework\\Core\\Logging\\ErrorLogLogger';
+		$logger = 'Tiparna\\Framework\\Core\\Logging\\ErrorLogLogger';
 		self::assertTrue( \is_subclass_of( 'Acme\\ConsumerA\\Scoped\\' . $logger, 'Acme\\ConsumerA\\Scoped\\Psr\\Log\\LoggerInterface' ) );
 		self::assertFalse( \is_subclass_of( 'Acme\\ConsumerA\\Scoped\\' . $logger, 'Acme\\ConsumerB\\Scoped\\Psr\\Log\\LoggerInterface' ) );
 		self::assertTrue( \is_subclass_of( 'Acme\\ConsumerB\\Scoped\\' . $logger, 'Acme\\ConsumerB\\Scoped\\Psr\\Log\\LoggerInterface' ) );
@@ -73,7 +73,7 @@ final class ConsumersScopingTest extends TestCase {
 		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
 		require_once self::FIXTURES . '/consumer-a/vendor/autoload.php';
 
-		self::assertSame( 'WC_Settings_Page', \get_parent_class( 'Acme\\ConsumerA\\Scoped\\DeepWebSolutions\\Framework\\WooCommerce\\Setting\\SettingsTab' ) );
+		self::assertSame( 'WC_Settings_Page', \get_parent_class( 'Acme\\ConsumerA\\Scoped\\Tiparna\\Framework\\WooCommerce\\Setting\\SettingsTab' ) );
 	}
 
 	protected static function list_entries( string $path ): array {

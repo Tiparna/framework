@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Settings\Option;
+namespace Tiparna\Framework\Tests\Integration\Settings\Option;
 
-use DeepWebSolutions\Framework\Settings\Option\OptionsPage;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\SerializesFormsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Settings\Option\OptionsPage;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
+use Tiparna\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
+use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
 
 #[CoversClass( OptionsPage::class )]
 final class OptionsPageTest extends TestCase {

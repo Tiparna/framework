@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit;
+namespace Tiparna\Framework\Tests\Unit;
 
 use Composer\Semver\Constraint\Constraint;
 use Composer\Semver\VersionParser;

@@ -1,17 +1,17 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Scheduling;
+namespace Tiparna\Framework\Tests\Integration\Core\Scheduling;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
-use DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesSitesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Core\Scheduling\Scheduler;
+use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 
 #[CoversClass( Scheduler::class )]
 #[Group( 'multisite' )]

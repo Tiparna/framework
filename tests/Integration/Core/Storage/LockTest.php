@@ -1,20 +1,20 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Storage;
+namespace Tiparna\Framework\Tests\Integration\Core\Storage;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Storage\Lock;
-use DeepWebSolutions\Framework\Core\Storage\LockClaim;
-use DeepWebSolutions\Framework\Core\Storage\OptionRows;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\SettableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Storage\Lock;
+use Tiparna\Framework\Core\Storage\LockClaim;
+use Tiparna\Framework\Core\Storage\OptionRows;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\SettableClock;
 
 #[CoversClass( Lock::class )]
 final class LockTest extends TestCase {

@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Php74\Support;
+namespace Tiparna\Framework\Tests\Php74\Support;
 
-use DeepWebSolutions\Framework\Tests\Support\CopiesFixturesTrait;
-use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\After;
+use Tiparna\Framework\Tests\Support\CopiesFixturesTrait;
+use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 trait RunsPhp74SiteTrait {
 	use CopiesFixturesTrait;

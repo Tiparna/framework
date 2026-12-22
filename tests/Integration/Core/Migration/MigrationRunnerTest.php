@@ -1,26 +1,26 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Migration;
+namespace Tiparna\Framework\Tests\Integration\Core\Migration;
 
-use DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\SettableClock;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
-use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface as PsrClockInterface;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Scheduling\Scheduler;
+use Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordingLogger;
+use Tiparna\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
+use Tiparna\Framework\Tests\Integration\Support\SettableClock;
+use Tiparna\Framework\Tests\Integration\Support\ThrowingLogger;
+use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
 
 #[CoversClass( MigrationRunner::class )]
 final class MigrationRunnerTest extends TestCase {

@@ -1,16 +1,16 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Logging;
+namespace Tiparna\Framework\Tests\Integration\Core\Logging;
 
-use DeepWebSolutions\Framework\Core\Logging\GuardedLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
-use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
 use Psr\Log\LogLevel as PsrLogLevel;
+use Tiparna\Framework\Core\Logging\GuardedLogger;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Tests\Integration\Support\RecordingLogger;
+use Tiparna\Framework\Tests\Integration\Support\ThrowingLogger;
+use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
 
 #[CoversClass( GuardedLogger::class )]
 final class GuardedLoggerTest extends TestCase {

@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
+use Tiparna\Framework\Core\PluginIdentity;
 
 trait IsolatesStorageTrait {
 	protected string $prefix;

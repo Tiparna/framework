@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Core\Clock;
+namespace Tiparna\Framework\Tests\Unit\Core\Clock;
 
-use DeepWebSolutions\Framework\Core\Clock\SystemClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Clock\SystemClock;
 
 #[CoversClass( SystemClock::class )]
 final class SystemClockTest extends TestCase {

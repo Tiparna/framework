@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\AdminNotice;
+namespace Tiparna\Framework\Tests\Integration\Core\AdminNotice;
 
-use DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\Framework\Core\AdminNotice\Notice;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeScope;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeStore;
-use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesSitesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\Framework\Core\AdminNotice\Notice;
+use Tiparna\Framework\Core\AdminNotice\NoticeScope;
+use Tiparna\Framework\Core\AdminNotice\NoticeStore;
+use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 
 #[CoversClass( NoticeStore::class )]
 final class NoticeStoreTest extends TestCase {

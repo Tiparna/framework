@@ -1,23 +1,23 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Capability;
+namespace Tiparna\Framework\Tests\Integration\Core\Capability;
 
-use DeepWebSolutions\Framework\Core\Capability\CapabilityGrants;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesSitesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
-use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Tiparna\Framework\Core\Capability\CapabilityGrants;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordingLogger;
+use Tiparna\Framework\Tests\Integration\Support\ThrowingLogger;
+use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
 
 #[CoversClass( CapabilityGrants::class )]
 final class CapabilityGrantsTest extends TestCase {

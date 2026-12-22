@@ -1,20 +1,20 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\EditScreen\Hosts;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\Hosts;
 
-use DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InspectsObjectFormsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\Tests\Integration\WooCommerce\EditScreen\OrderFixturesTrait;
-use DeepWebSolutions\Framework\WooCommerce\EditScreen\Hosts\OrderMetaBox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InspectsObjectFormsTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\OrderFixturesTrait;
+use Tiparna\Framework\WooCommerce\EditScreen\Hosts\OrderMetaBox;
 
 #[CoversClass( OrderMetaBox::class )]
 final class OrderMetaBoxTest extends TestCase {

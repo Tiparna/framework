@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Personas;
+namespace Tiparna\Framework\Tests\Integration\Personas;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\SerializesFormsTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InstallsConsumersTrait;
+use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
 
 #[CoversNothing]
 final class WooCommercePersonaTest extends TestCase {

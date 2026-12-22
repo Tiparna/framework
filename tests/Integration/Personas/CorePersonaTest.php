@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Personas;
+namespace Tiparna\Framework\Tests\Integration\Personas;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 
 #[CoversNothing]
 #[Group( 'without-woocommerce' )]
@@ -22,7 +22,7 @@ final class CorePersonaTest extends TestCase {
 		self::assertFalse( $request['records']['woocommerce_present'] );
 		self::assertSame( 'succeeded', $request['records']['persona_core']['status'] );
 		self::assertSame( 1, $request['records']['persona_core']['boot_succeeded'] );
-		self::assertSame( 'Acme\\PersonaCore\\Scoped\\DeepWebSolutions\\Framework\\Core\\Migration\\MigrationRunner', $request['records']['persona_core']['migrations'] );
+		self::assertSame( 'Acme\\PersonaCore\\Scoped\\Tiparna\\Framework\\Core\\Migration\\MigrationRunner', $request['records']['persona_core']['migrations'] );
 		self::assertTrue( $request['records']['greeting_shortcode'] );
 		self::assertSame( 'Hello', get_option( 'acme_pc_greeting' ) );
 		self::assertSame( 'no', get_option( 'acme_pc_delete_data' ) );

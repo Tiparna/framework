@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
-use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\After;
+use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 trait RunsAdminRequestsTrait {
 	use RunsProcessesTrait;

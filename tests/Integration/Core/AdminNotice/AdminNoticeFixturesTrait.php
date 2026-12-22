@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\AdminNotice;
+namespace Tiparna\Framework\Tests\Integration\Core\AdminNotice;
 
-use DeepWebSolutions\Framework\Core\AdminNotice\Notice;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeScope;
+use Tiparna\Framework\Core\AdminNotice\Notice;
+use Tiparna\Framework\Core\AdminNotice\NoticeScope;
 
 trait AdminNoticeFixturesTrait {
 	protected function notice( string $id, NoticeScope $scope = NoticeScope::User, string $message = '', mixed ...$arguments ): Notice {

@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Migration;
+namespace Tiparna\Framework\Tests\Integration\Core\Migration;
 
-use DeepWebSolutions\Framework\Core\Migration\BatchedMigrationStepInterface;
+use Tiparna\Framework\Core\Migration\BatchedMigrationStepInterface;
 
 final class RecordedBatches implements BatchedMigrationStepInterface {
 	public int $processed = 0;

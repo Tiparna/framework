@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit;
+namespace Tiparna\Framework\Tests\Unit;
 
-use DeepWebSolutions\Framework\Tests\Unit\Support\ProvidesPackagesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Unit\Support\ProvidesPackagesTrait;
 
 #[CoversNothing]
 final class PackageReadmesTest extends TestCase {
@@ -49,13 +49,13 @@ final class PackageReadmesTest extends TestCase {
 		$mirrors = array();
 		foreach ( self::fences( $package, 'json' ) as $example ) {
 			foreach ( \json_decode( $example, true, flags: \JSON_THROW_ON_ERROR )['repositories'] ?? array() as $repository ) {
-				if ( \str_starts_with( $repository['url'], 'https://github.com/ahegyes/wp-framework-' ) ) {
+				if ( \str_starts_with( $repository['url'], 'https://github.com/tiparna/framework-' ) ) {
 					$mirrors[] = $repository['url'];
 				}
 			}
 		}
 
-		$stack = \array_filter( self::closure( $package ), static fn ( string $name ): bool => \str_starts_with( $name, 'ahegyes/wp-framework-' ) );
+		$stack = \array_filter( self::closure( $package ), static fn ( string $name ): bool => \str_starts_with( $name, 'tiparna/framework-' ) );
 		self::assertSame( \array_map( static fn ( string $name ): string => "https://github.com/$name", \array_values( $stack ) ), $mirrors );
 	}
 

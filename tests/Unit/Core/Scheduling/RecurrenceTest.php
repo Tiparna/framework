@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Core\Scheduling;
+namespace Tiparna\Framework\Tests\Unit\Core\Scheduling;
 
-use DeepWebSolutions\Framework\Core\Scheduling\Recurrence;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Scheduling\Recurrence;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 #[CoversClass( Recurrence::class )]
 final class RecurrenceTest extends TestCase {

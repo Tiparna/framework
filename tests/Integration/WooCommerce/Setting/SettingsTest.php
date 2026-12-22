@@ -1,22 +1,22 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Setting;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\Setting;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\SerializesFormsTrait;
-use DeepWebSolutions\Framework\WooCommerce\Setting\Fields;
-use DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSection;
-use DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
+use Tiparna\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
+use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
+use Tiparna\Framework\WooCommerce\Setting\Fields;
+use Tiparna\Framework\WooCommerce\Setting\SettingsSection;
+use Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 
 #[CoversClass( SettingsTab::class )]
 #[CoversClass( SettingsSection::class )]

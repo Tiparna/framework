@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Logging;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\Logging;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
-use DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
+use Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
 
 #[CoversClass( WooCommerceLogger::class )]
 #[Group( 'without-woocommerce' )]

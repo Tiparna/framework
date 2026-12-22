@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Settings;
+namespace Tiparna\Framework\Tests\Integration\Settings;
 
-use DeepWebSolutions\Framework\Settings\Forms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Settings\Forms;
 
 #[CoversClass( Forms::class )]
 final class FormsEscapeAttributeTest extends TestCase {

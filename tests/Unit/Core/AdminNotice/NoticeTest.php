@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Core\AdminNotice;
+namespace Tiparna\Framework\Tests\Unit\Core\AdminNotice;
 
-use DeepWebSolutions\Framework\Core\AdminNotice\Notice;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeScope;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeType;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\AdminNotice\Notice;
+use Tiparna\Framework\Core\AdminNotice\NoticeScope;
+use Tiparna\Framework\Core\AdminNotice\NoticeType;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 #[CoversClass( Notice::class )]
 final class NoticeTest extends TestCase {

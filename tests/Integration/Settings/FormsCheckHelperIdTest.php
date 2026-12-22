@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Settings;
+namespace Tiparna\Framework\Tests\Integration\Settings;
 
-use DeepWebSolutions\Framework\Settings\Forms;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Settings\Forms;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 
 #[CoversClass( Forms::class )]
 final class FormsCheckHelperIdTest extends TestCase {

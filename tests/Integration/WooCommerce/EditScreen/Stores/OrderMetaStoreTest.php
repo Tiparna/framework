@@ -1,15 +1,15 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\EditScreen\Stores;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\Stores;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\WooCommerce\EditScreen\OrderFixturesTrait;
-use DeepWebSolutions\Framework\WooCommerce\EditScreen\Stores\OrderMetaStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\OrderFixturesTrait;
+use Tiparna\Framework\WooCommerce\EditScreen\Stores\OrderMetaStore;
 
 #[CoversClass( OrderMetaStore::class )]
 final class OrderMetaStoreTest extends TestCase {

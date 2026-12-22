@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Support;
+namespace Tiparna\Framework\Tests\Support;
 
 use PHPUnit\Framework\Attributes\After;
 

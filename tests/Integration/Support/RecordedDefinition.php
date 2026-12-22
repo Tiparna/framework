@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
-use DeepWebSolutions\Framework\Settings\Forms;
-use DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
-use DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
-use DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
+use Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
+use Tiparna\Framework\Settings\Forms;
+use Tiparna\Framework\Settings\Option\OptionsPageDefinitionInterface;
+use Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
+use Tiparna\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
 
 final class RecordedDefinition implements OptionsPageDefinitionInterface, ObjectFormDefinitionInterface, SettingsSectionDefinitionInterface, ProductDataTabDefinitionInterface {
 	public array $calls = array();

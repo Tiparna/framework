@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
 // The using test isolates storage and sets $this->id to the form's id and $this->admin to the user its requests run as.
 trait InspectsObjectFormsTrait {

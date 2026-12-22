@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Uninstallation;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\Uninstallation;
 
-use DeepWebSolutions\Framework\Tests\Integration\Core\Uninstallation\UninstallFixturesTrait;
 use PHPUnit\Framework\Attributes\After;
+use Tiparna\Framework\Tests\Integration\Core\Uninstallation\UninstallFixturesTrait;
 
 trait OrderMetaFixturesTrait {
 	use UninstallFixturesTrait;
