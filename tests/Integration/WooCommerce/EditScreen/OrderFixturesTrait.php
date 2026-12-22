@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\EditScreen;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen;
 
 use PHPUnit\Framework\Attributes\After;
 

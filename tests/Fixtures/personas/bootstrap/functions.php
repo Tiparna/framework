@@ -8,7 +8,7 @@
  * @package Acme\PersonaBootstrap
  */
 
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\AdminNotice;
+use Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\AdminNotice;
 
 defined( 'ABSPATH' ) || exit;
 

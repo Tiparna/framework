@@ -1,13 +1,13 @@
 {
-	"name": "ahegyes/wordpress-framework",
+	"name": "tiparna/framework",
 	"description": "A modular framework for WordPress plugins that read as hand-written WordPress code: five packages, each building only on the one below it, with each plugin shipping its own scoped copy.",
 	"type": "project",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-framework",
+	"homepage": "https://github.com/tiparna/framework",
 	"authors": [
 		{
-			"name": "Contributors",
-			"homepage": "https://github.com/ahegyes/wordpress-framework/graphs/contributors"
+			"name": "Tiparna contributors",
+			"homepage": "https://github.com/tiparna/framework/graphs/contributors"
 		}
 	],
 
@@ -18,10 +18,6 @@
 			"options": { "symlink": true }
 		},
 		{
-			"type": "vcs",
-			"url": "https://github.com/ahegyes/wordpress-configs"
-		},
-		{
 			"type": "composer",
 			"url": "https://repo.wp-packages.org",
 			"only": ["wp-plugin/*", "wp-theme/*"]
@@ -30,14 +26,13 @@
 
 	"require": {
 		"php": ">=8.5",
-		"ahegyes/wp-framework-bootstrap": "^2.0",
-		"ahegyes/wp-framework-core": "^2.0",
-		"ahegyes/wp-framework-settings": "^2.0",
-		"ahegyes/wp-framework-shared": "^2.0",
-		"ahegyes/wp-framework-woocommerce": "^2.0"
+		"tiparna/framework-bootstrap": "^2.0",
+		"tiparna/framework-core": "^2.0",
+		"tiparna/framework-settings": "^2.0",
+		"tiparna/framework-shared": "^2.0",
+		"tiparna/framework-woocommerce": "^2.0"
 	},
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
 		"automattic/jetpack-changelogger": "^7",
 		"composer/semver": "^3.4",
 		"johnpbloch/wordpress-core": "^7.2",
@@ -45,10 +40,11 @@
 		"php-di/php-di": "^7.1.1",
 		"php-stubs/woocommerce-stubs": "^11.3",
 		"phpunit/phpunit": "^13",
+		"tiparna/configs": "^2.0",
 		"wp-plugin/plugin-check": "^2.2",
 		"wp-plugin/redis-cache": "^3.0",
 		"wp-plugin/sqlite-object-cache": "^1.6",
-		"wp-plugin/woocommerce": "^11.3"
+		"wp-plugin/woocommerce": "^11.4"
 	},
 
 	"minimum-stability": "dev",
@@ -56,7 +52,7 @@
 
 	"autoload-dev": {
 		"psr-4": {
-			"DeepWebSolutions\\Framework\\Tests\\": "tests/",
+			"Tiparna\\Framework\\Tests\\": "tests/",
 			"PluginCheckCS\\PluginCheck\\": "vendor/wp-plugin/plugin-check/vendor/plugin-check/phpcs-sniffs/PluginCheck/"
 		},
 		"exclude-from-classmap": [
@@ -143,8 +139,8 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"@fixtures:build",
-			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/wp-framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --exclude-group=without-woocommerce ${OBJECT_CACHE_EXCLUSIONS:---exclude-group=redis} --exclude-group=local-environment",
-			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/wp-framework env WP_ENVIRONMENT_TYPE=local vendor/bin/phpunit --testsuite=Integration --group=local-environment"
+			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --exclude-group=without-woocommerce ${OBJECT_CACHE_EXCLUSIONS:---exclude-group=redis} --exclude-group=local-environment",
+			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/framework env WP_ENVIRONMENT_TYPE=local vendor/bin/phpunit --testsuite=Integration --group=local-environment"
 		],
 		"test:integration:multisite": [
 			"Composer\\Config::disableProcessTimeout",
@@ -156,7 +152,7 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"@fixtures:build",
-			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/mu-plugins/wp-framework vendor/bin/phpunit --testsuite=Integration --group=multisite --group=without-woocommerce"
+			"node_modules/.bin/wp-env --config .wp-env.multisite.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --group=multisite --group=without-woocommerce"
 		],
 		"test:integration:php74": [
 			"Composer\\Config::disableProcessTimeout",
@@ -220,7 +216,7 @@
 			"@putenv CI=1",
 			"tests/bin/prefer-lowest.sh consumer-a",
 			"@fixtures:build:consumer-a",
-			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/wp-framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --filter Integration.ConsumerA."
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --filter Integration.ConsumerA."
 		],
 
 		"quality-check": [

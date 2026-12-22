@@ -3,7 +3,7 @@ includes:
 	- vendor/szepeviktor/phpstan-wordpress/extension.neon
 	- vendor/johnbillion/wp-compat/extension.neon
 	- vendor/swissspidy/phpstan-no-private/rules.neon
-	- vendor/ahegyes/wordpress-configs/php/quality-assurance/phpstan.dist.neon
+	- vendor/tiparna/configs/php/quality-assurance/phpstan.dist.neon
 
 parameters:
 	paths:

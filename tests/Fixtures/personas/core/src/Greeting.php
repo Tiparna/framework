@@ -2,7 +2,7 @@
 
 namespace Acme\PersonaCore;
 
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\ComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

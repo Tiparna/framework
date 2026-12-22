@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Core;
+namespace Tiparna\Framework\Tests\Unit\Core;
 
-use DeepWebSolutions\Framework\Core\ComponentInterface;
-use DeepWebSolutions\Framework\Core\CompositeComponentInterface;
-use DeepWebSolutions\Framework\Core\ConditionalComponentInterface;
-use DeepWebSolutions\Framework\Core\PluginKernel;
-use DeepWebSolutions\Framework\Shared\Exception\LogicException;
-use DeepWebSolutions\Framework\Tests\Fixtures\Core\GatedOutComposite;
-use DeepWebSolutions\Framework\Tests\Fixtures\Core\UnloadableComponent;
 use DI\ContainerBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Tiparna\Framework\Core\ComponentInterface;
+use Tiparna\Framework\Core\CompositeComponentInterface;
+use Tiparna\Framework\Core\ConditionalComponentInterface;
+use Tiparna\Framework\Core\PluginKernel;
+use Tiparna\Framework\Shared\Exception\LogicException;
+use Tiparna\Framework\Tests\Fixtures\Core\GatedOutComposite;
+use Tiparna\Framework\Tests\Fixtures\Core\UnloadableComponent;
 
 final class Journal {
 	public array $entries = array();

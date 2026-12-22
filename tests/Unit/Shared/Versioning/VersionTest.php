@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Shared\Versioning;
+namespace Tiparna\Framework\Tests\Unit\Shared\Versioning;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Versioning\Version;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Versioning\Version;
 
 #[CoversClass( Version::class )]
 final class VersionTest extends TestCase {

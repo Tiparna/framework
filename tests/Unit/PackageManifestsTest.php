@@ -1,10 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit;
+namespace Tiparna\Framework\Tests\Unit;
 
 use Composer\Autoload\ClassLoader;
 use Composer\InstalledVersions;
-use DeepWebSolutions\Framework\Tests\Unit\Support\ProvidesPackagesTrait;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
@@ -19,6 +18,7 @@ use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Unit\Support\ProvidesPackagesTrait;
 
 #[CoversNothing]
 final class PackageManifestsTest extends TestCase {
@@ -43,21 +43,21 @@ final class PackageManifestsTest extends TestCase {
 		'woocommerce' => array(
 			'branch-alias'     => array( 'dev-trunk' => '2.x-dev' ),
 			'requires-plugins' => array( 'woocommerce' ),
-			'requires-wc'      => '11.3',
+			'requires-wc'      => '11.4',
 			'requires-wp'      => '7.2',
 		),
 	);
 
 	protected const array OWNERS = array(
-		'DeepWebSolutions\\Framework\\Bootstrap\\'   => 'ahegyes/wp-framework-bootstrap',
-		'DeepWebSolutions\\Framework\\Shared\\'      => 'ahegyes/wp-framework-shared',
-		'DeepWebSolutions\\Framework\\Core\\'        => 'ahegyes/wp-framework-core',
-		'DeepWebSolutions\\Framework\\Settings\\'    => 'ahegyes/wp-framework-settings',
-		'DeepWebSolutions\\Framework\\WooCommerce\\' => 'ahegyes/wp-framework-woocommerce',
-		'Psr\\Clock\\'                               => 'psr/clock',
-		'Psr\\Container\\'                           => 'psr/container',
-		'Psr\\Log\\'                                 => 'psr/log',
-		'Psr\\SimpleCache\\'                         => 'psr/simple-cache',
+		'Tiparna\\Framework\\Bootstrap\\'   => 'tiparna/framework-bootstrap',
+		'Tiparna\\Framework\\Shared\\'      => 'tiparna/framework-shared',
+		'Tiparna\\Framework\\Core\\'        => 'tiparna/framework-core',
+		'Tiparna\\Framework\\Settings\\'    => 'tiparna/framework-settings',
+		'Tiparna\\Framework\\WooCommerce\\' => 'tiparna/framework-woocommerce',
+		'Psr\\Clock\\'                      => 'psr/clock',
+		'Psr\\Container\\'                  => 'psr/container',
+		'Psr\\Log\\'                        => 'psr/log',
+		'Psr\\SimpleCache\\'                => 'psr/simple-cache',
 	);
 
 	public function test_the_monorepo_holds_exactly_the_mapped_packages(): void {
@@ -102,7 +102,7 @@ final class PackageManifestsTest extends TestCase {
 	public function test_a_name_a_development_package_owns_is_foreign_and_a_native_or_host_name_is_not(): void {
 		$allowed = self::closure( 'core' );
 
-		foreach ( array( TestCase::class, NodeFinder::class, 'DeepWebSolutions\\Framework\\Settings\\Forms', 'DeepWebSolutions\\Framework\\Tests\\Unit\\AutoloadTest' ) as $name ) {
+		foreach ( array( TestCase::class, NodeFinder::class, 'Tiparna\\Framework\\Settings\\Forms', 'Tiparna\\Framework\\Tests\\Unit\\AutoloadTest' ) as $name ) {
 			self::assertTrue( self::is_foreign( $name, $allowed ), $name );
 		}
 
@@ -113,7 +113,7 @@ final class PackageManifestsTest extends TestCase {
 
 	public function test_a_closure_holds_the_package_and_every_package_below_it(): void {
 		self::assertEqualsCanonicalizing(
-			array( 'ahegyes/wp-framework-woocommerce', 'ahegyes/wp-framework-settings', 'ahegyes/wp-framework-core', 'ahegyes/wp-framework-bootstrap', 'ahegyes/wp-framework-shared', 'ext-filter', 'php', 'psr/clock', 'psr/container', 'psr/log', 'psr/simple-cache' ),
+			array( 'tiparna/framework-woocommerce', 'tiparna/framework-settings', 'tiparna/framework-core', 'tiparna/framework-bootstrap', 'tiparna/framework-shared', 'ext-filter', 'php', 'psr/clock', 'psr/container', 'psr/log', 'psr/simple-cache' ),
 			self::closure( 'woocommerce' )
 		);
 	}
@@ -125,8 +125,8 @@ final class PackageManifestsTest extends TestCase {
 	public static function package_namespaces(): array {
 		$namespaces = array();
 		foreach ( self::OWNERS as $prefix => $owner ) {
-			if ( \str_starts_with( $owner, 'ahegyes/wp-framework-' ) ) {
-				$package                = \substr( $owner, \strlen( 'ahegyes/wp-framework-' ) );
+			if ( \str_starts_with( $owner, 'tiparna/framework-' ) ) {
+				$package                = \substr( $owner, \strlen( 'tiparna/framework-' ) );
 				$namespaces[ $package ] = array( $package, $prefix );
 			}
 		}
@@ -202,7 +202,7 @@ final class PackageManifestsTest extends TestCase {
 	public function test_a_namespace_relative_name_resolves_against_its_namespace(): void {
 		$file = \dirname( __DIR__ ) . '/Fixtures/PackageManifests/relative-name.php';
 
-		self::assertContains( 'DeepWebSolutions\\Framework\\Settings\\Option\\OptionsPage', self::referenced_names( $file ) );
+		self::assertContains( 'Tiparna\\Framework\\Settings\\Option\\OptionsPage', self::referenced_names( $file ) );
 	}
 
 	protected static function misplaced_classes( string $directory, string $prefix ): array {
@@ -250,7 +250,7 @@ final class PackageManifestsTest extends TestCase {
 	protected static function is_foreign( string $name, array $allowed ): bool {
 		$owner = self::owner_of( $name );
 
-		return ( ! \is_null( $owner ) || \str_starts_with( $name, 'Psr\\' ) || \str_starts_with( $name, 'DeepWebSolutions\\Framework\\' ) ) && ! \in_array( $owner, $allowed, true );
+		return ( ! \is_null( $owner ) || \str_starts_with( $name, 'Psr\\' ) || \str_starts_with( $name, 'Tiparna\\Framework\\' ) ) && ! \in_array( $owner, $allowed, true );
 	}
 
 	// WordPress, WooCommerce and Action Scheduler load nothing through Composer here, so a name the autoloader finds belongs to a development package or to the root project.

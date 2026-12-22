@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\Versioning;
+namespace Tiparna\Framework\Shared\Versioning;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
 
 /**
  * A version the project controls, ordered by precedence.

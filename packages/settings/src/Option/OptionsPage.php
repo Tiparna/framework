@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Settings\Option;
+namespace Tiparna\Framework\Settings\Option;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Storage\StoredData;
-use DeepWebSolutions\Framework\Settings\Forms;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Storage\StoredData;
+use Tiparna\Framework\Settings\Forms;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce\Setting;
+namespace Tiparna\Framework\WooCommerce\Setting;
 
-use DeepWebSolutions\Framework\Settings\Forms;
+use Tiparna\Framework\Settings\Forms;
 
 \defined( 'ABSPATH' ) || exit;
 

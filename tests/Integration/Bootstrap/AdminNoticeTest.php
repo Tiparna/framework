@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Bootstrap;
+namespace Tiparna\Framework\Tests\Integration\Bootstrap;
 
-use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Bootstrap\AdminNotice;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 
 #[CoversClass( AdminNotice::class )]
 final class AdminNoticeTest extends TestCase {

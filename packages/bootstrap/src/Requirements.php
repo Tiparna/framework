@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Bootstrap;
+namespace Tiparna\Framework\Bootstrap;
 
 \defined( 'ABSPATH' ) || exit;
 

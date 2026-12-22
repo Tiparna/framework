@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Fixtures\Core;
+namespace Tiparna\Framework\Tests\Fixtures\Core;
 
-use DeepWebSolutions\Framework\Core\CompositeComponentInterface;
-use DeepWebSolutions\Framework\Core\ConditionalComponentInterface;
+use Tiparna\Framework\Core\CompositeComponentInterface;
+use Tiparna\Framework\Core\ConditionalComponentInterface;
 
 final class GatedOutComposite implements CompositeComponentInterface, ConditionalComponentInterface {
 	#[\Override]

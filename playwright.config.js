@@ -1,8 +1,9 @@
 const { defineConfig } = require( '@playwright/test' );
-const baseConfig =
-	require( '@ahegyes/wordpress-configs/node/playwright.config.base.js' )( {
+const baseConfig = require( '@tiparna/configs/node/playwright.config.base.js' )(
+	{
 		port: require( './.wp-env.tests.json' ).port,
-	} );
+	}
+);
 
 module.exports = defineConfig( {
 	...baseConfig,

@@ -5,7 +5,7 @@
  * @since   2.0.0
  * @version 2.0.0
  *
- * @package DeepWebSolutions\Framework\Bootstrap
+ * @package Tiparna\Framework\Bootstrap
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Shared;
+namespace Tiparna\Framework\Tests\Unit\Shared;
 
-use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 #[CoversNothing]
 final class WordPressIsolationTest extends TestCase {

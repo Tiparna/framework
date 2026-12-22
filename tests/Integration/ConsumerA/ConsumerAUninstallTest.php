@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\ConsumerA;
+namespace Tiparna\Framework\Tests\Integration\ConsumerA;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Integration\Support\CreatesProductsTrait;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 
 #[CoversNothing]
 final class ConsumerAUninstallTest extends TestCase {
@@ -26,11 +26,11 @@ final class ConsumerAUninstallTest extends TestCase {
 
 	public static function engines_that_cannot_run(): array {
 		return array(
-			'bootstrap-loader'  => array( array( 'vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php' ), array() ),
+			'bootstrap-loader'  => array( array( 'vendor-prefixed/tiparna/framework-bootstrap/load.php' ), array() ),
 			'autoloader'        => array( array( 'vendor/autoload.php' ), array() ),
 			'scoped-autoloader' => array( array( 'vendor-prefixed/scoper-autoload.php' ), array() ),
 			'composition-root'  => array( array( 'src/Plugin.php' ), array() ),
-			'scoped-engine'     => array( array( 'vendor-prefixed/ahegyes/wp-framework-core/src/Uninstallation/Uninstaller.php' ), array() ),
+			'scoped-engine'     => array( array( 'vendor-prefixed/tiparna/framework-core/src/Uninstallation/Uninstaller.php' ), array() ),
 			'options'           => array( array( 'src/Options.php' ), array() ),
 			'below-php-floor'   => array( array(), array( 'Requires PHP' => '99' ) ),
 		);

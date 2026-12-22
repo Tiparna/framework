@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Personas;
+namespace Tiparna\Framework\Tests\Integration\Personas;
 
-use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 #[CoversNothing]
 final class SharedPersonaTest extends TestCase {
@@ -23,7 +23,7 @@ final class SharedPersonaTest extends TestCase {
 			array(
 				'wordpress' => false,
 				'version'   => array( '2.1.0-rc.1', 1 ),
-				'rejected'  => 'Acme\\PersonaShared\\Scoped\\DeepWebSolutions\\Framework\\Shared\\Exception\\InvalidArgumentException',
+				'rejected'  => 'Acme\\PersonaShared\\Scoped\\Tiparna\\Framework\\Shared\\Exception\\InvalidArgumentException',
 				'results'   => array( 'found acme', 'unknown acme' ),
 				'narrowed'  => array( 'found box', 'unknown other', 'empty key' ),
 				'equality'  => array( true, false ),

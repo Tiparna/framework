@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce\EditScreen\Stores;
+namespace Tiparna\Framework\WooCommerce\EditScreen\Stores;
 
-use DeepWebSolutions\Framework\Core\Storage\StoredData;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Storage\StoredData;
+use Tiparna\Framework\Settings\EditScreen\ObjectStoreInterface;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

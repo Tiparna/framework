@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Shared\Exception;
+namespace Tiparna\Framework\Tests\Unit\Shared\Exception;
 
-use DeepWebSolutions\Framework\Shared\Exception\ExceptionInterface;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Shared\Exception\LogicException;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\Exception\ExceptionInterface;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\LogicException;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
 
 #[CoversClass( InvalidArgumentException::class )]
 #[CoversClass( LogicException::class )]

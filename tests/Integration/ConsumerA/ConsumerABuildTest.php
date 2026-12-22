@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\ConsumerA;
+namespace Tiparna\Framework\Tests\Integration\ConsumerA;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 
 #[CoversNothing]
 final class ConsumerABuildTest extends TestCase {
@@ -15,7 +15,7 @@ final class ConsumerABuildTest extends TestCase {
 	protected const string BUILD_NOTICE = 'Acme Consumer A is missing some of its files, so its features are off. Reinstall the plugin to restore them.';
 
 	public function test_a_missing_bootstrap_package_shows_the_build_notice_to_plugin_managers_and_the_safeguard_holds(): void {
-		$file   = 'vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+		$file   = 'vendor-prefixed/tiparna/framework-bootstrap/load.php';
 		$plugin = $this->install_consumer( 'consumer-a', 'acme-consumer-a', array( $file ) );
 		$spec   = array(
 			'activate'   => $plugin,

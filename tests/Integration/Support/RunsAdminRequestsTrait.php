@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
-use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\After;
+use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 trait RunsAdminRequestsTrait {
 	use RunsProcessesTrait;
@@ -22,7 +22,7 @@ trait RunsAdminRequestsTrait {
 		$command = array(
 			\PHP_BINARY,
 			'-dopcache.enable_cli=1',
-			'-dopcache.file_cache=' . WP_FRAMEWORK_OPCACHE,
+			'-dopcache.file_cache=' . TIPARNA_FRAMEWORK_OPCACHE,
 			'-dopcache.file_cache_only=1',
 			'-dopcache.validate_timestamps=1',
 			'-dopcache.file_update_protection=2',

@@ -1,15 +1,15 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Bootstrap;
+namespace Tiparna\Framework\Tests\Integration\Bootstrap;
 
-use DeepWebSolutions\Framework\Bootstrap\Requirements;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\WritesPluginFilesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Bootstrap\Requirements;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
+use Tiparna\Framework\Tests\Integration\Support\WritesPluginFilesTrait;
 
 #[CoversClass( Requirements::class )]
 final class RequirementsTest extends TestCase {

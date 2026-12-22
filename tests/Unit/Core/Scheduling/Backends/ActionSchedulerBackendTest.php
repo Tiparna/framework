@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Core\Scheduling\Backends;
+namespace Tiparna\Framework\Tests\Unit\Core\Scheduling\Backends;
 
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\BackendState;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
+use Tiparna\Framework\Core\Scheduling\Backends\BackendState;
 
 #[CoversClass( ActionSchedulerBackend::class )]
 final class ActionSchedulerBackendTest extends TestCase {

@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core;
+namespace Tiparna\Framework\Tests\Integration\Core;
 
-use DeepWebSolutions\Framework\Core\PluginBoot;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ThrowingLogger;
-use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\PluginBoot;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordingLogger;
+use Tiparna\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
+use Tiparna\Framework\Tests\Integration\Support\ThrowingLogger;
+use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
 
 #[CoversClass( PluginBoot::class )]
 final class PluginBootTest extends TestCase {

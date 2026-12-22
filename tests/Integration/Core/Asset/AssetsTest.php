@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Asset;
+namespace Tiparna\Framework\Tests\Integration\Core\Asset;
 
-use DeepWebSolutions\Framework\Core\Asset\Assets;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Asset\Assets;
+use Tiparna\Framework\Core\PluginIdentity;
 
 #[CoversClass( Assets::class )]
 final class AssetsTest extends TestCase {

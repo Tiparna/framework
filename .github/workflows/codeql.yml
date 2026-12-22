@@ -21,4 +21,4 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-codeql.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-codeql.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0

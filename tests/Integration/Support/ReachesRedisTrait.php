@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
 trait ReachesRedisTrait {
 	protected static function expect_redis(): void {

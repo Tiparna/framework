@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Support;
+namespace Tiparna\Framework\Tests\Support;
 
 trait RunsProcessesTrait {
 	// Runs the command without a shell, writing the input to its standard input when given, and returns its exit code, standard output and standard error.

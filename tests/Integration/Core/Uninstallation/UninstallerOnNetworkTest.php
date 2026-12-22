@@ -1,18 +1,18 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Uninstallation;
+namespace Tiparna\Framework\Tests\Integration\Core\Uninstallation;
 
-use DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
-use DeepWebSolutions\Framework\Shared\Exception\RuntimeException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesSitesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Uninstallation\Uninstaller;
+use Tiparna\Framework\Shared\Exception\RuntimeException;
+use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 
 #[CoversClass( Uninstaller::class )]
 #[Group( 'multisite' )]

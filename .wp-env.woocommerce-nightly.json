@@ -4,7 +4,7 @@
 	"port": 8804,
 	"testsEnvironment": false,
 	"mappings": {
-		"wp-content/mu-plugins/wp-framework": ".",
+		"wp-content/mu-plugins/framework": ".",
 		"wp-content/plugins/woocommerce": "https://github.com/woocommerce/woocommerce/releases/download/nightly/woocommerce-trunk-nightly.zip"
 	},
 	"config": {

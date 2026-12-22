@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Scheduling;
+namespace Tiparna\Framework\Tests\Integration\Core\Scheduling;
 
-use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 #[CoversClass( ScheduledHook::class )]
 final class ScheduledHookTest extends TestCase {

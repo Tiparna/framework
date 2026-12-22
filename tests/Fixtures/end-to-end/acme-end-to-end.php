@@ -7,18 +7,18 @@
  * @package Acme
  */
 
-use DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\Framework\Core\AdminNotice\Notice;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeScope;
-use DeepWebSolutions\Framework\Core\AdminNotice\NoticeType;
-use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Settings\EditScreen\Hosts\PostMetaBox;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
+use Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\Framework\Core\AdminNotice\Notice;
+use Tiparna\Framework\Core\AdminNotice\NoticeScope;
+use Tiparna\Framework\Core\AdminNotice\NoticeType;
+use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
+use Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
 
-// wp-env maps the repository to wp-content/mu-plugins/wp-framework and this directory into the plugins directory.
-require_once WPMU_PLUGIN_DIR . '/wp-framework/vendor/autoload.php';
+// wp-env maps the repository to wp-content/mu-plugins/framework and this directory into the plugins directory.
+require_once WPMU_PLUGIN_DIR . '/framework/vendor/autoload.php';
 
 $acme_identity = new PluginIdentity( __FILE__, 'acme-e2e', 'acme_e2e' );
 $acme_notices  = new AdminNotices( $acme_identity, new ErrorLogLogger( $acme_identity ) );

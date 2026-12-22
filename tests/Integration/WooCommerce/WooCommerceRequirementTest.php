@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\WooCommerce\WooCommerceRequirement;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 #[CoversClass( WooCommerceRequirement::class )]
 final class WooCommerceRequirementTest extends TestCase {
@@ -68,7 +68,7 @@ final class WooCommerceRequirementTest extends TestCase {
 		$plugin_file  = $this->write_plugin( array( 'WC requires at least' => '99.1' ) );
 		$translations = 0;
 		add_filter(
-			'gettext_wp-framework',
+			'gettext_tiparna-framework',
 			static function ( string $translation ) use ( &$translations ): string {
 				++$translations;
 

@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce\EditScreen\Hosts;
+namespace Tiparna\Framework\WooCommerce\EditScreen\Hosts;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
-use DeepWebSolutions\Framework\Settings\EditScreen\FormRows;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormHostInterface;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
-use DeepWebSolutions\Framework\WooCommerce\EditScreen\Stores\OrderMetaStore;
+use Tiparna\Framework\Settings\EditScreen\FormRows;
+use Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Tiparna\Framework\Settings\EditScreen\ObjectFormHostInterface;
+use Tiparna\Framework\Settings\EditScreen\ObjectStoreInterface;
+use Tiparna\Framework\WooCommerce\EditScreen\Stores\OrderMetaStore;
 
 \defined( 'ABSPATH' ) || exit;
 

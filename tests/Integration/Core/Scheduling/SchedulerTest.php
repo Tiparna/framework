@@ -1,22 +1,22 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Scheduling;
+namespace Tiparna\Framework\Tests\Integration\Core\Scheduling;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
-use DeepWebSolutions\Framework\Core\Scheduling\Backends\WpCronBackend;
-use DeepWebSolutions\Framework\Core\Scheduling\Recurrence;
-use DeepWebSolutions\Framework\Core\Scheduling\ScheduledHook;
-use DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Scheduling\Backends\ActionSchedulerBackend;
+use Tiparna\Framework\Core\Scheduling\Backends\WpCronBackend;
+use Tiparna\Framework\Core\Scheduling\Recurrence;
+use Tiparna\Framework\Core\Scheduling\ScheduledHook;
+use Tiparna\Framework\Core\Scheduling\Scheduler;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
+use Tiparna\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 
 #[CoversClass( Scheduler::class )]
 #[CoversClass( ActionSchedulerBackend::class )]

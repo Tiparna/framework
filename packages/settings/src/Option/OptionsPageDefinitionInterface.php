@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Settings\Option;
+namespace Tiparna\Framework\Settings\Option;
 
-use DeepWebSolutions\Framework\Settings\Forms;
+use Tiparna\Framework\Settings\Forms;
 
 \defined( 'ABSPATH' ) || exit;
 

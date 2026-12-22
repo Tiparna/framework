@@ -2,7 +2,7 @@
 
 namespace Acme\ConsumerA;
 
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Shared\Error\ErrorInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Error\ErrorInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

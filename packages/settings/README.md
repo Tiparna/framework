@@ -1,10 +1,10 @@
-# wp-framework-settings
+# framework-settings
 
 Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling.
 
 ## Requirements
 
-It builds on wp-framework-core, which brings wp-framework-bootstrap and wp-framework-shared. Its `composer.json` holds its PHP floor under `require.php` and its WordPress floor under `extra.requires-wp`, which a plugin's `Requires PHP` and `Requires at least` headers meet.
+It builds on framework-core, which brings framework-bootstrap and framework-shared. Its `composer.json` holds its PHP floor under `require.php` and its WordPress floor under `extra.requires-wp`, which a plugin's `Requires PHP` and `Requires at least` headers meet.
 
 ## Installation
 
@@ -13,13 +13,13 @@ The packages are not on Packagist, and Composer reads repositories only from the
 ```json
 {
 	"require-dev": {
-		"ahegyes/wp-framework-settings": "^2.0"
+		"tiparna/framework-settings": "^2.0"
 	},
 	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-settings" }
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-bootstrap" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-shared" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-core" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-settings" }
 	],
 	"minimum-stability": "dev",
 	"prefer-stable": true
@@ -32,23 +32,20 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 WordPress loads every plugin into one PHP process, so each plugin ships the framework prefixed under its own namespace. Two plugins that ship the packages unprefixed fatal with "Cannot redeclare class …" once both load bootstrap's files, and their autoloaded classes resolve to one plugin's copy, chosen by the order the plugins load in, so the other plugin silently runs it. WordPress, WooCommerce (`WC_*`, `wc_*`, `WC()`, `Automattic\WooCommerce\*`) and Action Scheduler (`as_*`, `ActionScheduler*`) symbols stay global, and `Psr\*` is prefixed with the framework, so the plugin's container and logger implement the same prefixed interfaces.
 
-[wordpress-configs](https://github.com/ahegyes/wordpress-configs) prefixes the packages with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. The plugin adds to its `composer.json`:
+[tiparna/configs](https://github.com/tiparna/configs) prefixes the packages with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. The plugin adds to its `composer.json`:
 
 ```json
 {
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
-		"humbug/php-scoper": "^0.18"
+		"humbug/php-scoper": "^0.18",
+		"tiparna/configs": "^2.0"
 	},
-	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-	],
 	"autoload": {
 		"psr-4": { "Acme\\PersonaSettings\\": "src/" },
 		"files": [ "vendor-prefixed/scoper-autoload.php" ]
 	},
 	"scripts": {
-		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+		"post-autoload-dump": [ "Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
 	},
 	"extra": {
 		"scoping-prefix": "Acme\\PersonaSettings\\Scoped",
@@ -60,7 +57,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 Its `scoper.inc.php` names the packages to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*' );
 ```
 
 ## Usage
@@ -72,12 +69,12 @@ The helpers need no kernel. On `plugins_loaded` at priority 15 the plugin builds
 ```php
 use Acme\PersonaSettings\Details;
 use Acme\PersonaSettings\Settings;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\Hosts\PostMetaBox;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\Option\OptionsPage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -178,10 +175,10 @@ A plugin built on the package meets these limitations:
 
 ## Contract and versioning
 
-The five packages release together under one version, which the [changelog](https://github.com/ahegyes/wordpress-framework/blob/trunk/CHANGELOG.md) records.
+The five packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 
-This package is developed in the [wordpress-framework](https://github.com/ahegyes/wordpress-framework) monorepo, which holds its issues and pull requests.
+This package is developed in the [framework](https://github.com/tiparna/framework) monorepo, which holds its issues and pull requests.

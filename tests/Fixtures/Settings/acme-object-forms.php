@@ -7,16 +7,16 @@
  * @package Acme
  */
 
-use DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Settings\EditScreen\Hosts\PostMetaBox;
-use DeepWebSolutions\Framework\Settings\EditScreen\Hosts\TermForm;
-use DeepWebSolutions\Framework\Settings\EditScreen\Hosts\UserProfile;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\WooCommerce\EditScreen\Hosts\OrderMetaBox;
+use Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
+use Tiparna\Framework\Settings\EditScreen\Hosts\TermForm;
+use Tiparna\Framework\Settings\EditScreen\Hosts\UserProfile;
+use Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Tiparna\Framework\Settings\EditScreen\ObjectStoreInterface;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\WooCommerce\EditScreen\Hosts\OrderMetaBox;
 
 require_once dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 

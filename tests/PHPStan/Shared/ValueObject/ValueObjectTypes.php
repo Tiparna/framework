@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\PHPStan\Shared\ValueObject;
+namespace Tiparna\Framework\Tests\PHPStan\Shared\ValueObject;
 
-use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
+use Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
 
 final readonly class Duration extends AbstractValueObject {
 	public function __construct(

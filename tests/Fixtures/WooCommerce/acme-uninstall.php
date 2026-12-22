@@ -5,9 +5,9 @@
  * @package Acme
  */
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
-use DeepWebSolutions\Framework\WooCommerce\Uninstallation\MetaTypes;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Uninstallation\Uninstaller;
+use Tiparna\Framework\WooCommerce\Uninstallation\MetaTypes;
 
 require_once dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 

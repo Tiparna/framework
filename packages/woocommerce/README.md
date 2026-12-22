@@ -1,10 +1,10 @@
-# wp-framework-woocommerce
+# framework-woocommerce
 
 The framework's settings, edit-screen and logging helpers carried onto WooCommerce's own screens and APIs, for plugins that extend WooCommerce.
 
 ## Requirements
 
-It builds on wp-framework-settings, which brings wp-framework-core, wp-framework-bootstrap and wp-framework-shared. Its `composer.json` holds its PHP floor under `require.php`, its WordPress floor under `extra.requires-wp`, its WooCommerce floor under `extra.requires-wc` and WooCommerce under `extra.requires-plugins`, which a plugin's `Requires PHP`, `Requires at least`, `WC requires at least` and `Requires Plugins` headers meet. `WooCommerceRequirement` checks the plugin's own `WC requires at least` header at runtime.
+It builds on framework-settings, which brings framework-core, framework-bootstrap and framework-shared. Its `composer.json` holds its PHP floor under `require.php`, its WordPress floor under `extra.requires-wp`, its WooCommerce floor under `extra.requires-wc` and WooCommerce under `extra.requires-plugins`, which a plugin's `Requires PHP`, `Requires at least`, `WC requires at least` and `Requires Plugins` headers meet. `WooCommerceRequirement` checks the plugin's own `WC requires at least` header at runtime.
 
 ## Installation
 
@@ -13,14 +13,14 @@ The packages are not on Packagist, and Composer reads repositories only from the
 ```json
 {
 	"require-dev": {
-		"ahegyes/wp-framework-woocommerce": "^2.0"
+		"tiparna/framework-woocommerce": "^2.0"
 	},
 	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-settings" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-woocommerce" }
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-bootstrap" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-shared" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-core" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-settings" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-woocommerce" }
 	],
 	"minimum-stability": "dev",
 	"prefer-stable": true
@@ -33,24 +33,21 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 WordPress loads every plugin into one PHP process, so each plugin ships the framework prefixed under its own namespace. Two plugins that ship the packages unprefixed fatal with "Cannot redeclare class …" once both load bootstrap's files, and their autoloaded classes resolve to one plugin's copy, chosen by the order the plugins load in, so the other plugin silently runs it. WordPress, WooCommerce (`WC_*`, `wc_*`, `WC()`, `Automattic\WooCommerce\*`) and Action Scheduler (`as_*`, `ActionScheduler*`) symbols stay global, and `Psr\*` is prefixed with the framework, so the plugin's container and logger implement the same prefixed interfaces.
 
-[wordpress-configs](https://github.com/ahegyes/wordpress-configs) prefixes the packages with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. WooCommerce's stubs tell it which symbols WooCommerce defines. The plugin adds to its `composer.json`:
+[tiparna/configs](https://github.com/tiparna/configs) prefixes the packages with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. WooCommerce's stubs tell it which symbols WooCommerce defines. The plugin adds to its `composer.json`:
 
 ```json
 {
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
 		"humbug/php-scoper": "^0.18",
-		"php-stubs/woocommerce-stubs": "^11.3"
+		"php-stubs/woocommerce-stubs": "^11.3",
+		"tiparna/configs": "^2.0"
 	},
-	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-	],
 	"autoload": {
 		"psr-4": { "Acme\\PersonaWooCommerce\\": "src/" },
 		"files": [ "vendor-prefixed/scoper-autoload.php" ]
 	},
 	"scripts": {
-		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+		"post-autoload-dump": [ "Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
 	},
 	"extra": {
 		"scoping-prefix": "Acme\\PersonaWooCommerce\\Scoped",
@@ -62,7 +59,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 Its `scoper.inc.php` names the packages to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*' );
 ```
 
 ## Usage
@@ -75,11 +72,11 @@ The helpers need no kernel. On `plugins_loaded` at priority 15, after WooCommerc
 
 ```php
 use Acme\PersonaWooCommerce\Packing;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTab;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\WooCommerceRequirement;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -192,7 +189,7 @@ A plugin built on the package meets these limitations:
 
 ## Contract and versioning
 
-The five packages release together under one version, which the [changelog](https://github.com/ahegyes/wordpress-framework/blob/trunk/CHANGELOG.md) records.
+The five packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
 
@@ -200,4 +197,4 @@ The 2.x contract is every public class, interface, enum, method, property and co
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 
-This package is developed in the [wordpress-framework](https://github.com/ahegyes/wordpress-framework) monorepo, which holds its issues and pull requests.
+This package is developed in the [framework](https://github.com/tiparna/framework) monorepo, which holds its issues and pull requests.

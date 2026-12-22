@@ -12,23 +12,19 @@
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-bootstrap"
+			"url": "https://github.com/tiparna/framework-bootstrap"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-shared"
+			"url": "https://github.com/tiparna/framework-shared"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-core"
+			"url": "https://github.com/tiparna/framework-core"
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-settings"
-		},
-		{
-			"type": "vcs",
-			"url": "https://github.com/ahegyes/wordpress-configs"
+			"url": "https://github.com/tiparna/framework-settings"
 		}
 	],
 
@@ -36,9 +32,9 @@
 		"php": ">=8.5"
 	},
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
-		"ahegyes/wp-framework-settings": "^2.0",
-		"humbug/php-scoper": "^0.18"
+		"humbug/php-scoper": "^0.18",
+		"tiparna/configs": "^2.0",
+		"tiparna/framework-settings": "^2.0"
 	},
 
 	"minimum-stability": "dev",
@@ -55,7 +51,7 @@
 
 	"scripts": {
 		"post-autoload-dump": [
-			"DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
+			"Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump"
 		]
 	},
 

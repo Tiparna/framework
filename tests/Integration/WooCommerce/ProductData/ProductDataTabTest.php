@@ -1,19 +1,19 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\ProductData;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\ProductData;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\SerializesFormsTrait;
-use DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTab;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\CreatesProductsTrait;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
+use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
+use Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
 
 #[CoversClass( ProductDataTab::class )]
 final class ProductDataTabTest extends TestCase {

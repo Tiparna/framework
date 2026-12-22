@@ -2,9 +2,9 @@
 
 namespace Acme\PersonaShared;
 
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Result\AbstractResult;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Result\Failure;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Result\Success;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\AbstractResult;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\Failure;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\Success;
 
 /**
  * Looks values up by their keys.

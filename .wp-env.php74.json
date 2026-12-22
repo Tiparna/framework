@@ -5,12 +5,12 @@
 	"port": 8803,
 	"testsEnvironment": false,
 	"mappings": {
-		"wp-content/mu-plugins/wp-framework": "."
+		"wp-content/mu-plugins/framework": "."
 	},
 	"config": {
 		"WP_DEBUG": true,
 		"SCRIPT_DEBUG": true,
 		"WP_ENVIRONMENT_TYPE": false,
-		"WP_PLUGIN_DIR": "/var/www/html/wp-content/mu-plugins/wp-framework/tests/.cache/php74-plugins"
+		"WP_PLUGIN_DIR": "/var/www/html/wp-content/mu-plugins/framework/tests/.cache/php74-plugins"
 	}
 }

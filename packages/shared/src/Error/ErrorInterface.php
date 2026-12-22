@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\Error;
+namespace Tiparna\Framework\Shared\Error;
 
 /**
  * A value describing an expected failure, which a Failure carries.

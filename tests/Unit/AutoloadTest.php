@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit;
+namespace Tiparna\Framework\Tests\Unit;
 
-use DeepWebSolutions\Framework\Tests\Support\RunsProcessesTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 #[CoversNothing]
 final class AutoloadTest extends TestCase {

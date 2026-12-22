@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Support;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
 trait DispatchesScheduledHooksTrait {
 	// Mirrors one Action Scheduler queue-runner batch, which claims the hook's actions due by the given time or now, and returns how many it ran.

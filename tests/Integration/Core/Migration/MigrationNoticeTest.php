@@ -1,18 +1,18 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Migration;
+namespace Tiparna\Framework\Tests\Integration\Core\Migration;
 
-use DeepWebSolutions\Framework\Core\Migration\MigrationNotice;
-use DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordingLogger;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Migration\MigrationNotice;
+use Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\Framework\Core\Scheduling\Scheduler;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordingLogger;
+use Tiparna\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
+use Tiparna\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 
 #[CoversClass( MigrationNotice::class )]
 final class MigrationNoticeTest extends TestCase {

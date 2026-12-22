@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce;
+namespace Tiparna\Framework\WooCommerce;
 
-use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Bootstrap\AdminNotice;
+use Tiparna\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -61,7 +61,7 @@ final class WooCommerceRequirement {
 				AdminNotice::print(
 					\sprintf(
 						/* translators: 1: The plugin's name. 2: The lowest WooCommerce version the plugin runs on. */
-						esc_html__( '%1$s needs WooCommerce %2$s or later, so its features stay off until WooCommerce is updated.', 'wp-framework' ),
+						esc_html__( '%1$s needs WooCommerce %2$s or later, so its features stay off until WooCommerce is updated.', 'tiparna-framework' ),
 						esc_html( get_plugin_data( $identity->file, false )['Name'] ),
 						esc_html( $floor )
 					)

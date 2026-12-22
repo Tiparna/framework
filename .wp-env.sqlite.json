@@ -4,7 +4,7 @@
 	"port": 8806,
 	"testsEnvironment": false,
 	"mappings": {
-		"wp-content/mu-plugins/wp-framework": ".",
+		"wp-content/mu-plugins/framework": ".",
 		"wp-content/plugins/sqlite-object-cache": "./vendor/wp-plugin/sqlite-object-cache",
 		"wp-content/plugins/woocommerce": "./vendor/wp-plugin/woocommerce"
 	},

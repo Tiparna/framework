@@ -5,7 +5,7 @@
 	"testsEnvironment": false,
 	"multisite": true,
 	"mappings": {
-		"wp-content/mu-plugins/wp-framework": "."
+		"wp-content/mu-plugins/framework": "."
 	},
 	"config": {
 		"WP_DEBUG": true,

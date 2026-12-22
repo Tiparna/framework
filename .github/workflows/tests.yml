@@ -16,7 +16,7 @@ permissions:
 jobs:
   unit:
     name: Unit
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       composer-script: 'test:unit'
@@ -34,7 +34,7 @@ jobs:
           - suite: Integration
             composer-script: 'test:integration:run'
             needs-wp-env: true
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.6'
       wp-env-php-version: '8.6'
@@ -69,7 +69,7 @@ jobs:
       fail-fast: false
       matrix:
         wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       wp-version: ${{ matrix.wp }}
@@ -83,7 +83,7 @@ jobs:
       fail-fast: false
       matrix:
         wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       wp-version: ${{ matrix.wp }}
@@ -97,7 +97,7 @@ jobs:
       fail-fast: false
       matrix:
         wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-playwright-e2e.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-playwright-e2e.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       artifact-slug: wp-${{ matrix.wp }}
       php-version: '8.5'
@@ -107,7 +107,7 @@ jobs:
 
   integration-redis:
     name: Integration (Redis)
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       composer-script: 'test:integration:redis:run'
@@ -115,7 +115,7 @@ jobs:
 
   integration-sqlite:
     name: Integration (SQLite)
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       composer-script: 'test:integration:sqlite:run'
@@ -123,7 +123,7 @@ jobs:
 
   integration-php74:
     name: Integration (PHP 7.4)
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       composer-script: 'test:integration:php74:run'
@@ -131,7 +131,7 @@ jobs:
 
   prefer-lowest:
     name: Prefer lowest
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       composer-script: 'test:integration:lowest:run'

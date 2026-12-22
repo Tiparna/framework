@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\Serialization;
+namespace Tiparna\Framework\Shared\Serialization;
 
 /**
  * An object that round-trips through an array of scalars, null and arrays of them, which any store keeps whatever namespace the object's class is scoped under.

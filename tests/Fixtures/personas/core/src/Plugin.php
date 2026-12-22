@@ -2,16 +2,16 @@
 
 namespace Acme\PersonaCore;
 
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginBoot;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginKernel;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
 use Acme\PersonaCore\Scoped\DI\ContainerBuilder;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

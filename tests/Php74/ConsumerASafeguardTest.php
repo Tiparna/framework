@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Php74;
+namespace Tiparna\Framework\Tests\Php74;
 
-use DeepWebSolutions\Framework\Tests\Php74\Support\RunsPhp74SiteTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Php74\Support\RunsPhp74SiteTrait;
 
 #[CoversNothing]
 final class ConsumerASafeguardTest extends TestCase {

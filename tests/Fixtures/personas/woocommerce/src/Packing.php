@@ -2,8 +2,8 @@
 
 namespace Acme\PersonaWooCommerce;
 
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

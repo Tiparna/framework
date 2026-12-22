@@ -30,13 +30,13 @@ defined( 'ABSPATH' ) || exit;
  */
 define( 'ACME_PS_FILE', __FILE__ );
 
-$acme_ps_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+$acme_ps_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 if ( ! is_readable( $acme_ps_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
 	return;
 }
 
 require_once $acme_ps_bootstrap;
-if ( ! Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
+if ( ! Acme\PersonaSettings\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 

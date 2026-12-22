@@ -3,8 +3,8 @@
 namespace Acme\ConsumerA\Report;
 
 use Acme\ConsumerA\Options;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\CompositeComponentInterface;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\ConditionalComponentInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\CompositeComponentInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\ConditionalComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

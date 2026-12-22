@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Shared\ValueObject;
+namespace Tiparna\Framework\Tests\Unit\Shared\ValueObject;
 
-use DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
-use DeepWebSolutions\Framework\Shared\ValueObject\ValueObjectInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
+use Tiparna\Framework\Shared\ValueObject\ValueObjectInterface;
 
 enum Currency {
 	case Eur;

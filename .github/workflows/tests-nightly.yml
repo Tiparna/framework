@@ -12,7 +12,7 @@ permissions:
 jobs:
   integration:
     name: Integration
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       wp-env-core: 'https://wordpress.org/nightly-builds/wordpress-latest.zip'
@@ -21,7 +21,7 @@ jobs:
 
   integration-multisite:
     name: Integration (multisite)
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       wp-env-core: 'https://wordpress.org/nightly-builds/wordpress-latest.zip'
@@ -30,7 +30,7 @@ jobs:
 
   integration-woocommerce-nightly:
     name: Integration (WooCommerce nightly)
-    uses: ahegyes/wordpress-configs/.github/workflows/reusable-phpunit.yml@3ab27078278cdae9c8499ed6da33968355c2d445 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
     with:
       php-version: '8.5'
       composer-script: 'test:integration:woocommerce-nightly:run'

@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Unit\Shared\Result;
+namespace Tiparna\Framework\Tests\Unit\Shared\Result;
 
-use DeepWebSolutions\Framework\Shared\Error\ErrorInterface;
-use DeepWebSolutions\Framework\Shared\Result\AbstractResult;
-use DeepWebSolutions\Framework\Shared\Result\Failure;
-use DeepWebSolutions\Framework\Shared\Result\Success;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Shared\Error\ErrorInterface;
+use Tiparna\Framework\Shared\Result\AbstractResult;
+use Tiparna\Framework\Shared\Result\Failure;
+use Tiparna\Framework\Shared\Result\Success;
 
 enum Reason implements ErrorInterface {
 	case Expired;

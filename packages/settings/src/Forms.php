@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Settings;
+namespace Tiparna\Framework\Settings;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -217,11 +217,11 @@ final class Forms {
 		$message = $error->get_error_message();
 		if ( '' === $message ) {
 			/* translators: %s: The field's title. */
-			return \sprintf( __( '%s was not saved because its value is not valid, and keeps its previous value. The other changes were saved.', 'wp-framework' ), $title );
+			return \sprintf( __( '%s was not saved because its value is not valid, and keeps its previous value. The other changes were saved.', 'tiparna-framework' ), $title );
 		}
 
 		/* translators: 1: The field's title. 2: What to enter instead. */
-		return \sprintf( __( '%1$s was not saved and keeps its previous value. The other changes were saved. %2$s', 'wp-framework' ), $title, $message );
+		return \sprintf( __( '%1$s was not saved and keeps its previous value. The other changes were saved. %2$s', 'tiparna-framework' ), $title, $message );
 	}
 
 	/**
@@ -961,19 +961,19 @@ final class Forms {
 	 */
 	protected static function reject( string $code, string ...$values ): \WP_Error {
 		$message = match ( $code ) {
-			'invalid_value'    => __( 'Enter a valid value.', 'wp-framework' ),
-			'invalid_choice'   => __( 'Choose one of the available options.', 'wp-framework' ),
-			'invalid_email'    => __( 'Enter a valid email address, such as name@example.com.', 'wp-framework' ),
-			'invalid_url'      => __( 'Enter a valid URL, such as https://example.com.', 'wp-framework' ),
-			'invalid_number'   => __( 'Enter a number, such as 12 or 3.5.', 'wp-framework' ),
+			'invalid_value'    => __( 'Enter a valid value.', 'tiparna-framework' ),
+			'invalid_choice'   => __( 'Choose one of the available options.', 'tiparna-framework' ),
+			'invalid_email'    => __( 'Enter a valid email address, such as name@example.com.', 'tiparna-framework' ),
+			'invalid_url'      => __( 'Enter a valid URL, such as https://example.com.', 'tiparna-framework' ),
+			'invalid_number'   => __( 'Enter a number, such as 12 or 3.5.', 'tiparna-framework' ),
 			/* translators: %s: The smallest number the field accepts. */
-			'number_below_min' => __( 'Enter a number of at least %s.', 'wp-framework' ),
+			'number_below_min' => __( 'Enter a number of at least %s.', 'tiparna-framework' ),
 			/* translators: %s: The largest number the field accepts. */
-			'number_above_max' => __( 'Enter a number of at most %s.', 'wp-framework' ),
+			'number_above_max' => __( 'Enter a number of at most %s.', 'tiparna-framework' ),
 			/* translators: 1: The step between the numbers the field accepts. 2: The number the steps start from. */
-			'number_off_step'  => __( 'Enter a number in steps of %1$s from %2$s.', 'wp-framework' ),
-			'unknown_type'     => __( 'This field cannot be saved because its type is not supported.', 'wp-framework' ),
-			'missing_validate' => __( 'This field cannot be saved because nothing validates its value.', 'wp-framework' ),
+			'number_off_step'  => __( 'Enter a number in steps of %1$s from %2$s.', 'tiparna-framework' ),
+			'unknown_type'     => __( 'This field cannot be saved because its type is not supported.', 'tiparna-framework' ),
+			'missing_validate' => __( 'This field cannot be saved because nothing validates its value.', 'tiparna-framework' ),
 		};
 
 		// Only a message that names values goes through sprintf(), so that a translation's literal percent sign cannot throw.

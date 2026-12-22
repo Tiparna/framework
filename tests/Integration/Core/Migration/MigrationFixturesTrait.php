@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Migration;
+namespace Tiparna\Framework\Tests\Integration\Core\Migration;
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Core\Storage\OptionRows;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Storage\OptionRows;
 
 trait MigrationFixturesTrait {
 	protected PluginIdentity $identity;

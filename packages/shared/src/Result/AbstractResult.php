@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\Result;
+namespace Tiparna\Framework\Shared\Result;
 
-use DeepWebSolutions\Framework\Shared\Error\ErrorInterface;
+use Tiparna\Framework\Shared\Error\ErrorInterface;
 
 /**
  * The outcome of an operation whose expected failures a caller branches on.

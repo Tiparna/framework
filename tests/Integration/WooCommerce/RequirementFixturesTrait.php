@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\WritesPluginFilesTrait;
 use PHPUnit\Framework\Attributes\Before;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
+use Tiparna\Framework\Tests\Integration\Support\WritesPluginFilesTrait;
 
 trait RequirementFixturesTrait {
 	use IsolatesHooksTrait;

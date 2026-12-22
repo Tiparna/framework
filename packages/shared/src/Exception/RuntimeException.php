@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\Exception;
+namespace Tiparna\Framework\Shared\Exception;
 
 /**
  * An exception thrown for a failure that only shows at runtime.

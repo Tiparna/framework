@@ -1,18 +1,18 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\Logging;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\Logging;
 
 use Automattic\WooCommerce\Internal\Admin\Logging\LogHandlerFileV2;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\ProvidesLogMessagesTrait;
-use DeepWebSolutions\Framework\Tests\Support\CapturesErrorLogTrait;
-use DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
 use Psr\Log\LogLevel as PsrLogLevel;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\ProvidesLogMessagesTrait;
+use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
+use Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
 
 #[CoversClass( WooCommerceLogger::class )]
 final class WooCommerceLoggerTest extends TestCase {
@@ -89,9 +89,9 @@ final class WooCommerceLoggerTest extends TestCase {
 	}
 
 	public function test_every_record_carries_the_plugins_slug_as_its_source_even_when_the_context_names_its_own(): void {
-		$this->logger( null, 'dws-x' )->error( 'Cache is cold.', array( 'source' => 'other' ) );
+		$this->logger( null, 'tiparna-x' )->error( 'Cache is cold.', array( 'source' => 'other' ) );
 
-		self::assertSame( 'dws-x', $this->handler->records[0][2]['source'] );
+		self::assertSame( 'tiparna-x', $this->handler->records[0][2]['source'] );
 	}
 
 	#[DataProvider( 'log_messages' )]

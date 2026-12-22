@@ -1,10 +1,10 @@
-# wp-framework-core
+# framework-core
 
 The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild.
 
 ## Requirements
 
-It builds on wp-framework-bootstrap and wp-framework-shared, on the PSR container, log, clock and simple-cache interfaces, and on PHP's filter extension. Its `composer.json` holds its PHP floor under `require.php` and its WordPress floor under `extra.requires-wp`, which a plugin's `Requires PHP` and `Requires at least` headers meet. The kernel builds components through a PSR-11 container the plugin chooses.
+It builds on framework-bootstrap and framework-shared, on the PSR container, log, clock and simple-cache interfaces, and on PHP's filter extension. Its `composer.json` holds its PHP floor under `require.php` and its WordPress floor under `extra.requires-wp`, which a plugin's `Requires PHP` and `Requires at least` headers meet. The kernel builds components through a PSR-11 container the plugin chooses.
 
 ## Installation
 
@@ -13,12 +13,12 @@ The packages are not on Packagist, and Composer reads repositories only from the
 ```json
 {
 	"require-dev": {
-		"ahegyes/wp-framework-core": "^2.0"
+		"tiparna/framework-core": "^2.0"
 	},
 	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" },
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-core" }
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-bootstrap" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-shared" },
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-core" }
 	],
 	"minimum-stability": "dev",
 	"prefer-stable": true
@@ -31,25 +31,22 @@ The packages are not on Packagist, and Composer reads repositories only from the
 
 WordPress loads every plugin into one PHP process, so each plugin ships the framework prefixed under its own namespace. Two plugins that ship the packages unprefixed fatal with "Cannot redeclare class …" once both load bootstrap's files, and their autoloaded classes resolve to one plugin's copy, chosen by the order the plugins load in, so the other plugin silently runs it. WordPress, WooCommerce (`WC_*`, `wc_*`, `WC()`, `Automattic\WooCommerce\*`) and Action Scheduler (`as_*`, `ActionScheduler*`) symbols stay global, and `Psr\*` is prefixed with the framework, so the plugin's container and logger implement the same prefixed interfaces.
 
-[wordpress-configs](https://github.com/ahegyes/wordpress-configs) prefixes the packages and the plugin's container with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. PHP-DI accepts `laravel/serializable-closure` releases that the scoper refuses, so with PHP-DI as the container the plugin also requires a newer one. The plugin adds to its `composer.json`:
+[tiparna/configs](https://github.com/tiparna/configs) prefixes the packages and the plugin's container with php-scoper into `vendor-prefixed/` after every development install, and a later `composer install --no-dev` keeps that output, so a build runs both, in that order. It also replaces the framework's text domain with the plugin's `extra.text-domain`, failing the build if any of the framework's survives. PHP-DI accepts `laravel/serializable-closure` releases that the scoper refuses, so with PHP-DI as the container the plugin also requires a newer one. The plugin adds to its `composer.json`:
 
 ```json
 {
 	"require-dev": {
-		"ahegyes/wordpress-configs": "^2.0",
 		"humbug/php-scoper": "^0.18",
 		"laravel/serializable-closure": "^2.1",
-		"php-di/php-di": "^7.1.1"
+		"php-di/php-di": "^7.1.1",
+		"tiparna/configs": "^2.0"
 	},
-	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wordpress-configs" }
-	],
 	"autoload": {
 		"psr-4": { "Acme\\PersonaCore\\": "src/" },
 		"files": [ "vendor-prefixed/scoper-autoload.php" ]
 	},
 	"scripts": {
-		"post-autoload-dump": [ "DeepWebSolutions\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
+		"post-autoload-dump": [ "Tiparna\\Config\\Composer\\ScopePhpDependencies::postAutoloadDump" ]
 	},
 	"extra": {
 		"scoping-prefix": "Acme\\PersonaCore\\Scoped",
@@ -61,7 +58,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 Its `scoper.inc.php` names the packages to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/ahegyes/wordpress-configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*', 'php-di/php-di' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*', 'php-di/php-di' );
 ```
 
 ## Usage
@@ -93,16 +90,16 @@ function acme_pc_plugin(): Plugin {
 One composition root builds the plugin. It builds one `PluginIdentity` from the entry file, the slug and the prefix, and hands it to every framework class it builds, in place of those strings: the slug, with underscores for its dashes, roots the plugin's hook names and names its REST namespace, and the prefix starts every option, transient and meta name the framework stores for the plugin. The container defines the identity, so a component that builds a settings page or form takes it by constructor. `PluginBoot` runs its composition and, when it throws, logs the failure and tells administrators instead of breaking the site, rethrowing only in local and development environments. The composition registers the migration runner, over the steps that the plugin's final `Migrations` class returns as first-class callables to its protected statics, then boots the kernel, which builds each top-level component through the container, the scheduler first, and registers its hooks:
 
 ```php
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginBoot;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginKernel;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
 use Acme\PersonaCore\Scoped\DI\ContainerBuilder;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 
 // ...
 
@@ -212,12 +209,12 @@ A plugin built on the package meets these limitations:
 
 ## Contract and versioning
 
-The five packages release together under one version, which the [changelog](https://github.com/ahegyes/wordpress-framework/blob/trunk/CHANGELOG.md) records.
+The five packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
 
-The `DeepWebSolutions\Framework\Core\Scheduling\Backends\` namespace is internal, so a class there is internal even without its tag.
+The `Tiparna\Framework\Core\Scheduling\Backends\` namespace is internal, so a class there is internal even without its tag.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 
-This package is developed in the [wordpress-framework](https://github.com/ahegyes/wordpress-framework) monorepo, which holds its issues and pull requests.
+This package is developed in the [framework](https://github.com/tiparna/framework) monorepo, which holds its issues and pull requests.

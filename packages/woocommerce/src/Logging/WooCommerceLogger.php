@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce\Logging;
+namespace Tiparna\Framework\WooCommerce\Logging;
 
 use Automattic\WooCommerce\Utilities\LoggingUtil;
-use DeepWebSolutions\Framework\Core\Logging\AbstractLogger;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
 use Psr\Log\LogLevel as PsrLogLevel;
+use Tiparna\Framework\Core\Logging\AbstractLogger;
+use Tiparna\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;
 

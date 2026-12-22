@@ -1,13 +1,13 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\Core\Migration;
+namespace Tiparna\Framework\Tests\Integration\Core\Migration;
 
-use DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger as PsrNullLogger;
+use Tiparna\Framework\Core\Migration\MigrationRunner;
+use Tiparna\Framework\Core\Scheduling\Scheduler;
 
 // WordPress caches the environment type while it loads, so these tests run apart, in a PHPUnit run started in a local environment.
 #[CoversClass( MigrationRunner::class )]

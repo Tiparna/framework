@@ -10,16 +10,16 @@
 
 use Acme\PersonaWooCommerce\Options;
 use Acme\PersonaWooCommerce\Packing;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\Uninstallation\MetaTypes;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Bootstrap\Requirements;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\Uninstallation\Uninstaller;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Uninstallation\MetaTypes;
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 $acme_pw_file = __DIR__ . '/acme-persona-woocommerce.php';
 try {
-	$acme_pw_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+	$acme_pw_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 	if ( ! is_readable( $acme_pw_bootstrap ) ) {
 		throw new RuntimeException( 'its bootstrap package is missing.' );
 	}

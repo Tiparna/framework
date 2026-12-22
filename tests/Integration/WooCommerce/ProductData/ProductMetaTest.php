@@ -1,14 +1,14 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\WooCommerce\ProductData;
+namespace Tiparna\Framework\Tests\Integration\WooCommerce\ProductData;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesProductsTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use DeepWebSolutions\Framework\WooCommerce\ProductData\ProductMeta;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Integration\Support\CreatesProductsTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
+use Tiparna\Framework\WooCommerce\ProductData\ProductMeta;
 
 #[CoversClass( ProductMeta::class )]
 final class ProductMetaTest extends TestCase {

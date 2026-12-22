@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\Integration\ConsumerA;
+namespace Tiparna\Framework\Tests\Integration\ConsumerA;
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\CreatesUsersTrait;
-use DeepWebSolutions\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InstallsConsumersTrait;
 
 #[CoversNothing]
 #[Group( 'multisite' )]
@@ -39,6 +39,6 @@ final class ConsumerAOnNetworkTest extends TestCase {
 
 		self::assertSame( 'blocked', $request['records']['consumer_a']['status'] );
 		self::assertTrue( $request['records']['schedules_hooked'] );
-		self::assertStringContainsString( 'Acme Consumer A benötigt WooCommerce 11.3 oder neuer, daher bleiben seine Funktionen aus, bis WooCommerce aktualisiert ist.', $request['body'] );
+		self::assertStringContainsString( 'Acme Consumer A benötigt WooCommerce 11.4 oder neuer, daher bleiben seine Funktionen aus, bis WooCommerce aktualisiert ist.', $request['body'] );
 	}
 }

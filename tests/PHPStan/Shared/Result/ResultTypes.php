@@ -1,11 +1,11 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Tests\PHPStan\Shared\Result;
+namespace Tiparna\Framework\Tests\PHPStan\Shared\Result;
 
-use DeepWebSolutions\Framework\Shared\Error\ErrorInterface;
-use DeepWebSolutions\Framework\Shared\Result\AbstractResult;
-use DeepWebSolutions\Framework\Shared\Result\Failure;
-use DeepWebSolutions\Framework\Shared\Result\Success;
+use Tiparna\Framework\Shared\Error\ErrorInterface;
+use Tiparna\Framework\Shared\Result\AbstractResult;
+use Tiparna\Framework\Shared\Result\Failure;
+use Tiparna\Framework\Shared\Result\Success;
 
 use function PHPStan\Testing\assertType;
 
@@ -51,14 +51,14 @@ final class ResultTypes {
 	}
 
 	public static function infer_the_value_type(): void {
-		assertType( 'DeepWebSolutions\Framework\Shared\Result\Success<int>', Success::from( 5 ) );
+		assertType( 'Tiparna\Framework\Shared\Result\Success<int>', Success::from( 5 ) );
 	}
 
 	public static function narrow_to_the_error_reason( bool $found ): void {
 		$result = self::find_quantity( $found );
 
 		if ( $result->is_failure() ) {
-			assertType( 'DeepWebSolutions\Framework\Tests\PHPStan\Shared\Result\QuoteError', $result->error );
+			assertType( 'Tiparna\Framework\Tests\PHPStan\Shared\Result\QuoteError', $result->error );
 			return;
 		}
 
@@ -73,7 +73,7 @@ final class ResultTypes {
 			return;
 		}
 
-		assertType( 'DeepWebSolutions\Framework\Tests\PHPStan\Shared\Result\QuoteError', $result->error );
+		assertType( 'Tiparna\Framework\Tests\PHPStan\Shared\Result\QuoteError', $result->error );
 	}
 
 	public static function match_both_outcomes( bool $found ): void {
