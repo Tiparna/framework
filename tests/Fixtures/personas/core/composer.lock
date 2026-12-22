@@ -4765,7 +4765,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "29086cfabf73533ba3b1651abc9a5d4e1a98c2b5"
+                "reference": "8b71f61d9e0632a5d74fb88c68fbe711b479efa3"
             },
             "require": {
                 "ext-filter": "*",
@@ -4783,7 +4783,7 @@
                     "dev-trunk": "2.x-dev"
                 },
                 "requires-wp": "7.2",
-                "scoping-text-domain": "wp-framework"
+                "scoping-text-domain": "tiparna-framework"
             },
             "autoload": {
                 "psr-4": {

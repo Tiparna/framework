@@ -4622,7 +4622,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "29086cfabf73533ba3b1651abc9a5d4e1a98c2b5"
+                "reference": "8b71f61d9e0632a5d74fb88c68fbe711b479efa3"
             },
             "require": {
                 "ext-filter": "*",
@@ -4640,7 +4640,7 @@
                     "dev-trunk": "2.x-dev"
                 },
                 "requires-wp": "7.2",
-                "scoping-text-domain": "wp-framework"
+                "scoping-text-domain": "tiparna-framework"
             },
             "autoload": {
                 "psr-4": {
@@ -4663,7 +4663,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/settings",
-                "reference": "952c9a9cc01f931a4bc1378336bdfbd493d70a08"
+                "reference": "73ebaf924f5b2b4b9a052114defce0eeb453a1a6"
             },
             "require": {
                 "php": ">=8.5",
@@ -4675,7 +4675,7 @@
                     "dev-trunk": "2.x-dev"
                 },
                 "requires-wp": "7.2",
-                "scoping-text-domain": "wp-framework"
+                "scoping-text-domain": "tiparna-framework"
             },
             "autoload": {
                 "psr-4": {
@@ -4730,7 +4730,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/woocommerce",
-                "reference": "f86d406f2abecf70b5f27d5494df610704c3e4c6"
+                "reference": "cf1c14cb91f0191dd90e51cdb6a2d1069a95c9f9"
             },
             "require": {
                 "php": ">=8.5",
@@ -4749,7 +4749,7 @@
                 "scoping-stubs": [
                     "php-stubs/woocommerce-stubs"
                 ],
-                "scoping-text-domain": "wp-framework"
+                "scoping-text-domain": "tiparna-framework"
             },
             "autoload": {
                 "psr-4": {

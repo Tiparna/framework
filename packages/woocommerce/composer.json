@@ -25,6 +25,6 @@
 		"scoping-stubs": [
 			"php-stubs/woocommerce-stubs"
 		],
-		"scoping-text-domain": "wp-framework"
+		"scoping-text-domain": "tiparna-framework"
 	}
 }

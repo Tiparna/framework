@@ -124,12 +124,12 @@ final class FormsSanitizeFieldsTest extends TestCase {
 
 	public function test_a_translated_message_holding_a_percent_sign_is_returned_as_it_is(): void {
 		$translate = static fn ( string $translation, string $text ): string => 'Enter a valid value.' === $text ? 'Saisissez 100% des chiffres.' : $translation;
-		add_filter( 'gettext_wp-framework', $translate, 10, 2 );
+		add_filter( 'gettext_tiparna-framework', $translate, 10, 2 );
 
 		try {
 			$result = self::sanitize( self::field( 'text' ), array( 'a' ) );
 		} finally {
-			remove_filter( 'gettext_wp-framework', $translate );
+			remove_filter( 'gettext_tiparna-framework', $translate );
 		}
 
 		self::assertInstanceOf( \WP_Error::class, $result );

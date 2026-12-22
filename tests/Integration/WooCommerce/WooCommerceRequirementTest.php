@@ -68,7 +68,7 @@ final class WooCommerceRequirementTest extends TestCase {
 		$plugin_file  = $this->write_plugin( array( 'WC requires at least' => '99.1' ) );
 		$translations = 0;
 		add_filter(
-			'gettext_wp-framework',
+			'gettext_tiparna-framework',
 			static function ( string $translation ) use ( &$translations ): string {
 				++$translations;
 
