@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8d7a83357552f5b5faed99c4de4e2af7",
+    "content-hash": "16642b8db27153112c926b0e2d584948",
     "packages": [
         {
             "name": "psr/clock",
@@ -354,7 +354,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/woocommerce",
-                "reference": "0b1acb9f0efd7282d1a17d804d6e540862160d46"
+                "reference": "4fad21c1589ca68a2fd6ae33c839c06ae325ab1c"
             },
             "require": {
                 "php": ">=8.5",
@@ -366,7 +366,7 @@
                     "dev-trunk": "2.x-dev"
                 },
                 "requires-wp": "7.2",
-                "requires-wc": "11.3",
+                "requires-wc": "11.4",
                 "requires-plugins": [
                     "woocommerce"
                 ],

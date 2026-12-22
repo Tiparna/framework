@@ -44,7 +44,7 @@
 		"wp-plugin/plugin-check": "^2.2",
 		"wp-plugin/redis-cache": "^3.0",
 		"wp-plugin/sqlite-object-cache": "^1.6",
-		"wp-plugin/woocommerce": "^11.3"
+		"wp-plugin/woocommerce": "^11.4"
 	},
 
 	"minimum-stability": "dev",

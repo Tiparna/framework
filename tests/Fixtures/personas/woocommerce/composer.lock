@@ -4730,7 +4730,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/woocommerce",
-                "reference": "cf1c14cb91f0191dd90e51cdb6a2d1069a95c9f9"
+                "reference": "60e028c92039258c1e0ade5908fa13aa72070b79"
             },
             "require": {
                 "php": ">=8.5",
@@ -4742,7 +4742,7 @@
                     "dev-trunk": "2.x-dev"
                 },
                 "requires-wp": "7.2",
-                "requires-wc": "11.3",
+                "requires-wc": "11.4",
                 "requires-plugins": [
                     "woocommerce"
                 ],

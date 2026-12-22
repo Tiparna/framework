@@ -8,8 +8,8 @@
  * Requires at least:    7.2
  * Requires PHP:         8.5
  * Requires Plugins:     woocommerce
- * WC requires at least: 11.3
- * WC tested up to:      11.3
+ * WC requires at least: 11.4
+ * WC tested up to:      11.4
  * Author:               Acme
  * License:              GPL-3.0-or-later
  * License URI:          https://www.gnu.org/licenses/gpl-3.0.html
