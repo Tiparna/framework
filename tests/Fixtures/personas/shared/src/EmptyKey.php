@@ -2,7 +2,7 @@
 
 namespace Acme\PersonaShared;
 
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Error\ErrorInterface;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Error\ErrorInterface;
 
 /**
  * The failure of a lookup that asked for no key.

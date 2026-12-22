@@ -2,7 +2,7 @@
 
 namespace Acme\ConsumerA\Report;
 
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\ComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

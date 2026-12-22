@@ -7,11 +7,11 @@ body:
     attributes:
       label: Target package
       options:
-        - wp-framework-bootstrap
-        - wp-framework-shared
-        - wp-framework-core
-        - wp-framework-settings
-        - wp-framework-woocommerce
+        - framework-bootstrap
+        - framework-shared
+        - framework-core
+        - framework-settings
+        - framework-woocommerce
         - new package
         - cross-cutting / unsure
     validations:

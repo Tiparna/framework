@@ -2,7 +2,7 @@
 
 namespace Acme\ConsumerA;
 
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\ConditionalComponentInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\ConditionalComponentInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

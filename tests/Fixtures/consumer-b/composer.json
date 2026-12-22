@@ -16,14 +16,14 @@
 		"php": ">=8.5"
 	},
 	"require-dev": {
-		"ahegyes/wp-framework-bootstrap": "^2.0",
-		"ahegyes/wp-framework-core": "^2.0",
-		"ahegyes/wp-framework-settings": "^2.0",
-		"ahegyes/wp-framework-shared": "^2.0",
 		"humbug/php-scoper": "^0.18",
 		"laravel/serializable-closure": "^2.1",
 		"php-di/php-di": "^7.1.1",
-		"tiparna/configs": "^2.0"
+		"tiparna/configs": "^2.0",
+		"tiparna/framework-bootstrap": "^2.0",
+		"tiparna/framework-core": "^2.0",
+		"tiparna/framework-settings": "^2.0",
+		"tiparna/framework-shared": "^2.0"
 	},
 
 	"minimum-stability": "dev",

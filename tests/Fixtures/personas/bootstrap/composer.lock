@@ -4,37 +4,9 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b8e9cb5ddedfbf10013ff30429a8c206",
+    "content-hash": "4c52deda988c7370282b3dab65d5b1c0",
     "packages": [],
     "packages-dev": [
-        {
-            "name": "ahegyes/wp-framework-bootstrap",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "../../../../packages/bootstrap",
-                "reference": "7b8b66dbf1796b00158204faf14698cc5f875a46"
-            },
-            "require": {
-                "php": ">=7.4"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                },
-                "requires-wp": "5.8"
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
         {
             "name": "composer/class-map-generator",
             "version": "1.9.2",
@@ -4469,6 +4441,34 @@
             },
             "time": "2026-12-22T11:23:23+00:00",
             "published-time": "2026-12-22T11:32:27+00:00"
+        },
+        {
+            "name": "tiparna/framework-bootstrap",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "../../../../packages/bootstrap",
+                "reference": "ad2c652c9ee58770b5802d3d3afb4c6bbfae0de0"
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                },
+                "requires-wp": "5.8"
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
         },
         {
             "name": "webmozart/assert",

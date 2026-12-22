@@ -12,7 +12,7 @@
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-bootstrap"
+			"url": "https://github.com/tiparna/framework-bootstrap"
 		}
 	],
 
@@ -20,9 +20,9 @@
 		"php": ">=7.4"
 	},
 	"require-dev": {
-		"ahegyes/wp-framework-bootstrap": "^2.0",
 		"humbug/php-scoper": "^0.18",
-		"tiparna/configs": "^2.0"
+		"tiparna/configs": "^2.0",
+		"tiparna/framework-bootstrap": "^2.0"
 	},
 
 	"minimum-stability": "dev",

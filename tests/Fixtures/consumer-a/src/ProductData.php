@@ -2,10 +2,10 @@
 
 namespace Acme\ConsumerA;
 
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTab;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -4,11 +4,11 @@
 
 ## Affected packages
 
-- [ ] `wp-framework-bootstrap`
-- [ ] `wp-framework-shared`
-- [ ] `wp-framework-core`
-- [ ] `wp-framework-settings`
-- [ ] `wp-framework-woocommerce`
+- [ ] `framework-bootstrap`
+- [ ] `framework-shared`
+- [ ] `framework-core`
+- [ ] `framework-settings`
+- [ ] `framework-woocommerce`
 
 ## Checklist
 

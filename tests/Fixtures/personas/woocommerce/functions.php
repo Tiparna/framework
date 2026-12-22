@@ -9,11 +9,11 @@
  */
 
 use Acme\PersonaWooCommerce\Packing;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTab;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
-use Acme\PersonaWooCommerce\Scoped\DeepWebSolutions\Framework\WooCommerce\WooCommerceRequirement;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 defined( 'ABSPATH' ) || exit;
 

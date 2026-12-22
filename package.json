@@ -1,13 +1,13 @@
 {
-	"name": "@ahegyes/wordpress-framework",
+	"name": "@tiparna/framework",
 	"private": true,
-	"description": "Development tooling for the wp-framework-* WordPress plugin framework monorepo.",
+	"description": "Development tooling for the monorepo of the tiparna/framework-* WordPress plugin framework packages.",
 	"license": "GPL-3.0-or-later",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/ahegyes/wordpress-framework.git"
+		"url": "git+https://github.com/tiparna/framework.git"
 	},
-	"bugs": "https://github.com/ahegyes/wordpress-framework/issues",
+	"bugs": "https://github.com/tiparna/framework/issues",
 	"engines": {
 		"node": ">=26",
 		"npm": ">=11"

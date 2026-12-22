@@ -1,4 +1,4 @@
-# wp-framework-shared
+# framework-shared
 
 The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.
 
@@ -13,10 +13,10 @@ The packages are not on Packagist, and Composer reads repositories only from the
 ```json
 {
 	"require-dev": {
-		"ahegyes/wp-framework-shared": "^2.0"
+		"tiparna/framework-shared": "^2.0"
 	},
 	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-shared" }
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-shared" }
 	],
 	"minimum-stability": "dev",
 	"prefer-stable": true
@@ -53,7 +53,7 @@ A project that runs beside other copies of the package, as every WordPress plugi
 Its `scoper.inc.php` names the package to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*' );
 ```
 
 ## Usage
@@ -64,10 +64,10 @@ A `Version` parses and compares versions, a result is a `Success` or a `Failure`
 use Acme\PersonaShared\Catalog;
 use Acme\PersonaShared\Point;
 use Acme\PersonaShared\UnknownKey;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Exception\ExceptionInterface;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Result\Failure;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Result\Success;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Versioning\Version;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Exception\ExceptionInterface;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\Failure;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\Success;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Versioning\Version;
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -160,10 +160,10 @@ final readonly class Point extends AbstractValueObject implements ArrayableInter
 
 ## Contract and versioning
 
-The five packages release together under one version, which the [changelog](https://github.com/ahegyes/wordpress-framework/blob/trunk/CHANGELOG.md) records.
+The five packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 
-This package is developed in the [wordpress-framework](https://github.com/ahegyes/wordpress-framework) monorepo, which holds its issues and pull requests.
+This package is developed in the [framework](https://github.com/tiparna/framework) monorepo, which holds its issues and pull requests.

@@ -4,186 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5dc728cac2faef8721a362ff1166f3d9",
+    "content-hash": "8d7a83357552f5b5faed99c4de4e2af7",
     "packages": [
-        {
-            "name": "ahegyes/wp-framework-bootstrap",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "packages/bootstrap",
-                "reference": "582b7173f9d21b37e1ee883a327c1803839a1028"
-            },
-            "require": {
-                "php": ">=7.4"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                },
-                "requires-wp": "5.8"
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "ahegyes/wp-framework-core",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "packages/core",
-                "reference": "4eec459e282f0a1b113c3e8c918af246c67d4433"
-            },
-            "require": {
-                "ahegyes/wp-framework-bootstrap": "^2.0",
-                "ahegyes/wp-framework-shared": "^2.0",
-                "ext-filter": "*",
-                "php": ">=8.5",
-                "psr/clock": "^1",
-                "psr/container": "^2.0.2",
-                "psr/log": "^3.0.2",
-                "psr/simple-cache": "^3"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                },
-                "requires-wp": "7.2",
-                "scoping-text-domain": "wp-framework"
-            },
-            "autoload": {
-                "psr-4": {
-                    "DeepWebSolutions\\Framework\\Core\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "ahegyes/wp-framework-settings",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "packages/settings",
-                "reference": "176c2f98385b7a98ec8fbdb751e1db3c82c7764a"
-            },
-            "require": {
-                "ahegyes/wp-framework-core": "^2.0",
-                "php": ">=8.5"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                },
-                "requires-wp": "7.2",
-                "scoping-text-domain": "wp-framework"
-            },
-            "autoload": {
-                "psr-4": {
-                    "DeepWebSolutions\\Framework\\Settings\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "ahegyes/wp-framework-shared",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "packages/shared",
-                "reference": "1f9e5e0299d779a8cb9d7f9becc5ee6efcb735d0"
-            },
-            "require": {
-                "php": ">=8.5"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "DeepWebSolutions\\Framework\\Shared\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "ahegyes/wp-framework-woocommerce",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "packages/woocommerce",
-                "reference": "2c5f06c2ce446fd7fa2ed3663bf7ff09803f86ff"
-            },
-            "require": {
-                "ahegyes/wp-framework-settings": "^2.0",
-                "php": ">=8.5"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                },
-                "requires-wp": "7.2",
-                "requires-wc": "11.3",
-                "requires-plugins": [
-                    "woocommerce"
-                ],
-                "scoping-stubs": [
-                    "php-stubs/woocommerce-stubs"
-                ],
-                "scoping-text-domain": "wp-framework"
-            },
-            "autoload": {
-                "psr-4": {
-                    "DeepWebSolutions\\Framework\\WooCommerce\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The framework's settings, edit-screen and logging helpers carried onto WooCommerce's own screens and APIs, for plugins that extend WooCommerce.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
         {
             "name": "psr/clock",
             "version": "1.0.0",
@@ -389,6 +211,184 @@
             },
             "time": "2021-10-29T13:26:27+00:00",
             "published-time": "2021-10-29T13:27:19+00:00"
+        },
+        {
+            "name": "tiparna/framework-bootstrap",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "packages/bootstrap",
+                "reference": "c29c3f487792dff72681996d6cb24eda12ad599e"
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                },
+                "requires-wp": "5.8"
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "tiparna/framework-core",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "packages/core",
+                "reference": "f2eea1a18f458964326e65bfdd166f825eedccbe"
+            },
+            "require": {
+                "ext-filter": "*",
+                "php": ">=8.5",
+                "psr/clock": "^1",
+                "psr/container": "^2.0.2",
+                "psr/log": "^3.0.2",
+                "psr/simple-cache": "^3",
+                "tiparna/framework-bootstrap": "^2.0",
+                "tiparna/framework-shared": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                },
+                "requires-wp": "7.2",
+                "scoping-text-domain": "wp-framework"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tiparna\\Framework\\Core\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "tiparna/framework-settings",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "packages/settings",
+                "reference": "398fe3560edbc379c7a54bffa9fb72009ad35473"
+            },
+            "require": {
+                "php": ">=8.5",
+                "tiparna/framework-core": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                },
+                "requires-wp": "7.2",
+                "scoping-text-domain": "wp-framework"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tiparna\\Framework\\Settings\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "tiparna/framework-shared",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "packages/shared",
+                "reference": "15dd1e35c8f4f313b84972cc9ac68d6802411df7"
+            },
+            "require": {
+                "php": ">=8.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tiparna\\Framework\\Shared\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "tiparna/framework-woocommerce",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "packages/woocommerce",
+                "reference": "73d153d49e6bb4d4a8cf7f646c9a8a52e522e51b"
+            },
+            "require": {
+                "php": ">=8.5",
+                "tiparna/framework-settings": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                },
+                "requires-wp": "7.2",
+                "requires-wc": "11.3",
+                "requires-plugins": [
+                    "woocommerce"
+                ],
+                "scoping-stubs": [
+                    "php-stubs/woocommerce-stubs"
+                ],
+                "scoping-text-domain": "wp-framework"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tiparna\\Framework\\WooCommerce\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "The framework's settings, edit-screen and logging helpers carried onto WooCommerce's own screens and APIs, for plugins that extend WooCommerce.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         }
     ],
     "packages-dev": [

@@ -10,15 +10,15 @@
 
 use Acme\PersonaCore\Options;
 use Acme\PersonaCore\Plugin;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\PersonaCore\Scoped\DeepWebSolutions\Framework\Core\Uninstallation\Uninstaller;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Bootstrap\Requirements;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Uninstallation\Uninstaller;
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 $acme_pc_file = __DIR__ . '/acme-persona-core.php';
 try {
-	$acme_pc_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+	$acme_pc_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 	if ( ! is_readable( $acme_pc_bootstrap ) ) {
 		throw new RuntimeException( 'its bootstrap package is missing.' );
 	}

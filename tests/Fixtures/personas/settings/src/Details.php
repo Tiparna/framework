@@ -2,7 +2,7 @@
 
 namespace Acme\PersonaSettings;
 
-use Acme\PersonaSettings\Scoped\DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

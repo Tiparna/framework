@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\ValueObject;
+namespace Tiparna\Framework\Shared\ValueObject;
 
 /**
  * Optional base that compares every property of two value objects of the same class.

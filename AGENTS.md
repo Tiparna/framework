@@ -1,12 +1,12 @@
-# wordpress-framework
+# framework
 
-A WordPress plugin framework published as five Composer packages under `ahegyes/`, PHP namespace `DeepWebSolutions\Framework\`, GPL-3.0-or-later. Each `packages/<dir>/` is split to its read-only `wp-framework-<dir>` mirror. The packages form a stack: core requires bootstrap and shared, settings requires core, and woocommerce requires settings.
+A WordPress plugin framework published as five Composer packages under `tiparna/`, PHP namespace `Tiparna\Framework\`, GPL-3.0-or-later. Each `packages/<dir>/` is split to its read-only `framework-<dir>` mirror. The packages form a stack: core requires bootstrap and shared, settings requires core, and woocommerce requires settings.
 
 ## Layout
 
 ```
-wordpress-framework/
-├── packages/               # the five packages, each split to its read-only wp-framework-<dir> mirror
+framework/
+├── packages/               # the five packages, each split to its read-only framework-<dir> mirror
 │   ├── bootstrap/          # the floor gate, the GitHub updater and the status-notice printer, loaded by path through load.php before any autoloader
 │   ├── shared/             # WordPress-free kernel types: exceptions, results, value objects and versions
 │   ├── core/               # the kernel and boot boundary, migrations, scheduling, admin notices, asset registration, caching, a clock, logging, capability grants, storage and uninstall

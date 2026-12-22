@@ -1,9 +1,9 @@
 {
-	"name": "ahegyes/wp-framework-bootstrap",
+	"name": "tiparna/framework-bootstrap",
 	"description": "The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.",
 	"type": "library",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-framework",
+	"homepage": "https://github.com/tiparna/framework",
 	"require": {
 		"php": ">=7.4"
 	},

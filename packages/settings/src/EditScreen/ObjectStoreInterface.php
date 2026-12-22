@@ -1,8 +1,8 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Settings\EditScreen;
+namespace Tiparna\Framework\Settings\EditScreen;
 
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

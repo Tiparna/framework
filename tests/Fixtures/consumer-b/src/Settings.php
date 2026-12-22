@@ -2,10 +2,10 @@
 
 namespace Acme\ConsumerB;
 
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPage;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Settings\Option\OptionsPageDefinitionInterface;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Settings\Option\OptionsPage;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Settings\Option\OptionsPageDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

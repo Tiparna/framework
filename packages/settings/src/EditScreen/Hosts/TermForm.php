@@ -1,12 +1,12 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Settings\EditScreen\Hosts;
+namespace Tiparna\Framework\Settings\EditScreen\Hosts;
 
-use DeepWebSolutions\Framework\Settings\EditScreen\FormRows;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectForm;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectFormHostInterface;
-use DeepWebSolutions\Framework\Settings\EditScreen\ObjectStoreInterface;
-use DeepWebSolutions\Framework\Settings\EditScreen\Stores\MetadataStore;
+use Tiparna\Framework\Settings\EditScreen\FormRows;
+use Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Tiparna\Framework\Settings\EditScreen\ObjectFormHostInterface;
+use Tiparna\Framework\Settings\EditScreen\ObjectStoreInterface;
+use Tiparna\Framework\Settings\EditScreen\Stores\MetadataStore;
 
 \defined( 'ABSPATH' ) || exit;
 

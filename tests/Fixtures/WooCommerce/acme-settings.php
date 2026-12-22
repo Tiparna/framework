@@ -7,9 +7,9 @@
  * @package Acme
  */
 
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\WooCommerce\Setting\SettingsSection;
-use DeepWebSolutions\Framework\WooCommerce\Setting\SettingsTab;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\WooCommerce\Setting\SettingsSection;
+use Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 
 require_once dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 

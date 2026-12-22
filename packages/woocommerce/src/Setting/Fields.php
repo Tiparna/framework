@@ -1,10 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce\Setting;
+namespace Tiparna\Framework\WooCommerce\Setting;
 
-use DeepWebSolutions\Framework\Core\Storage\StoredData;
-use DeepWebSolutions\Framework\Settings\Forms;
-use DeepWebSolutions\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Storage\StoredData;
+use Tiparna\Framework\Settings\Forms;
+use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

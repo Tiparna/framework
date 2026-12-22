@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\Result;
+namespace Tiparna\Framework\Shared\Result;
 
 /**
  * A successful outcome carrying its value.

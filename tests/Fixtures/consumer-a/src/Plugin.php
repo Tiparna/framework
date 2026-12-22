@@ -2,17 +2,17 @@
 
 namespace Acme\ConsumerA;
 
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\Migration\MigrationRunner;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\PluginBoot;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\PluginKernel;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\Scheduling\Scheduler;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\Scheduling\SchedulerInterface;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\WooCommerce\Logging\WooCommerceLogger;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\WooCommerce\WooCommerceRequirement;
 use Acme\ConsumerA\Scoped\DI\ContainerBuilder;
 use Acme\ConsumerA\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\PluginBoot;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -1,15 +1,15 @@
 {
-	"name": "ahegyes/wp-framework-shared",
+	"name": "tiparna/framework-shared",
 	"description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
 	"type": "library",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-framework",
+	"homepage": "https://github.com/tiparna/framework",
 	"require": {
 		"php": ">=8.5"
 	},
 	"autoload": {
 		"psr-4": {
-			"DeepWebSolutions\\Framework\\Shared\\": "src/"
+			"Tiparna\\Framework\\Shared\\": "src/"
 		}
 	},
 	"extra": {

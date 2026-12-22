@@ -2,13 +2,13 @@
 
 namespace Acme\ConsumerB;
 
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\AdminNotice\AdminNotices;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\Logging\ErrorLogLogger;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\PluginBoot;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\PluginIdentity;
-use Acme\ConsumerB\Scoped\DeepWebSolutions\Framework\Core\PluginKernel;
 use Acme\ConsumerB\Scoped\DI\ContainerBuilder;
 use Acme\ConsumerB\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\PluginBoot;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\PluginKernel;
 
 \defined( 'ABSPATH' ) || exit;
 

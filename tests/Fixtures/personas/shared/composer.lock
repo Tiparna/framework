@@ -4,41 +4,9 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c930a939ba2d35fd7569b42fe645e5b0",
+    "content-hash": "8f0dc29889d336e45e56fcf2f4e4c9a4",
     "packages": [],
     "packages-dev": [
-        {
-            "name": "ahegyes/wp-framework-shared",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "../../../../packages/shared",
-                "reference": "0d30eb24a6ff8c14fd8ae445ee4fc7efb8cd2dbf"
-            },
-            "require": {
-                "php": ">=8.5"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "DeepWebSolutions\\Framework\\Shared\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
-            "homepage": "https://github.com/ahegyes/wordpress-framework",
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
         {
             "name": "composer/class-map-generator",
             "version": "1.9.2",
@@ -4473,6 +4441,38 @@
             },
             "time": "2026-12-22T11:23:23+00:00",
             "published-time": "2026-12-22T11:32:27+00:00"
+        },
+        {
+            "name": "tiparna/framework-shared",
+            "version": "dev-trunk",
+            "dist": {
+                "type": "path",
+                "url": "../../../../packages/shared",
+                "reference": "b67ba5cbb2e27b8184565e525ab0f53a87d4e7e4"
+            },
+            "require": {
+                "php": ">=8.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-trunk": "2.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tiparna\\Framework\\Shared\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
+            "homepage": "https://github.com/tiparna/framework",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
         },
         {
             "name": "webmozart/assert",

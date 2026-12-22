@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\Shared\ValueObject;
+namespace Tiparna\Framework\Shared\ValueObject;
 
 /**
  * A value compared by what it holds, not by its identity.

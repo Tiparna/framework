@@ -2,8 +2,8 @@
 
 namespace Acme\PersonaShared;
 
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\Serialization\ArrayableInterface;
-use Acme\PersonaShared\Scoped\DeepWebSolutions\Framework\Shared\ValueObject\AbstractValueObject;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Serialization\ArrayableInterface;
+use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\ValueObject\AbstractValueObject;
 
 /**
  * A point on a plane, equal to any point with the same coordinates and stored as its coordinates.

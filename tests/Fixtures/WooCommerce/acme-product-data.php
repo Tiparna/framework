@@ -7,9 +7,9 @@
  * @package Acme
  */
 
-use DeepWebSolutions\Framework\Core\PluginIdentity;
-use DeepWebSolutions\Framework\Tests\Integration\Support\RecordedDefinition;
-use DeepWebSolutions\Framework\WooCommerce\ProductData\ProductDataTab;
+use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
 
 require_once dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 

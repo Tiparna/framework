@@ -12,7 +12,7 @@
 		},
 		{
 			"type": "vcs",
-			"url": "https://github.com/ahegyes/wp-framework-shared"
+			"url": "https://github.com/tiparna/framework-shared"
 		}
 	],
 
@@ -20,9 +20,9 @@
 		"php": ">=8.5"
 	},
 	"require-dev": {
-		"ahegyes/wp-framework-shared": "^2.0",
 		"humbug/php-scoper": "^0.18",
-		"tiparna/configs": "^2.0"
+		"tiparna/configs": "^2.0",
+		"tiparna/framework-shared": "^2.0"
 	},
 
 	"minimum-stability": "dev",

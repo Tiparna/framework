@@ -1,13 +1,13 @@
 {
-	"name": "ahegyes/wordpress-framework",
+	"name": "tiparna/framework",
 	"description": "A modular framework for WordPress plugins that read as hand-written WordPress code: five packages, each building only on the one below it, with each plugin shipping its own scoped copy.",
 	"type": "project",
 	"license": "GPL-3.0-or-later",
-	"homepage": "https://github.com/ahegyes/wordpress-framework",
+	"homepage": "https://github.com/tiparna/framework",
 	"authors": [
 		{
 			"name": "Contributors",
-			"homepage": "https://github.com/ahegyes/wordpress-framework/graphs/contributors"
+			"homepage": "https://github.com/tiparna/framework/graphs/contributors"
 		}
 	],
 
@@ -26,11 +26,11 @@
 
 	"require": {
 		"php": ">=8.5",
-		"ahegyes/wp-framework-bootstrap": "^2.0",
-		"ahegyes/wp-framework-core": "^2.0",
-		"ahegyes/wp-framework-settings": "^2.0",
-		"ahegyes/wp-framework-shared": "^2.0",
-		"ahegyes/wp-framework-woocommerce": "^2.0"
+		"tiparna/framework-bootstrap": "^2.0",
+		"tiparna/framework-core": "^2.0",
+		"tiparna/framework-settings": "^2.0",
+		"tiparna/framework-shared": "^2.0",
+		"tiparna/framework-woocommerce": "^2.0"
 	},
 	"require-dev": {
 		"automattic/jetpack-changelogger": "^7",
@@ -52,7 +52,7 @@
 
 	"autoload-dev": {
 		"psr-4": {
-			"DeepWebSolutions\\Framework\\Tests\\": "tests/",
+			"Tiparna\\Framework\\Tests\\": "tests/",
 			"PluginCheckCS\\PluginCheck\\": "vendor/wp-plugin/plugin-check/vendor/plugin-check/phpcs-sniffs/PluginCheck/"
 		},
 		"exclude-from-classmap": [

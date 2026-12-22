@@ -1,4 +1,4 @@
-# wp-framework-bootstrap
+# framework-bootstrap
 
 The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it.
 
@@ -13,10 +13,10 @@ The packages are not on Packagist, and Composer reads repositories only from the
 ```json
 {
 	"require-dev": {
-		"ahegyes/wp-framework-bootstrap": "^2.0"
+		"tiparna/framework-bootstrap": "^2.0"
 	},
 	"repositories": [
-		{ "type": "vcs", "url": "https://github.com/ahegyes/wp-framework-bootstrap" }
+		{ "type": "vcs", "url": "https://github.com/tiparna/framework-bootstrap" }
 	],
 	"minimum-stability": "dev",
 	"prefer-stable": true
@@ -49,7 +49,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the pack
 Its `scoper.inc.php` names the package to prefix:
 
 ```php
-return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'ahegyes/wp-framework-*' );
+return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.inc.php' )( __DIR__, 'tiparna/framework-*' );
 ```
 
 ## Usage
@@ -59,14 +59,14 @@ The plugin's main file requires `load.php` from the prefixed copy, registers the
 ```php
 defined( 'ABSPATH' ) || exit;
 
-$acme_pb_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+$acme_pb_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 if ( ! is_readable( $acme_pb_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
 	return;
 }
 
 require_once $acme_pb_bootstrap;
-Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
+Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 
@@ -78,7 +78,7 @@ The updater offers the plugin's GitHub releases through WordPress's own update s
 `AdminNotice::print()` prints a notice to users who can activate plugins, as `wp_admin_notice()` prints it, so a plugin can report a problem before it boots:
 
 ```php
-use Acme\PersonaBootstrap\Scoped\DeepWebSolutions\Framework\Bootstrap\AdminNotice;
+use Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\AdminNotice;
 // ...
 add_action(
 	'admin_notices',
@@ -98,10 +98,10 @@ A plugin built on the package meets these limitations:
 
 ## Contract and versioning
 
-The five packages release together under one version, which the [changelog](https://github.com/ahegyes/wordpress-framework/blob/trunk/CHANGELOG.md) records.
+The five packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 
-This package is developed in the [wordpress-framework](https://github.com/ahegyes/wordpress-framework) monorepo, which holds its issues and pull requests.
+This package is developed in the [framework](https://github.com/tiparna/framework) monorepo, which holds its issues and pull requests.

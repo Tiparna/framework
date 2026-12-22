@@ -2,10 +2,10 @@
 
 namespace Acme\ConsumerA;
 
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Core\ComponentInterface;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Shared\Result\AbstractResult;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Shared\Result\Failure;
-use Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Shared\Result\Success;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\ComponentInterface;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Result\AbstractResult;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Result\Failure;
+use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Result\Success;
 
 \defined( 'ABSPATH' ) || exit;
 

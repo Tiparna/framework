@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   split:
-    name: Split ${{ matrix.package }} → wp-framework-${{ matrix.package }}
+    name: Split ${{ matrix.package }} → framework-${{ matrix.package }}
     # A dispatch from another branch would force-push that branch's split over the mirrors' trunk.
     if: github.ref == 'refs/heads/trunk' || startsWith( github.ref, 'refs/tags/v' )
     runs-on: ubuntu-latest
@@ -61,13 +61,13 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Split SHA: $SHA"
 
-      - name: Push split to ahegyes/wp-framework-${{ matrix.package }}
+      - name: Push split to tiparna/framework-${{ matrix.package }}
         env:
           TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
           SPLIT_SHA: ${{ steps.split.outputs.sha }}
-          TARGET_REPO: wp-framework-${{ matrix.package }}
+          TARGET_REPO: framework-${{ matrix.package }}
         run: |
-          remote="https://x-access-token:${TOKEN}@github.com/ahegyes/${TARGET_REPO}.git"
+          remote="https://x-access-token:${TOKEN}@github.com/tiparna/${TARGET_REPO}.git"
           # A release tag never moves under consumers' locks, so it goes out without --force.
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             git push "$remote" "${SPLIT_SHA}:${GITHUB_REF}"

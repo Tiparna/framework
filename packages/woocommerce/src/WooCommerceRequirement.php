@@ -1,9 +1,9 @@
 <?php declare( strict_types=1 );
 
-namespace DeepWebSolutions\Framework\WooCommerce;
+namespace Tiparna\Framework\WooCommerce;
 
-use DeepWebSolutions\Framework\Bootstrap\AdminNotice;
-use DeepWebSolutions\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Bootstrap\AdminNotice;
+use Tiparna\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;
 

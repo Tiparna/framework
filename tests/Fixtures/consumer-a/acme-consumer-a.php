@@ -38,7 +38,7 @@ define( 'ACME_CA_FILE', __FILE__ );
 require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so its restrictions also hold below the floors and on an incomplete build.
 Acme\ConsumerA\Safeguards::register();
 
-$acme_ca_bootstrap = __DIR__ . '/vendor-prefixed/ahegyes/wp-framework-bootstrap/load.php';
+$acme_ca_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 if ( ! is_readable( $acme_ca_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
 	add_action(
 		'all_admin_notices',
@@ -52,8 +52,8 @@ if ( ! is_readable( $acme_ca_bootstrap ) ) { // The floor gate lives in the boot
 }
 
 require_once $acme_ca_bootstrap;
-Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
-if ( ! Acme\ConsumerA\Scoped\DeepWebSolutions\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
+Acme\ConsumerA\Scoped\Tiparna\Framework\Bootstrap\Updater::register( __FILE__ ); // Before the floor gate, so a release that lowers the floors still reaches a site below them.
+if ( ! Acme\ConsumerA\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
 
