@@ -90,21 +90,6 @@ jobs:
       composer-script: 'test:integration:multisite:run'
       wp-env-config-file: '.wp-env.multisite.json'
 
-  e2e:
-    name: E2E
-    needs: wordpress
-    strategy:
-      fail-fast: false
-      matrix:
-        wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
-    uses: tiparna/configs/.github/workflows/reusable-playwright-e2e.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
-    with:
-      artifact-slug: wp-${{ matrix.wp }}
-      php-version: '8.5'
-      wp-version: ${{ matrix.wp }}
-      build-script: ''
-      wp-env-config-file: '.wp-env.tests.json'
-
   integration-redis:
     name: Integration (Redis)
     uses: tiparna/configs/.github/workflows/reusable-phpunit.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
@@ -135,4 +120,19 @@ jobs:
     with:
       php-version: '8.5'
       composer-script: 'test:integration:lowest:run'
+      wp-env-config-file: '.wp-env.tests.json'
+
+  e2e:
+    name: E2E
+    needs: wordpress
+    strategy:
+      fail-fast: false
+      matrix:
+        wp: ${{ fromJSON(needs.wordpress.outputs.versions) }}
+    uses: tiparna/configs/.github/workflows/reusable-playwright-e2e.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
+    with:
+      artifact-slug: wp-${{ matrix.wp }}
+      php-version: '8.5'
+      wp-version: ${{ matrix.wp }}
+      build-script: ''
       wp-env-config-file: '.wp-env.tests.json'

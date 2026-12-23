@@ -8,19 +8,19 @@ on:
       - 'packages/**'
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 # Splits of one ref never run at once, and a newer pending run replaces an older one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   split:
     name: Split ${{ matrix.package }} → framework-${{ matrix.package }}
     # A dispatch from another branch would force-push that branch's split over the mirrors' trunk.
-    if: github.ref == 'refs/heads/trunk' || startsWith( github.ref, 'refs/tags/v' )
+    if: github.ref == 'refs/heads/trunk' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: split
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # A branch run, a re-run included, splits the current trunk, so re-running an older run never rewinds the mirrors; a tag run splits its tagged commit.
+          # A branch run, a re-run included, splits the current trunk, so re-running an older run never rewinds the mirrors, while a tag run splits its tagged commit.
           ref: ${{ github.ref_type == 'tag' && github.sha || 'trunk' }}
           fetch-depth: 0
           # The default credential helper would hijack the PAT-in-URL push auth and fail with 403.
@@ -47,7 +47,7 @@ jobs:
           sudo mv splitsh-lite /usr/local/bin/
           rm splitsh.tar.gz
 
-      - name: Compute split SHA for packages/${{ matrix.package }}
+      - name: Compute the split SHA
         id: split
         env:
           PKG_DIR: ${{ matrix.package }}
@@ -61,7 +61,7 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Split SHA: $SHA"
 
-      - name: Push split to tiparna/framework-${{ matrix.package }}
+      - name: Push the split to its mirror
         env:
           TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
           SPLIT_SHA: ${{ steps.split.outputs.sha }}

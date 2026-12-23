@@ -12,7 +12,7 @@ body:
         - framework-core
         - framework-settings
         - framework-woocommerce
-        - other / unsure
+        - Other or unsure
     validations:
       required: true
 
@@ -20,7 +20,7 @@ body:
     id: package-version
     attributes:
       label: Package version
-      placeholder: '2.0.0 or trunk@<sha>'
+      placeholder: 'x.y.z or trunk@<sha>'
     validations:
       required: true
 
@@ -28,7 +28,7 @@ body:
     id: php-version
     attributes:
       label: PHP version
-      placeholder: '8.5.0'
+      placeholder: 'x.y.z'
     validations:
       required: true
 
@@ -36,7 +36,7 @@ body:
     id: wp-version
     attributes:
       label: WordPress version
-      placeholder: '7.2'
+      placeholder: 'x.y.z'
     validations:
       required: true
 
@@ -68,5 +68,5 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Relevant logs / stack traces
+      label: Relevant logs, stack traces or a CI run URL
       render: text

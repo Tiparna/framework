@@ -5,6 +5,7 @@ on:
     branches: [trunk]
   pull_request:
   schedule:
+    # Weekly, so advisories published against an unchanged lock surface without a push.
     - cron: '0 7 * * 1'
 
 concurrency:
@@ -17,5 +18,5 @@ permissions:
 jobs:
   audit:
     name: Audit
-    # npm's dev-dependency advisories surface through Dependabot alerts instead of failing this gate.
+    # Only production npm packages gate the audit, since a release ships none of the development tooling.
     uses: tiparna/configs/.github/workflows/reusable-supply-chain-audit.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
