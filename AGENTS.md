@@ -12,7 +12,7 @@ framework/
 │   ├── core/               # the kernel and boot boundary, migrations, scheduling, admin notices, asset registration, caching, a clock, logging, capability grants, storage and uninstall
 │   ├── settings/           # options pages and edit-screen forms
 │   └── woocommerce/        # WooCommerce settings tabs, product data tabs, order meta and logging
-├── tests/                  # the suites, fixture plugins, personas and scripts the README's testing strategy describes
+├── tests/                  # the suites, fixture plugins, personas and scripts its README describes
 ├── changelog/              # the fragments composer changelog:add stages for CHANGELOG.md
 ├── .github/workflows/      # CI: lint and static analysis, the tests on every pull request, the nightly lanes, audits and the split to the mirrors
 └── .wp-env*.json           # the wp-env environments
@@ -59,7 +59,7 @@ The 2.x contract and how releases version it are stated in each package README's
 - A test never reaches the framework's non-public members, through reflection or `Closure::bind()`. Reflection only sets or clears a third party's static state that it offers no public way to change, or reads a fixture closure's name or declaring class.
 - No test exists only to assert that a symbol exists. An existence check may guard that a test runs in the environment it assumes, such as a site without WooCommerce, or observe loading or building where that is the behavior under test.
 - A test reads source text only to enforce a structural rule no linter checks, or to keep identical a copy with a reason of its own, and never to check how a behavior is implemented.
-- Tests use real instances, and the Integration suite real WordPress and WooCommerce, as [README.md](README.md#testing-strategy) describes. Beyond a recording spy at a process or I/O boundary, such as an external command, an HTTP request or a logger's sink, a double needs the maintainer's approval.
+- Tests use real instances, and the Integration suite real WordPress and WooCommerce, as [tests/README.md](tests/README.md) describes. Beyond a recording spy at a process or I/O boundary, such as an external command, an HTTP request or a logger's sink, a double needs the maintainer's approval.
 - An Integration test holds without a persistent object cache, behind Redis and behind SQLite, and drops its own process's cached copies with `wp_cache_flush_runtime()`, since `wp_cache_flush()` also empties the shared store, which only a test that wrote the database past WordPress needs. One about how the options table stores a value joins the `options-table` group, and one that reads Redis itself joins `redis`.
 - Near-identical tests become one test over a `#[DataProvider]` with one kebab-case case per rule or branch it covers, and a new case extends an existing test or file before it adds one.
 - Tests mirror the namespace below the package segment and are `final` classes named `<Class>[<Aspect>]Test`, or after the family they cover, with `test_snake_case` methods and no docblocks or regions.
