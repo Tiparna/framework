@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Settings\EditScreen;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Defines an object form for each object it edits, which asks for its definition once per object, only after a save's nonce is verified and never before init.
+ * Defines an object form for each object it edits, which asks for its definition once per object, on the object's edit screen or, on a save, after the nonce is verified, and never before init.
  *
  * @since   2.0.0
  * @version 2.0.0

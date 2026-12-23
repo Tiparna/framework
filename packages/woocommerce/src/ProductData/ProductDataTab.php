@@ -12,7 +12,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Adds a tab to WooCommerce's product data box whose panel edits product meta through field arrays.
  *
- * Fields take the arguments of WooCommerce's woocommerce_wp_* functions, which draw the built-in types, plus a type, a default, validate and render, and each stores under its name, or its id, without brackets. A field with a render callable and a checkboxes group print in WooCommerce's row around Forms::render_control(), and that row is a paragraph, or for a group type a fieldset its label names, so render returns its control as inline content, escapes, names and describes it, and prints a hidden empty input before it unless the field is disabled.
+ * Fields take the arguments of WooCommerce's woocommerce_wp_* functions, which draw the built-in types, plus a type, a default, validate and render, and each stores under its name, or its id, without brackets. A field with a render callable and a checkboxes group print in WooCommerce's row around Forms::render_control(), and that row is a paragraph, or for a group type a fieldset its label names, so render returns inline content, as Forms::render_control() asks with its phrasing flag.
  *
  * @since   2.0.0
  * @version 2.0.0

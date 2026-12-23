@@ -9,7 +9,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Holds the form contract every settings helper and object form shares: the grammar of a form's id, the controls of its field arrays, the sanitizing of their submissions, the naming of their rejections and the preparation of their rows.
  *
- * A field array is a WooCommerce settings array whose title the host prints as the row label. Keys are added to the shape, never repurposed.
+ * A field array is a WooCommerce settings array whose title the host prints as the row label. Its type is text, number, email, url, textarea, checkbox, select, multiselect, radio or checkboxes, and a field of any other type brings its own render and validate. Keys are added to the shape, never repurposed.
  *
  * @since   2.0.0
  * @version 2.0.0
@@ -71,7 +71,7 @@ final class Forms {
 	/**
 	 * Returns the escaped markup of the field's control, without its row label.
 	 *
-	 * A group, as is_group() tells, renders in a fieldset its title names, or in its host's fieldset when it has no title. Phrasing content, for a host that prints a row's label and control in one paragraph and a group in a fieldset of its own, leaves a group's fieldset to its host whatever the group's title, and puts help in spans. A field with a render callable renders through it, and the callable receives the phrasing flag as its fifth argument, escapes, names and describes its control, prints its id through escape_attribute() as the row label does, and wraps a group the same way. Unless the field is disabled, the callable also prints a hidden empty input before its control, so that a field absent from a submission reads as unrendered or disabled.
+	 * A group, as is_group() tells, renders in a fieldset its title names, or in its host's fieldset when it has no title. Phrasing content, for a host that prints a row's label and control in one paragraph, leaves a group's fieldset to the host and puts help in spans. A render callable takes the same arguments and draws the whole control: it escapes, names and describes it, prints its id through escape_attribute(), wraps a group the same way and, unless the field is disabled, prints a hidden empty input first, so that a field absent from a submission reads as unrendered or disabled.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -239,7 +239,7 @@ final class Forms {
 	/**
 	 * Throws when the id is not valid as the id of a settings helper or an object form.
 	 *
-	 * The pattern accepts every v1 option key, meta key, prefix and slug, so that ports keep their keys.
+	 * The pattern admits a leading underscore and hyphens, so that a plugin's existing option and meta keys stay valid.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0

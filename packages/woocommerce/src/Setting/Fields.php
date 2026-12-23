@@ -89,7 +89,7 @@ final class Fields {
 	// region HOOKS
 
 	/**
-	 * Takes ownership of the fields of one of the helper's sections, as WooCommerce's settings filter leaves them, gives each one WooCommerce draws the attributes Forms renders its type with unless it sets them, and hooks the row printer to each type among them that WooCommerce does not draw and Forms does.
+	 * Takes ownership of the fields of one of the helper's sections, as WooCommerce's settings filter leaves them, and prepares each for WooCommerce to draw.
 	 *
 	 * WooCommerce prints only a field's own attributes, so a number field without a step would take the browser's step of 1 while its save accepts any.
 	 *
