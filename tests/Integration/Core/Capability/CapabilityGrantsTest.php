@@ -383,6 +383,21 @@ final class CapabilityGrantsTest extends TestCase {
 		self::assertSame( $declared, $this->ledger() );
 	}
 
+	public function test_a_run_grants_where_the_cache_still_holds_an_empty_ledger_that_was_deleted(): void {
+		$editor = $this->add_role( 'editor' );
+		$ledger = array(
+			'v'           => 1,
+			'fingerprint' => '',
+			'grants'      => array(),
+			'pending'     => array(),
+		);
+		$this->cache_stale_row( "{$this->prefix}_capabilities", array( "{$this->prefix}_capabilities" => $ledger ) );
+
+		$this->grants( array( $editor => array( $this->cap( 'a' ) ) ) )->run();
+
+		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
+	}
+
 	public function test_a_run_stores_changes_that_a_stale_cached_roles_row_already_shows(): void {
 		$editor   = $this->add_role( 'editor' );
 		$declared = array( $editor => array( $this->cap( 'a' ) ) );
