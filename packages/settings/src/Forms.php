@@ -365,7 +365,6 @@ final class Forms {
 			'disabled'         => self::is_disabled( $field ),
 			'aria-describedby' => self::get_described_by( $help ),
 		);
-
 		return '<input' . self::render_attributes( $attributes, $custom ) . ' />' . self::render_help( $help, $phrasing );
 	}
 
@@ -480,7 +479,6 @@ final class Forms {
 			'disabled'         => $disabled,
 			'aria-describedby' => self::get_described_by( $help ),
 		);
-
 		return ( $multiple && ! $disabled ? self::render_hidden_input( $name, '' ) : '' ) . '<select' . self::render_attributes( $attributes, self::get_custom_attributes( $field ) ) . '>' . $options . '</select>' . self::render_help( $help, $phrasing );
 	}
 
@@ -701,6 +699,7 @@ final class Forms {
 
 		$encoded = \str_replace( '&', '&amp;', (string) $raw ); // An entity the user typed then decodes back to itself.
 		$text    = 'textarea' === $field['type'] ? sanitize_textarea_field( $encoded ) : sanitize_text_field( $encoded );
+
 		return wp_specialchars_decode( (string) \preg_replace( '#&lt;(?=[a-z/!?])#i', '&amp;lt;', $text ), \ENT_QUOTES );
 	}
 
@@ -985,7 +984,6 @@ final class Forms {
 			'unknown_type'     => __( 'This field cannot be saved because its type is not supported.', 'tiparna-framework' ),
 			'missing_validate' => __( 'This field cannot be saved because nothing validates its value.', 'tiparna-framework' ),
 		};
-
 		// Only a message that names values goes through sprintf(), so that a translation's literal percent sign cannot throw.
 		return new \WP_Error( $code, array() === $values ? $message : \sprintf( $message, ...$values ) );
 	}

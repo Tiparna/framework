@@ -117,7 +117,6 @@ final class ConsumerAUninstallTest extends TestCase {
 
 	protected function uninstall_on_the_web( string $plugin, array $missing, string $failing_query = '' ): array {
 		$this->log = (string) \tempnam( \sys_get_temp_dir(), 'acme-ca-log-' );
-
 		return $this->consumer_request(
 			'GET',
 			'index.php',

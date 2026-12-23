@@ -151,7 +151,6 @@ final class SchedulerTest extends TestCase {
 			'pre_as_schedule_single_action',
 			static function ( mixed $pre, int $timestamp, string $name, array $args, string $group, int $priority, bool $is_unique ) use ( &$unique ): mixed {
 				$unique[] = $is_unique;
-
 				return $pre;
 			},
 			10,

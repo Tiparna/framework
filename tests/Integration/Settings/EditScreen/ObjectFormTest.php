@@ -326,7 +326,6 @@ final class ObjectFormTest extends TestCase {
 				),
 			)
 		);
-
 		return new ObjectForm(
 			$this->identity,
 			"{$this->prefix}_details",
@@ -338,7 +337,6 @@ final class ObjectFormTest extends TestCase {
 
 	protected function rejecting_form( AdminNotices $notices, string $title = 'Note & more' ): ObjectForm {
 		$_POST[ "{$this->prefix}_details" ][ "_{$this->prefix}_note" ] = 'Too long.';
-
 		return new ObjectForm(
 			$this->identity,
 			"{$this->prefix}_details",

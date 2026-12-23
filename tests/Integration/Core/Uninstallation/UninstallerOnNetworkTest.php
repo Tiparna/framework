@@ -76,7 +76,6 @@ final class UninstallerOnNetworkTest extends TestCase {
 			$site_id,
 			function () use ( $p ): array {
 				global $wpdb;
-
 				return array(
 					$this->option_exists( "{$p}_cache_a" ),
 					$this->user_meta_exists( $wpdb->get_blog_prefix() . "{$p}_site_a" ),
@@ -333,7 +332,6 @@ final class UninstallerOnNetworkTest extends TestCase {
 			$site_id,
 			function (): array {
 				global $wpdb;
-
 				return array(
 					$this->option_exists( "{$this->prefix}_settings" ),
 					$this->user_meta_exists( $wpdb->get_blog_prefix() . "{$this->prefix}_site_state" ),

@@ -97,7 +97,6 @@ final class SettingsSection {
 		}
 
 		$sections[ $this->id ] = $this->definition->get_settings_section( $this->tab_id, $this->id )['label'];
-
 		return $sections;
 	}
 

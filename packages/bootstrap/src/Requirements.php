@@ -64,7 +64,6 @@ final class Requirements {
 				AdminNotice::print( $requirements );
 			}
 		);
-
 		return false;
 	}
 

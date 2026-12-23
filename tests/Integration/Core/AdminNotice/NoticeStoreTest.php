@@ -199,7 +199,6 @@ final class NoticeStoreTest extends TestCase {
 		global $wpdb;
 
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT option_value, autoload FROM %i WHERE option_name = %s', $wpdb->options, $name ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Inspects the stored row.
-
 		return array( maybe_unserialize( $row['option_value'] ?? '' ), $row['autoload'] ?? null );
 	}
 

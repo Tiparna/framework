@@ -14,7 +14,6 @@ final class ConsumersScopingTest extends TestCase {
 
 	public static function builds(): array {
 		$psr = array( 'clock', 'container', 'log', 'simple-cache' );
-
 		return array(
 			'consumer-a'          => array( 'consumer-a', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared', 'framework-woocommerce' ), $psr ),
 			'consumer-b'          => array( 'consumer-b', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared' ), $psr ),

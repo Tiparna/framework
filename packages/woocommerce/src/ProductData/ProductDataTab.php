@@ -105,7 +105,6 @@ final class ProductDataTab {
 			'class'    => $tab['class'] ?? array(),
 			'priority' => $tab['priority'] ?? 65, // Between WooCommerce's variations tab at 60 and its advanced tab at 70.
 		);
-
 		return $tabs;
 	}
 
@@ -265,6 +264,7 @@ final class ProductDataTab {
 			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $field['label'] ) . '</legend>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $field['label'] ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
 			echo Forms::render_control( $control, $field['value'], $key, $id, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_control() escapes the control, and a render callable its own.
 			echo $group ? '</fieldset>' : '</p>';
+
 			return;
 		}
 

@@ -236,7 +236,6 @@ final class OptionRowsTest extends TestCase {
 		global $wpdb;
 
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT option_name, option_value, autoload FROM %i WHERE option_name LIKE %s ORDER BY option_name', $wpdb->options, $wpdb->esc_like( $this->prefix ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Inspects the stored rows.
-
 		return \array_combine( \array_column( $rows, 'option_name' ), \array_map( static fn ( array $row ): array => array( $row['option_value'], $row['autoload'] ), $rows ) );
 	}
 }

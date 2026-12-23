@@ -150,6 +150,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->other_admin, 'site', 'x' );
 					wp_set_current_user( $test->admin );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -157,6 +158,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					wp_set_current_user( 0 );
+
 					return array( $shown, 401 );
 				},
 			),
@@ -164,6 +166,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->remove( 'x', NoticeScope::Site );
+
 					return array( $shown, 404 );
 				},
 			),
@@ -171,6 +174,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->add( $test->notice( 'x', NoticeScope::Site, capability: 'acme_never_granted', persistent: true ) );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -178,6 +182,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->add( $test->notice( 'x', NoticeScope::Site, dismissible: false, persistent: true ) );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -185,6 +190,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->add( $test->notice( 'x', NoticeScope::Site, persistent: false ) );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -334,7 +340,6 @@ final class AdminNoticesDismissalTest extends TestCase {
 	// What the dismiss script posts for the notice as the user is shown it.
 	protected function shown( int $user_id, string $scope, string $id ): array {
 		$attributes = $this->render( $user_id )[ $this->dom_id( $scope, $id ) ];
-
 		return array(
 			'scope' => $attributes['data-notice-scope'],
 			'id'    => $attributes['data-notice-id'],

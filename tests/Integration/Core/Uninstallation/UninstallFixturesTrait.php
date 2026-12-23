@@ -23,7 +23,6 @@ trait UninstallFixturesTrait {
 
 	protected function footprint(): array {
 		$p = $this->prefix;
-
 		return array(
 			'options'                   => array( "{$p}_settings" ),
 			'option_prefixes'           => array( "{$p}_cache_" ),
@@ -226,14 +225,12 @@ trait UninstallFixturesTrait {
 
 	protected function option_exists( string $name ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY option_name = %s', $wpdb->options, $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the options cache.
 	}
 
 	// A single site keeps its network options in its options table.
 	protected function network_option_exists( string $name ): bool {
 		global $wpdb;
-
 		return is_multisite()
 			? '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY meta_key = %s', $wpdb->sitemeta, $name ) ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the network options cache.
 			: $this->option_exists( $name );
@@ -260,37 +257,31 @@ trait UninstallFixturesTrait {
 
 	protected function user_meta_exists( string $key ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY meta_key = %s', $wpdb->usermeta, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the meta cache.
 	}
 
 	protected function meta_exists( string $type, string $key ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY meta_key = %s', _get_meta_table( $type ), $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the meta cache.
 	}
 
 	protected function post_exists( int $id ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ID = %d', $wpdb->posts, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the post cache.
 	}
 
 	protected function comment_exists( int $id ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE comment_ID = %d', $wpdb->comments, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the comment cache.
 	}
 
 	protected function get_posts_of_type( string $type ): array {
 		global $wpdb;
-
 		return $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE BINARY post_type = %s', $wpdb->posts, $type ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Counts every status, trash and auto-draft included.
 	}
 
 	protected function table_exists( string $name ): bool {
 		global $wpdb;
-
 		return ! \is_null( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . $name ) ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema read.
 	}
 
@@ -298,7 +289,6 @@ trait UninstallFixturesTrait {
 		global $wpdb;
 
 		$roles = get_option( $wpdb->get_blog_prefix() . 'user_roles' );
-
 		return ! empty( $roles[ $role ]['capabilities'][ $capability ] );
 	}
 

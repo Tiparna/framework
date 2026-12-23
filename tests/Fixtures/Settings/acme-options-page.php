@@ -36,7 +36,6 @@ add_action(
 					}
 
 					$GLOBALS['acme_outcome']['asked'][] = $tab_slug;
-
 					return RecordedDefinition::with_behaviors( $spec['fields'][ $tab_slug ] ?? array() );
 				}
 			)

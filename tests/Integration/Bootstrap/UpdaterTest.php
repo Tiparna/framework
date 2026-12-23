@@ -453,7 +453,6 @@ final class UpdaterTest extends TestCase {
 			"$this->hook_root/github_updater/config",
 			static function ( array $config, string $plugin_basename ) use ( &$calls ): array {
 				$calls[] = array( $config, $plugin_basename );
-
 				return $config;
 			},
 			10,
@@ -522,7 +521,6 @@ final class UpdaterTest extends TestCase {
 				'translations' => array(),
 				'no_update'    => array(),
 			);
-
 			return self::response( 200, (string) wp_json_encode( $body ) );
 		}
 
@@ -536,7 +534,6 @@ final class UpdaterTest extends TestCase {
 
 	protected function release( string $tag, string $slug = '' ): array {
 		$slug = '' === $slug ? $this->slug : $slug;
-
 		return array(
 			'tag_name' => $tag,
 			'draft'    => false,
@@ -570,7 +567,6 @@ final class UpdaterTest extends TestCase {
 
 	protected function raw_url( string $tag, string $slug = '' ): string {
 		$slug = '' === $slug ? $this->slug : $slug;
-
 		return "https://raw.githubusercontent.com/acme/$slug/$tag/$slug.php";
 	}
 
@@ -597,13 +593,11 @@ final class UpdaterTest extends TestCase {
 
 	protected function asset_url( string $tag, string $slug = '' ): string {
 		$slug = '' === $slug ? $this->slug : $slug;
-
 		return "https://github.com/acme/$slug/releases/download/$tag/$slug.zip";
 	}
 
 	protected function basename( string $slug = '' ): string {
 		$slug = '' === $slug ? $this->slug : $slug;
-
 		return "$slug/$slug.php";
 	}
 

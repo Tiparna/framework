@@ -56,7 +56,6 @@ final class CapabilityGrantsTest extends TestCase {
 
 	public static function invalid_constructions(): array {
 		$cap = array( 'acme_cap' );
-
 		return array(
 			'empty-role'        => array( array( '' => $cap ) ),
 			'numeric-role'      => array( array( 7 => $cap ) ),
@@ -640,7 +639,6 @@ final class CapabilityGrantsTest extends TestCase {
 
 	protected function add_role( string $name, array $capabilities = array() ): string {
 		add_role( $this->role( $name ), \ucfirst( $name ), $capabilities );
-
 		return $this->role( $name );
 	}
 
@@ -659,7 +657,6 @@ final class CapabilityGrantsTest extends TestCase {
 		global $wpdb;
 
 		$raw = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, wp_roles()->role_key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the options cache.
-
 		return (array) maybe_unserialize( (string) $raw );
 	}
 
@@ -694,7 +691,6 @@ final class CapabilityGrantsTest extends TestCase {
 		}
 
 		\sort( $hooks );
-
 		return $hooks;
 	}
 }

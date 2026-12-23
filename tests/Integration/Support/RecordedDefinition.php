@@ -52,7 +52,6 @@ final class RecordedDefinition implements OptionsPageDefinitionInterface, Object
 			if ( 'acme:render' === ( $field['render'] ?? null ) ) {
 				$field['render'] = static function ( array $field, mixed $value, string $name, string $id, bool $phrasing = false ) use ( $field_id ): string {
 					$GLOBALS['acme_outcome']['records'][] = array( 'render', $field_id, $value, $name, $id, $phrasing );
-
 					return '<input type="hidden" name="' . esc_attr( $name ) . '" value="" /><input type="text" class="acme-widget" id="' . Forms::escape_attribute( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( \is_string( $value ) ? $value : '' ) . '" />';
 				};
 			}
@@ -61,7 +60,6 @@ final class RecordedDefinition implements OptionsPageDefinitionInterface, Object
 			if ( \is_string( $behavior ) && \str_starts_with( $behavior, 'acme:' ) ) {
 				$field['validate'] = static function ( mixed $raw ) use ( $behavior, $field_id ): mixed {
 					$GLOBALS['acme_outcome']['records'][] = array( 'validate', $field_id, $raw );
-
 					return match ( $behavior ) {
 						'acme:append'          => $raw . '!',
 						'acme:uppercase'       => \strtoupper( $raw ),
@@ -78,7 +76,6 @@ final class RecordedDefinition implements OptionsPageDefinitionInterface, Object
 
 	protected function record( mixed ...$arguments ): mixed {
 		$this->calls[] = $arguments;
-
 		return ( $this->define )( ...$arguments );
 	}
 }

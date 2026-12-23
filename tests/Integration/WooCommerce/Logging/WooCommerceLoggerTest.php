@@ -31,7 +31,6 @@ final class WooCommerceLoggerTest extends TestCase {
 			#[\Override]
 			public function handle( $timestamp, $level, $message, $context ) {
 				$this->records[] = array( $level, $message, $context );
-
 				return true;
 			}
 		};
@@ -108,7 +107,6 @@ final class WooCommerceLoggerTest extends TestCase {
 			#[\Override]
 			public function __toString(): string {
 				++$this->casts;
-
 				return 'unused';
 			}
 		};
@@ -152,7 +150,6 @@ final class WooCommerceLoggerTest extends TestCase {
 			#[\Override]
 			public function handle( $timestamp, $level, $message, $context ) {
 				$this->entries[] = self::format_entry( $timestamp, $level, $message, $context );
-
 				return true;
 			}
 		};

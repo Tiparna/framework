@@ -62,7 +62,6 @@ final class LockTest extends TestCase {
 
 	public static function rows_that_hold_no_lock(): array {
 		$hold = self::hold( 'first', 1800000000 );
-
 		return array(
 			'timestamp'     => array( 1800000000 ),
 			'missing-owner' => array( \array_diff_key( $hold, array( 'owner' => true ) ) ),

@@ -479,7 +479,6 @@ final class SettingsTest extends TestCase {
 							array(
 								'validate' => static function ( mixed $raw ) use ( &$received ): mixed {
 									$received[] = $raw;
-
 									return $raw;
 								},
 							)
@@ -726,7 +725,6 @@ final class SettingsTest extends TestCase {
 			'woocommerce_get_settings_pages',
 			static function ( array $pages ) use ( $tab ): array {
 				$pages[] = $tab;
-
 				return $pages;
 			}
 		);
@@ -772,7 +770,6 @@ final class SettingsTest extends TestCase {
 	// WooCommerce enables its save button with script, so the serialized form lacks it.
 	protected function save( array $spec, string $section, array $changes, array $tampered = array(), ?string $tab = null, ?string $fatal = null ): array {
 		$data = \array_replace( self::serialize_form( $this->open( $spec, $section, $tab )['body'], 'form#mainform', $changes ), $tampered ) + array( 'save' => 'Save changes' );
-
 		return $this->admin_request( 'POST', $this->settings_path( $tab ?? $this->prefix, $section ), $this->admin, self::FIXTURE, $spec, $data, $fatal );
 	}
 

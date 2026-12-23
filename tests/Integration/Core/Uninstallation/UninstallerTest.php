@@ -41,7 +41,6 @@ final class UninstallerTest extends TestCase {
 			'constant-over-stored-no' => array(
 				static function ( string $prefix ): array {
 					update_option( "{$prefix}_remove_data", 'no' );
-
 					return array(
 						'consent' => array(
 							'option'   => "{$prefix}_remove_data",
@@ -505,7 +504,6 @@ final class UninstallerTest extends TestCase {
 	protected static function stored_consent( mixed $value ): \Closure {
 		return static function ( string $prefix ) use ( $value ): array {
 			update_option( "{$prefix}_remove_data", $value );
-
 			return array( 'consent' => array( 'option' => "{$prefix}_remove_data" ) );
 		};
 	}

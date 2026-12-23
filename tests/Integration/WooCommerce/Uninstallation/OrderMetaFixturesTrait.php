@@ -12,7 +12,6 @@ trait OrderMetaFixturesTrait {
 
 	protected function order_footprint(): array {
 		$p = $this->prefix;
-
 		return array(
 			'meta'          => array(
 				'order'      => array( "_{$p}_flag" ),
@@ -63,19 +62,16 @@ trait OrderMetaFixturesTrait {
 
 	protected function order_meta_keys(): array {
 		$p = $this->prefix;
-
 		return array( "_{$p}_flag", \strtoupper( "_{$p}_flag" ), "_{$p}_cache_a", "_{$p}_cache_b", "_{$p}_cacheZ", \strtoupper( "_{$p}_cache_c" ), "_{$p}_kept" );
 	}
 
 	protected function kept_order_meta_keys(): array {
 		$p = $this->prefix;
-
 		return array( \strtoupper( "_{$p}_cache_c" ), \strtoupper( "_{$p}_flag" ), "_{$p}_cacheZ", "_{$p}_kept" );
 	}
 
 	protected function kept_order_item_meta_keys(): array {
 		$p = $this->prefix;
-
 		return array( \strtoupper( "_{$p}_item" ), "_{$p}_kept" );
 	}
 

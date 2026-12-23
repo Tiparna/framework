@@ -75,6 +75,7 @@ final class Options {
 	public static function get_string( string $key ): string {
 		$default = self::DEFAULTS[ $key ] ?? '';
 		$stored  = get_option( $key, $default );
+
 		return \is_string( $stored ) ? $stored : $default;
 	}
 

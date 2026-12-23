@@ -52,7 +52,6 @@ add_action(
 				#[\Override]
 				public function get_values( int $object_id, array $keys ): array {
 					$GLOBALS['acme_outcome']['records'][] = array( 'get_values', $object_id, $keys );
-
 					return array_intersect_key( get_option( $this->option, array() )[ $object_id ] ?? array(), array_flip( $keys ) );
 				}
 
@@ -79,7 +78,6 @@ if ( isset( $spec['contributed'] ) ) {
 		str_replace( '-', '_', $spec['slug'] ) . '/object_form/fields',
 		static function ( array $fields, int $object_id, string $form_id ) use ( $spec ): array {
 			$GLOBALS['acme_outcome']['records'][] = array( 'contributed', $object_id, $form_id );
-
 			return array_merge( $fields, RecordedDefinition::with_behaviors( $spec['contributed'] ) );
 		},
 		10,

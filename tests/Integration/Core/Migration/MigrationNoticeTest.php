@@ -111,7 +111,6 @@ final class MigrationNoticeTest extends TestCase {
 			'since'    => 1800000000,
 			'at'       => 1800000000,
 		);
-
 		return array(
 			'later-version'   => array( array( 'v' => 2 ) + $valid ),
 			'missing-version' => array( \array_diff_key( $valid, array( 'v' => true ) ) ),
@@ -201,7 +200,6 @@ final class MigrationNoticeTest extends TestCase {
 	// Action Scheduler below its floor leaves the runner's continuations to WP-Cron.
 	protected function make_runner( array $steps ): MigrationRunner {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
-
 		return new MigrationRunner( $this->identity, $steps, new RecordingLogger(), new Scheduler( $this->identity, new RecordingLogger() ) );
 	}
 

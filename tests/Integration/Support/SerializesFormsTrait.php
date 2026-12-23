@@ -52,7 +52,6 @@ trait SerializesFormsTrait {
 		}
 
 		\parse_str( \implode( '&', \array_map( static fn ( array $pair ): string => \rawurlencode( $pair[0] ) . '=' . \rawurlencode( $pair[1] ), $pairs ) ), $data );
-
 		return $data;
 	}
 }

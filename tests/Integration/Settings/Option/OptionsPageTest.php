@@ -716,7 +716,6 @@ final class OptionsPageTest extends TestCase {
 
 	protected function follow( array $spec, int $user_id, array $saved ): array {
 		self::assertIsString( $saved['location'] );
-
 		return $this->admin_request( 'GET', \explode( '/wp-admin/', $saved['location'], 2 )[1], $user_id, self::FIXTURE, $spec );
 	}
 

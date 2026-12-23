@@ -421,7 +421,6 @@ final class OrderMetaBoxTest extends TestCase {
 
 	protected function posts_save( array $spec, int $order_id, array $changes ): array {
 		$data = self::serialize_form( $this->posts_edit_screen( $spec, $order_id )['body'], 'form#post', $changes ) + array( 'save' => 'Update' );
-
 		return $this->admin_request( 'POST', 'post.php', $this->admin, self::FIXTURE, $spec, $data );
 	}
 

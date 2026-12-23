@@ -32,7 +32,6 @@ set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_
 		}
 
 		$acme_outcome['errors'][] = "$message in $file:$line";
-
 		return true;
 	}
 );
@@ -74,7 +73,6 @@ $wp_filter = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibi
 			array(
 				'function'      => static function ( string $location ) use ( &$acme_outcome ): string {
 					$acme_outcome['location'] = $location;
-
 					return $location;
 				},
 				'accepted_args' => 1,

@@ -101,7 +101,6 @@ add_action(
 					),
 					new Packing()
 				);
-
 				return $pages;
 			}
 		);

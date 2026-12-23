@@ -52,7 +52,6 @@ final class NoticeTest extends TestCase {
 
 	public static function invalid_notices(): array {
 		$id = 'is not a lowercase letter followed by up to 63 lowercase letters, digits, underscores and hyphens.';
-
 		return array(
 			'empty-id'                   => array( static fn (): Notice => new Notice( '', 'Hi' ), $id ),
 			'id-starting-with-a-digit'   => array( static fn (): Notice => new Notice( '1a', 'Hi' ), $id ),
@@ -102,7 +101,6 @@ final class NoticeTest extends TestCase {
 
 	public static function rejected_rows(): array {
 		$row = new Notice( 'a', 'Hi', scope: NoticeScope::Site, capability: 'manage_options' )->to_array();
-
 		return array(
 			'version-2'                   => array( array( 'v' => 2 ) + $row ),
 			'version-as-a-string'         => array( array( 'v' => '1' ) + $row ),

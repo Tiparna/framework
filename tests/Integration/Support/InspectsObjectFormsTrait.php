@@ -29,7 +29,6 @@ trait InspectsObjectFormsTrait {
 
 	protected function follow( array $spec, array $saved ): array {
 		self::assertIsString( $saved['location'] );
-
 		return $this->admin_request( 'GET', \explode( '/wp-admin/', $saved['location'], 2 )[1], $this->admin, self::FIXTURE, $spec );
 	}
 

@@ -66,7 +66,6 @@ final class OrderMetaStoreTest extends TestCase {
 
 	public static function storages_and_unstorable_values(): array {
 		$object = (object) array( 'path' => 'C:\\reports' );
-
 		return array(
 			'order-tables-object'        => array( 'hpos', $object ),
 			'order-tables-nested-object' => array( 'hpos', array( 'red', array( $object ) ) ),

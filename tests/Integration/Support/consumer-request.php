@@ -95,7 +95,6 @@ add_filter(
 				#[\Override]
 				public function handle( $timestamp, $level, $message, $context ) {
 					$GLOBALS['acme_outcome']['records']['logs'][] = array( $level, $message, $context['source'] ?? null );
-
 					return true;
 				}
 			},

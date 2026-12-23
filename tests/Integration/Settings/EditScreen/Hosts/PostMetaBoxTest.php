@@ -707,7 +707,6 @@ final class PostMetaBoxTest extends TestCase {
 
 	protected static function heartbeat_nonce( string $html ): string {
 		self::assertSame( 1, \preg_match( '/var heartbeatSettings = \{"nonce":"([0-9a-f]+)"/', $html, $matches ) );
-
 		return $matches[1];
 	}
 
@@ -726,7 +725,6 @@ final class PostMetaBoxTest extends TestCase {
 		}
 
 		$this->post_ids[] = $post_id;
-
 		return $post_id;
 	}
 

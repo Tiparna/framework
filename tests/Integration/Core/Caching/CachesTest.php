@@ -487,7 +487,6 @@ final class CachesTest extends TestCase {
 
 	protected function generation( string $kind ): ?string {
 		$generation = 'transient' === $kind ? get_option( "{$this->prefix}_cache_cache_generation" ) : wp_cache_get( 'last_changed', "{$this->prefix}_cache" );
-
 		return \is_string( $generation ) ? $generation : null;
 	}
 
@@ -501,7 +500,6 @@ final class CachesTest extends TestCase {
 
 	protected function activity( string $kind ): array {
 		global $wpdb, $wp_object_cache;
-
 		return 'transient' === $kind ? array( $wpdb->num_queries ) : array( $wp_object_cache->cache_hits, $wp_object_cache->cache_misses );
 	}
 
@@ -516,7 +514,6 @@ final class CachesTest extends TestCase {
 		}
 
 		\sort( $names );
-
 		return $names;
 	}
 

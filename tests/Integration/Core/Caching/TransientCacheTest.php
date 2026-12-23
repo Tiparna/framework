@@ -379,7 +379,6 @@ final class TransientCacheTest extends TestCase {
 
 	protected function timeout( string $key ): int {
 		global $wpdb;
-
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, "_transient_timeout_{$this->prefix}_cache_" . \md5( $key ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Inspects the stored timeout.
 	}
 

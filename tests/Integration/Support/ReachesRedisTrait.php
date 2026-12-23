@@ -17,7 +17,6 @@ trait ReachesRedisTrait {
 
 	protected static function redis_commands(): array {
 		\preg_match_all( '/^cmdstat_(\w+):calls=(\d+),/m', (string) self::redis()->executeRaw( array( 'INFO', 'commandstats' ) ), $stats );
-
 		return \array_combine( $stats[1], \array_map( 'intval', $stats[2] ) );
 	}
 
@@ -30,7 +29,6 @@ trait ReachesRedisTrait {
 		}
 
 		\ksort( $sent );
-
 		return $sent;
 	}
 }

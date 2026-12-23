@@ -110,7 +110,6 @@ final class Exports implements ComponentInterface {
 				'return'   => 'ids',
 			)
 		);
-
 		return \is_object( $orders ) && \is_int( $orders->total ?? null ) ? Success::from( $orders->total ) : Failure::from( ExportError::QueryFailed );
 	}
 

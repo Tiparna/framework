@@ -95,7 +95,6 @@ final class PackageReadmesTest extends TestCase {
 
 	protected static function fences( string $package, string $language ): array {
 		\preg_match_all( "/^```$language\n(.*?)^```$/ms", (string) \file_get_contents( self::ROOT . "/packages/$package/README.md" ), $matches );
-
 		return $matches[1];
 	}
 

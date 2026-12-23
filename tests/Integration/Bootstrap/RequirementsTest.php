@@ -90,7 +90,6 @@ final class RequirementsTest extends TestCase {
 			"gettext_$this->slug",
 			static function ( string $translation ) use ( &$translations ): string {
 				++$translations;
-
 				return $translation;
 			}
 		);
@@ -110,7 +109,6 @@ final class RequirementsTest extends TestCase {
 		\set_error_handler(
 			static function ( int $level, string $message ) use ( &$warnings ): bool {
 				$warnings[] = $message;
-
 				return true;
 			},
 			\E_WARNING

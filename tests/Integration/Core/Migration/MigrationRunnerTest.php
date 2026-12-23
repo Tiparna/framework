@@ -692,7 +692,6 @@ final class MigrationRunnerTest extends TestCase {
 			'schedule_event',
 			function ( mixed $event ) use ( &$locks ): mixed {
 				$locks[] = $this->get_lock();
-
 				return $event;
 			}
 		);
@@ -983,7 +982,6 @@ final class MigrationRunnerTest extends TestCase {
 	// Action Scheduler below its floor leaves the writes to WP-Cron.
 	protected function make_wp_cron_scheduler(): Scheduler {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
-
 		return new Scheduler( $this->identity, $this->logger );
 	}
 
@@ -1035,7 +1033,6 @@ final class MigrationRunnerTest extends TestCase {
 			'status'   => \ActionScheduler_Store::STATUS_PENDING,
 			'per_page' => -1,
 		);
-
 		return $cron + \count( as_get_scheduled_actions( $query, 'ids' ) );
 	}
 }

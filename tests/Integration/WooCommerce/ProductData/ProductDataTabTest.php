@@ -920,7 +920,6 @@ final class ProductDataTabTest extends TestCase {
 		$request = $this->admin_request( 'GET', 'post-new.php?post_type=product', $this->admin, self::FIXTURE, $spec );
 
 		$this->product_ids[] = (int) self::document( $request['body'] )->querySelector( 'input#post_ID' )?->getAttribute( 'value' );
-
 		return $request;
 	}
 

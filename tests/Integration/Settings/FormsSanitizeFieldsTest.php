@@ -325,7 +325,6 @@ final class FormsSanitizeFieldsTest extends TestCase {
 
 	protected static function sanitize( array $field, mixed $raw ): mixed {
 		$result = Forms::sanitize_fields( array( array( 'id' => 'key' ) + $field ), array( 'key' => $raw ) );
-
 		return $result['errors']['key'] ?? $result['values']['key'];
 	}
 }

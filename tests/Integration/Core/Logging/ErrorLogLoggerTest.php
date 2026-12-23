@@ -82,7 +82,6 @@ final class ErrorLogLoggerTest extends TestCase {
 			#[\Override]
 			public function __toString(): string {
 				++$this->casts;
-
 				return 'unused';
 			}
 		};

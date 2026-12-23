@@ -71,7 +71,6 @@ final class WooCommerceRequirementTest extends TestCase {
 			'gettext_tiparna-framework',
 			static function ( string $translation ) use ( &$translations ): string {
 				++$translations;
-
 				return $translation;
 			}
 		);
