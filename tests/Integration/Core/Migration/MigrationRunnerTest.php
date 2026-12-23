@@ -424,15 +424,23 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 2, MigrationRunner::get_revision( $this->option ) );
 	}
 
-	public function test_a_run_that_finds_a_stale_cached_revision_clears_it(): void {
+	public static function changes_a_cached_zero_predates(): array {
+		return array(
+			'changed-row' => array( static fn ( string $option ): bool => update_option( $option, 1 ), array() ),
+			'deleted-row' => array( static fn ( string $option ): bool => delete_option( $option ), array( 1 ) ),
+		);
+	}
+
+	#[DataProvider( 'changes_a_cached_zero_predates' )]
+	public function test_a_run_that_finds_a_stale_cached_revision_clears_it( \Closure $change, array $ran ): void {
 		update_option( $this->option, 0 );
 		$stale = wp_load_alloptions();
-		update_option( $this->option, 1 );
+		$change( $this->option );
 		wp_cache_set( 'alloptions', $stale, 'options' ); // Stands in for another request's write of the options it loaded before.
 
 		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
-		self::assertSame( array(), $this->ran );
+		self::assertSame( $ran, \array_column( $this->ran, 0 ) );
 		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
 	}
 
