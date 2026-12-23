@@ -134,6 +134,7 @@ final class OrderMetaBoxTest extends TestCase {
 		self::assertNull( $box->querySelector( "label.post-attributes-label[for=\"$this->id._{$this->prefix}_color\"]" ) );
 		self::assertNotNull( $fieldset->querySelector( "input[name^=\"{$this->id}[_{$this->prefix}_color]\"]" ) );
 	}
+
 	public function test_controls_carry_the_stored_value_or_else_the_default(): void {
 		$order = $this->make_order(
 			array(

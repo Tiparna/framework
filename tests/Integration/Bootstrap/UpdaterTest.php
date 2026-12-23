@@ -46,6 +46,7 @@ final class UpdaterTest extends TestCase {
 			delete_site_transient( "{$slug}_github_release_stable" );
 			delete_site_transient( "{$slug}_github_release_prerelease" );
 		}
+
 		delete_site_transient( 'update_plugins' );
 		wp_clean_plugins_cache( false );
 	}
@@ -590,6 +591,7 @@ final class UpdaterTest extends TestCase {
 		foreach ( $requirements as $name => $value ) {
 			$lines[] = "$name: $value";
 		}
+
 		$this->stage( $this->raw_url( $tag, $slug ), 200, "<?php\n/**\n * " . \implode( "\n * ", $lines ) . " */\n" );
 	}
 

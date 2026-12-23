@@ -59,6 +59,7 @@ trait UninstallFixturesTrait {
 		foreach ( array( "{$p}_settings", "{$p}_cache_a", "{$p}_cache_b", "{$p}_kept", "{$p}_cacheZz", \strtoupper( "{$p}_cache_x" ) ) as $option ) {
 			update_option( $option, 'x' );
 		}
+
 		update_network_option( null, "{$p}_network_settings", 'x' );
 		update_network_option( null, "{$p}_network_kept", 'x' );
 		set_transient( "{$p}_transient", 'x' );
@@ -67,6 +68,7 @@ trait UninstallFixturesTrait {
 		foreach ( array( 'publish', 'trash', 'auto-draft' ) as $status ) {
 			$this->ids['type'][] = $this->make_post( "{$p}_type", $status );
 		}
+
 		$this->ids['foreign_post'] = $this->make_post( "{$p}_other", 'publish' );
 
 		$term = wp_insert_term( "$p-term", 'category' );
@@ -337,26 +339,32 @@ trait UninstallFixturesTrait {
 				wp_delete_post( $id, true );
 			}
 		}
+
 		if ( isset( $this->ids['term'] ) ) {
 			wp_delete_term( $this->ids['term'], 'category' );
 		}
+
 		foreach ( array( 'administrator', 'editor' ) as $role ) {
 			get_role( $role )->remove_cap( "manage_$p" );
 			get_role( $role )->remove_cap( "edit_$p" );
 		}
+
 		foreach ( array( "{$p}_log", "{$p}_kept" ) as $table ) {
 			$wpdb->query( "DROP TABLE IF EXISTS `$wpdb->prefix$table`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drops the test's own tables.
 		}
+
 		delete_transient( "{$p}_transient" );
 		delete_option( "_transient_{$p}_kept_transient" );
 		foreach ( array( "{$p}_cron", "{$p}_foreign_cron" ) as $hook ) {
 			wp_unschedule_hook( $hook );
 		}
+
 		if ( \function_exists( 'as_unschedule_all_actions' ) ) {
 			foreach ( array( "{$p}_as", "{$p}_grouped", "{$p}_foreign_as" ) as $hook ) {
 				as_unschedule_all_actions( $hook );
 			}
 		}
+
 		$this->ids   = array();
 		$this->calls = array();
 	}

@@ -43,16 +43,19 @@ trait InstallsConsumersTrait {
 		foreach ( $this->consumer_copies as $copy ) {
 			self::remove_tree( $copy );
 		}
+
 		$this->consumer_copies = array();
 
 		foreach ( $this->plugin_options as $option => $value ) {
 			false === $value ? delete_option( $option ) : update_option( $option, $value );
 		}
+
 		$this->plugin_options = array();
 
 		foreach ( array( 'acme_ca_', 'acme_cb_', 'acme_pc_', 'acme_ps_', 'acme_pw_' ) as $prefix ) {
 			self::delete_prefixed_options( $prefix );
 		}
+
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key LIKE %s OR meta_key LIKE %s', $wpdb->postmeta, '\_acme\_ca\_%', '\_acme\_pw\_%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the rows consumer-a and the woocommerce persona stored.
 		wp_clean_plugins_cache();
 		wp_cache_flush();

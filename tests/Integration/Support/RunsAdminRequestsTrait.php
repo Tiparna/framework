@@ -57,6 +57,7 @@ trait RunsAdminRequestsTrait {
 			self::assertCount( 1, $outcome['errors'], $stderr );
 			self::assertStringContainsString( $fatal, $outcome['errors'][0] );
 		}
+
 		wp_cache_flush_runtime(); // The request wrote through WordPress, so only this process's copies are stale, and a persistent store keeps what the next request reads.
 
 		return $outcome + array( 'body' => $body );

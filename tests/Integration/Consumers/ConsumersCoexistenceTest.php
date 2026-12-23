@@ -53,6 +53,7 @@ final class ConsumersCoexistenceTest extends TestCase {
 		foreach ( $order as $fixture ) {
 			$plugins[] = $this->install_consumer( $fixture, "acme-$fixture" );
 		}
+
 		$this->store_active_plugins( array( ...$plugins, 'woocommerce/woocommerce.php' ) );
 
 		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_admin', 'administrator' ), array() );

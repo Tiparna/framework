@@ -32,6 +32,7 @@ final class ConsumerABuildTest extends TestCase {
 			self::assertTrue( $request['records']['safeguards_loaded'] );
 			self::assertFalse( $request['records']['can_export'] );
 		}
+
 		self::assertStringContainsString( self::BUILD_NOTICE, $admin['body'] );
 		self::assertStringNotContainsString( self::BUILD_NOTICE, $editor['body'] );
 	}

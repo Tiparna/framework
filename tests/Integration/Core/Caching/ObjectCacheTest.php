@@ -287,6 +287,7 @@ final class ObjectCacheTest extends TestCase {
 				)
 			);
 		}
+
 		wp_cache_flush_runtime();
 
 		$before = self::redis_commands();

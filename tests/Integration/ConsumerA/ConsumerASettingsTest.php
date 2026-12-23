@@ -56,6 +56,7 @@ final class ConsumerASettingsTest extends TestCase {
 		if ( ! \is_null( $stored ) ) {
 			update_option( 'acme_ca_reports', $stored );
 		}
+
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
 		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 

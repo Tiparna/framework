@@ -99,6 +99,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 				}
 			);
 		}
+
 		$this->on_site( $this->other_site, fn (): bool => update_option( "{$p}_remove_data", 'yes' ) );
 
 		try {
@@ -151,9 +152,11 @@ final class UninstallerOnNetworkTest extends TestCase {
 		foreach ( $consenting as $site_id ) {
 			$expected[] = "cleanup:site:$site_id";
 		}
+
 		if ( $constant ) {
 			$expected[] = "cleanup:network:$this->main_site";
 		}
+
 		self::assertSame( $expected, $this->summarize_calls() );
 		self::assertSame( ! $constant, $this->user_meta_exists( "{$this->prefix}_global_state" ) );
 		self::assertSame( ! $constant, $this->network_option_exists( "{$this->prefix}_network_settings" ) );
@@ -163,6 +166,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 		for ( $row = 0; $row <= 1000; ++$row ) {
 			add_user_meta( $this->user, "{$this->prefix}_global_state", (string) $row );
 		}
+
 		$this->record_id_reads();
 
 		Uninstaller::run( $this->uninstalled_plugin(), $this->network_footprint(), $this->args( true ) );
@@ -269,6 +273,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 		foreach ( $site_ids as $site_id ) {
 			$this->on_site( $site_id, fn () => wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron" ) );
 		}
+
 		wp_cache_flush_runtime();
 		\gc_collect_cycles();
 		$before = \memory_get_usage();
@@ -280,6 +285,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 		foreach ( $site_ids as $site_id ) {
 			self::assertFalse( $this->on_site( $site_id, fn () => wp_next_scheduled( "{$this->prefix}_cron" ) ) );
 		}
+
 		// Each visited site would otherwise keep about 35 KB of options in WordPress's runtime cache.
 		self::assertLessThan( 1024 * 1024, $growth );
 	}
@@ -314,6 +320,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 				if ( ! \is_null( $consent ) ) {
 					update_option( "{$this->prefix}_remove_data", $consent );
 				}
+
 				update_option( "{$this->prefix}_settings", 'x' );
 				add_user_meta( $this->user, $wpdb->get_blog_prefix() . "{$this->prefix}_site_state", 'x' );
 				wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron" );

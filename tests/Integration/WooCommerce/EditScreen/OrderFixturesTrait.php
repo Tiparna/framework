@@ -26,6 +26,7 @@ trait OrderFixturesTrait {
 		foreach ( $meta as $key => $value ) {
 			$order->update_meta_data( $key, $value );
 		}
+
 		$order->save();
 		$this->orders[] = $order;
 
@@ -46,6 +47,7 @@ trait OrderFixturesTrait {
 		foreach ( $this->orders as $order ) {
 			$order->delete( true );
 		}
+
 		wp_cache_flush_runtime();
 	}
 }

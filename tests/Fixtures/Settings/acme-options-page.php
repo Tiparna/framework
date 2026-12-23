@@ -54,6 +54,7 @@ if ( isset( $spec['contributed']['tabs'] ) ) {
 		2
 	);
 }
+
 if ( isset( $spec['contributed']['fields'] ) ) {
 	add_filter(
 		"$acme_hook_root/options_page/fields",

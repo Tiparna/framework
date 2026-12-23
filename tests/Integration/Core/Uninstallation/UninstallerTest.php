@@ -111,6 +111,7 @@ final class UninstallerTest extends TestCase {
 		for ( $row = 0; $row <= 1000; ++$row ) {
 			add_metadata( 'post', $object_id, "{$this->prefix}_flag", (string) $row );
 		}
+
 		$this->record_id_reads();
 
 		Uninstaller::run( $this->uninstalled_plugin(), array( 'meta' => array( 'post' => array( "{$this->prefix}_flag" ) ) ), self::stored_consent( 'yes' )( $this->prefix ) );
@@ -153,6 +154,7 @@ final class UninstallerTest extends TestCase {
 			if ( \is_array( $term ) ) {
 				wp_delete_term( (int) $term['term_id'], $taxonomy );
 			}
+
 			unregister_taxonomy( $taxonomy );
 		}
 	}

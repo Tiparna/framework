@@ -33,9 +33,11 @@ trait SerializesFormsTrait {
 						$selected[] = $value;
 					}
 				}
+
 				if ( array() === $selected && ! $control->hasAttribute( 'multiple' ) ) {
 					$selected[] = (string) $control->querySelector( 'option' )?->getAttribute( 'value' );
 				}
+
 				foreach ( $selected as $value ) {
 					$pairs[] = array( $name, $value );
 				}

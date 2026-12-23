@@ -152,6 +152,7 @@ final class AdminNoticesTest extends TestCase {
 			self::assertSame( array(), self::notices_in( $this->render( $user_id ) ) );
 			self::assertSame( 'delivered', get_user_option( "{$this->prefix}_hidden_notices", $user_id )['site:news']['state'] ?? null );
 		}
+
 		self::assertCount( 1, $this->notices()->get_notices( NoticeScope::Site ) );
 	}
 

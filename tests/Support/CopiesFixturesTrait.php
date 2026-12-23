@@ -45,6 +45,7 @@ trait CopiesFixturesTrait {
 		foreach ( $items as $item ) {
 			$item->isDir() ? \rmdir( $item->getPathname() ) : \unlink( $item->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes the copy directly.
 		}
+
 		\rmdir( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes the copy directly.
 	}
 }

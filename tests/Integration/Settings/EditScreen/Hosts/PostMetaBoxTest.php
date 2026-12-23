@@ -151,6 +151,7 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertNull( $box->querySelector( "label.post-attributes-label[for=\"$this->id._{$this->prefix}_color\"]" ) );
 		self::assertNotNull( $fieldset->querySelector( "input[name^=\"{$this->id}[_{$this->prefix}_color]\"]" ) );
 	}
+
 	public function test_controls_carry_the_stored_value_or_else_the_default(): void {
 		$post_id = $this->make_post(
 			array(
@@ -723,6 +724,7 @@ final class PostMetaBoxTest extends TestCase {
 		foreach ( $meta as $key => $value ) {
 			add_post_meta( $post_id, $key, wp_slash( $value ) );
 		}
+
 		$this->post_ids[] = $post_id;
 
 		return $post_id;

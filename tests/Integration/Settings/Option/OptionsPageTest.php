@@ -566,6 +566,7 @@ final class OptionsPageTest extends TestCase {
 		foreach ( $stored as $name => $value ) {
 			update_option( "{$this->prefix}_$name", $value );
 		}
+
 		$spec = $this->spec(
 			array(
 				$this->field( 'text', 'name' ),
@@ -593,8 +594,10 @@ final class OptionsPageTest extends TestCase {
 			if ( \is_string( $for ) ) {
 				self::assertNotNull( $row->querySelector( 'td' )?->querySelector( '[id="' . $for . '"]' ) );
 			}
+
 			$labels[ \trim( (string) $row->querySelector( 'th' )?->textContent ) ] = $for; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		}
+
 		self::assertSame(
 			array(
 				'Name'   => "{$this->prefix}_name",

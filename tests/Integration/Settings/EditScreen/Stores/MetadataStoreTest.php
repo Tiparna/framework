@@ -146,9 +146,11 @@ final class MetadataStoreTest extends TestCase {
 		foreach ( $this->post_ids as $post_id ) {
 			wp_delete_post( $post_id, true );
 		}
+
 		foreach ( $this->term_ids as $term_id ) {
 			wp_delete_term( $term_id, 'category' );
 		}
+
 		$user = get_user_by( 'login', "{$this->prefix}_user" );
 		if ( $user instanceof \WP_User ) {
 			require_once ABSPATH . 'wp-admin/includes/user.php';

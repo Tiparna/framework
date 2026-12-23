@@ -97,6 +97,7 @@ final class TransientCacheTest extends TestCase {
 			$expected[ "_transient_{$this->prefix}_cache_" . \md5( $key ) ]         = 'off';
 			$expected[ "_transient_timeout_{$this->prefix}_cache_" . \md5( $key ) ] = 'off';
 		}
+
 		\ksort( $expected );
 
 		self::assertSame( $expected, $this->stored() );
@@ -168,6 +169,7 @@ final class TransientCacheTest extends TestCase {
 		} finally {
 			$wpdb->suppress_errors( false );
 		}
+
 		self::assertFalse( $cache->has( 'key' ) );
 	}
 

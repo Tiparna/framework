@@ -45,6 +45,7 @@ final class CapabilityGrantsTest extends TestCase {
 				remove_role( $role );
 				continue;
 			}
+
 			foreach ( \array_keys( $data['capabilities'] ) as $cap ) {
 				if ( \str_starts_with( (string) $cap, $this->prefix ) ) {
 					wp_roles()->remove_cap( $role, (string) $cap );
@@ -691,6 +692,7 @@ final class CapabilityGrantsTest extends TestCase {
 				}
 			}
 		}
+
 		\sort( $hooks );
 
 		return $hooks;

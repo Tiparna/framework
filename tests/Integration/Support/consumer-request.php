@@ -74,6 +74,7 @@ $acme_record_boots = static function (): void {
 		} catch ( Error ) { // The composition root's class file may be missing.
 			$plugin = null;
 		}
+
 		$GLOBALS['acme_outcome']['records'][ $key ] = array(
 			'status'           => $plugin?->boundary->status,
 			'skipped'          => $plugin?->kernel?->skipped,
@@ -154,6 +155,7 @@ add_action(
 			} catch ( RuntimeException $exception ) {
 				$records['export_error'] = $exception->getMessage();
 			}
+
 			$records['can_export_after_throw']         = current_user_can( $acme_capability );
 			$records['relaxation_left']                = has_filter( 'acme_consumer_a/exports/should_restrict', '__return_false' );
 			$records['safeguard_attached_after_throw'] = $acme_safeguard_priority();

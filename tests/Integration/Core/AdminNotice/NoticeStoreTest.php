@@ -128,6 +128,7 @@ final class NoticeStoreTest extends TestCase {
 		foreach ( array( NoticeScope::User, NoticeScope::Site ) as $scope ) {
 			$this->notices->add( $this->notice( 'one', $scope, per_viewer: NoticeScope::Site === $scope ) );
 		}
+
 		$this->view( 'dashboard' );
 
 		$hidden = $this->user_meta( $wpdb->get_blog_prefix() . "{$this->prefix}_hidden_notices" );

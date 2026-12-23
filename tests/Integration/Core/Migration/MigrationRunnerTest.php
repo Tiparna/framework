@@ -96,6 +96,7 @@ final class MigrationRunnerTest extends TestCase {
 			wp_cache_delete( 'alloptions', 'options' );
 			wp_cache_delete( $this->option, 'options' );
 		}
+
 		$this->record_option_writes();
 
 		$this->load_wordpress( $this->make_runner( array( $this->step( 1 ), $this->step( 2 ), $this->step( 3 ) ) ) );
@@ -333,6 +334,7 @@ final class MigrationRunnerTest extends TestCase {
 				$interrupt = false;
 				throw new \RuntimeException( 'Interrupted before recording the id.' );
 			}
+
 			update_option( "{$this->option}_resource", $post_id );
 		};
 
@@ -357,6 +359,7 @@ final class MigrationRunnerTest extends TestCase {
 			foreach ( $posts ?? array() as $post_id ) {
 				wp_delete_post( $post_id, true );
 			}
+
 			delete_option( "{$this->option}_resource" );
 		}
 	}
@@ -1026,6 +1029,7 @@ final class MigrationRunnerTest extends TestCase {
 		foreach ( _get_cron_array() as $hooks ) {
 			$cron += \count( $hooks[ "$this->hook_root/migration/run" ] ?? array() );
 		}
+
 		$query = array(
 			'hook'     => "$this->hook_root/migration/run",
 			'status'   => \ActionScheduler_Store::STATUS_PENDING,

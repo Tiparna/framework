@@ -129,6 +129,7 @@ final class OptionRowsTest extends TestCase {
 		if ( ! \is_null( $autoloaded ) ) {
 			add_option( $name, 'Old.', '', $autoloaded );
 		}
+
 		get_option( $name );
 
 		$write( $name );

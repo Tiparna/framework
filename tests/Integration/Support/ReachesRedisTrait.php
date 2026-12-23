@@ -28,6 +28,7 @@ trait ReachesRedisTrait {
 				$sent[ $command ] = $calls - ( $before[ $command ] ?? 0 );
 			}
 		}
+
 		\ksort( $sent );
 
 		return $sent;

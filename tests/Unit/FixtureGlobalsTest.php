@@ -42,6 +42,7 @@ final class FixtureGlobalsTest extends TestCase {
 		foreach ( $files as $file ) {
 			\array_push( $untagged, ...self::find_untagged( $file, false ) );
 		}
+
 		foreach ( $models as $file ) {
 			\array_push( $untagged, ...self::find_untagged( $file, true ) );
 		}

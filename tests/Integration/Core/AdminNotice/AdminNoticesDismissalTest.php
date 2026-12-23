@@ -368,6 +368,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 		if ( ! \is_null( $rest_nonce ) ) {
 			$_SERVER['HTTP_X_WP_NONCE'] = $rest_nonce;
 		}
+
 		$_POST = $params;
 
 		\ob_start();
