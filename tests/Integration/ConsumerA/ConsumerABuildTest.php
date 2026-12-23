@@ -29,8 +29,7 @@ final class ConsumerABuildTest extends TestCase {
 		foreach ( array( $admin, $editor ) as $request ) {
 			self::assertNull( $request['died'] );
 			self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
-			self::assertTrue( $request['records']['safeguards_loaded'] );
-			self::assertFalse( $request['records']['can_export'] );
+			self::assertSame( array( 'do_not_allow' ), $request['records']['export_caps'] );
 		}
 
 		self::assertStringContainsString( self::BUILD_NOTICE, $admin['body'] );
@@ -53,8 +52,7 @@ final class ConsumerABuildTest extends TestCase {
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
 		self::assertStringContainsString( 'does not meet minimum requirements for Acme Consumer A. The plugin requires PHP 99.', $request['body'] );
 		self::assertTrue( $request['records']['updater_hooked'] );
-		self::assertSame( 10, $request['records']['safeguard_attached'] );
-		self::assertFalse( $request['records']['can_export'] );
+		self::assertSame( array( 'do_not_allow' ), $request['records']['export_caps'] );
 		self::assertFalse( $request['records']['consumer_a']['functions_loaded'] );
 	}
 }

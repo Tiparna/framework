@@ -60,7 +60,7 @@ final class ConsumerAFailureTest extends TestCase {
 		self::assertStringContainsString( self::FAILURE_NOTICE, $request['body'] );
 		self::assertSame( 'failed', $request['records']['consumer_a']['status'] );
 		self::assertSame( 0, $request['records']['consumer_a']['boot_succeeded'] );
-		self::assertFalse( $request['records']['can_export'] );
+		self::assertSame( array( 'do_not_allow' ), $request['records']['export_caps'] );
 	}
 
 	public function test_a_missing_component_class_file_shows_the_failure_notice(): void {
