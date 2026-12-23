@@ -92,6 +92,7 @@ final class FormsSanitizeFieldsTest extends TestCase {
 			'number-array'                  => array( 'number', array( '1' ), 'invalid_value' ),
 			'checkbox-other-string'         => array( 'checkbox', 'maybe', 'invalid_choice' ),
 			'checkbox-array'                => array( 'checkbox', array( 'yes' ), 'invalid_choice' ),
+			'checkbox-null'                 => array( 'checkbox', null, 'invalid_choice' ),
 			'select-unknown-choice'         => array( 'select', '3', 'invalid_choice' ),
 			'select-empty-choice'           => array( 'select', '', 'invalid_choice' ),
 			'select-array'                  => array( 'select', array( '1' ), 'invalid_value' ),

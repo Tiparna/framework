@@ -391,7 +391,7 @@ final class CapabilityGrantsTest extends TestCase {
 			'grants'      => array(),
 			'pending'     => array(),
 		);
-		$this->cache_stale_row( "{$this->prefix}_capabilities", array( "{$this->prefix}_capabilities" => $ledger ) );
+		$this->cache_stale_row( "{$this->prefix}_capabilities", array( "{$this->prefix}_capabilities" => maybe_serialize( $ledger ) ) );
 
 		$this->grants( array( $editor => array( $this->cap( 'a' ) ) ) )->run();
 
