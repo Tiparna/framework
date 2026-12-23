@@ -6,7 +6,7 @@ use DI\ContainerBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Tiparna\Framework\Core\ComponentInterface;
 use Tiparna\Framework\Core\CompositeComponentInterface;
 use Tiparna\Framework\Core\ConditionalComponentInterface;
@@ -229,7 +229,7 @@ final class PluginKernelTest extends TestCase {
 		self::assertSame( array( 'construct CompositeA', 'construct ComponentB', 'construct ComponentC', 'construct UngatedL3' ), $journal->entries );
 	}
 
-	protected static function container( Journal $journal, array $definitions = array() ): ContainerInterface {
+	protected static function container( Journal $journal, array $definitions = array() ): PsrContainerInterface {
 		return new ContainerBuilder()->addDefinitions( array( Journal::class => $journal ), $definitions )->build();
 	}
 
