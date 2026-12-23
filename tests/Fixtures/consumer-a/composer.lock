@@ -4700,16 +4700,16 @@
         },
         {
             "name": "tiparna/configs",
-            "version": "v2.0.0",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Tiparna/configs.git",
-                "reference": "34ae261ac683bcbeeda3e1f7735844eedae66e70"
+                "reference": "84fdbd5e675db208a9a7da9668430bc9eb5f5dac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Tiparna/configs/zipball/34ae261ac683bcbeeda3e1f7735844eedae66e70",
-                "reference": "34ae261ac683bcbeeda3e1f7735844eedae66e70",
+                "url": "https://api.github.com/repos/Tiparna/configs/zipball/84fdbd5e675db208a9a7da9668430bc9eb5f5dac",
+                "reference": "84fdbd5e675db208a9a7da9668430bc9eb5f5dac",
                 "shasum": ""
             },
             "require": {
@@ -4748,15 +4748,15 @@
                 "symfony/yaml": "^8.1"
             },
             "suggest": {
-                "humbug/php-scoper": "Required for the dependency-scoping pipeline (ScopePhpDependencies + the scoper-base config).",
+                "humbug/php-scoper": "Required for the dependency-scoping pipeline (ScopePhpDependencies and the scoper-base config).",
                 "jetbrains/phpstorm-stubs": "The dependency-scoping pipeline reads PHP's own symbols from it, and humbug/php-scoper installs it."
             },
             "type": "library",
             "autoload": {
-                "classmap": [
-                    "php/composer",
-                    "php/phpstan"
-                ]
+                "psr-4": {
+                    "Tiparna\\Config\\PHPStan\\": "php/phpstan/",
+                    "Tiparna\\Config\\Composer\\": "php/composer/"
+                }
             },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
@@ -4769,12 +4769,13 @@
                 }
             ],
             "description": "Shared tooling that lets WordPress projects be checked, scoped and released the same way.",
+            "homepage": "https://github.com/tiparna/configs",
             "support": {
                 "issues": "https://github.com/Tiparna/configs/issues",
-                "source": "https://github.com/Tiparna/configs/tree/v2.0.0"
+                "source": "https://github.com/Tiparna/configs/tree/v2.1.0"
             },
-            "time": "2026-12-22T11:23:23+00:00",
-            "published-time": "2026-12-22T11:32:27+00:00"
+            "time": "2026-12-23T13:51:39+00:00",
+            "published-time": "2026-12-23T13:55:59+00:00"
         },
         {
             "name": "tiparna/framework-bootstrap",

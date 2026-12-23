@@ -7,6 +7,15 @@ tests/Fixtures/consumer-b/vendor-prefixed/
 tests/Fixtures/personas/*/vendor/
 tests/Fixtures/personas/*/vendor-prefixed/
 
+# Secret material is never tracked, so these match at any depth as a backstop against an accidental git add.
+.env*
+*.pem
+*.key
+id_rsa*
+.npmrc
+!/.npmrc
+auth.json
+
 # Created by https://www.toptal.com/developers/gitignore/api/linux,macos,phpunit,windows,composer,phpstorm+all,visualstudiocode,node
 # Edit at https://www.toptal.com/developers/gitignore?templates=linux,macos,phpunit,windows,composer,phpstorm+all,visualstudiocode,node
 
