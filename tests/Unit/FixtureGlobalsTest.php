@@ -49,7 +49,7 @@ final class FixtureGlobalsTest extends TestCase {
 		self::assertSame( array(), $untagged );
 	}
 
-	// A class-like declaration in models/ is a global, its members are not; elsewhere no class lives, so a named function or a define() call declares a global even inside a block, such as a function_exists() check.
+	// A class-like declaration in models/ is a global and its members are not. Elsewhere no class lives, so a named function or a define() call declares a global even inside a block, such as a function_exists() check.
 	protected static function find_untagged( string $file, bool $models ): array {
 		$tokens   = \array_values( \array_filter( \PhpToken::tokenize( (string) \file_get_contents( $file ) ), static fn ( \PhpToken $token ): bool => $token->is( \T_DOC_COMMENT ) || ! $token->isIgnorable() ) );
 		$docs     = '';

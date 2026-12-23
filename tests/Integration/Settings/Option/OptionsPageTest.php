@@ -308,7 +308,7 @@ final class OptionsPageTest extends TestCase {
 		self::assertSame( array( 'Email was not saved and keeps its previous value. The other changes were saved. Enter a valid email address, such as name@example.com.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
 	}
 
-	public function test_titles_and_messages_print_as_text_and_an_untitled_field_is_labelled_and_named_by_its_id(): void {
+	public function test_titles_and_messages_print_as_text_and_an_untitled_field_is_labeled_and_named_by_its_id(): void {
 		$site = "{$this->prefix}_site";
 		$spec = $this->spec(
 			array(

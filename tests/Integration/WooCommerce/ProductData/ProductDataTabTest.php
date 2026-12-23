@@ -399,7 +399,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array(), $this->errors( $spec, $product ) );
 	}
 
-	public function test_an_unlabelled_field_is_labelled_by_its_id(): void {
+	public function test_an_unlabeled_field_is_labeled_by_its_id(): void {
 		$product = $this->make_product();
 		$field   = $this->field( 'text', 'name' );
 		unset( $field['label'] );
@@ -924,7 +924,7 @@ final class ProductDataTabTest extends TestCase {
 		return $request;
 	}
 
-	// The form posts as the Update button submits it, after the user set the named controls; tampering replaces or removes posted keys.
+	// The form posts as the Update button submits it, after the user set the named controls. Tampering replaces or removes posted keys.
 	protected function save( array $spec, int $product_id, array $changes = array(), array $tampered = array(), array $removed = array(), ?string $fatal = null ): array {
 		$data = \array_replace( self::serialize_form( $this->edit_screen( $spec, $product_id )['body'], 'form#post', $changes ), $tampered ) + array( 'save' => 'Update' );
 		foreach ( $removed as $name ) {

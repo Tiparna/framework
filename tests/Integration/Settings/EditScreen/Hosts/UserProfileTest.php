@@ -59,7 +59,7 @@ final class UserProfileTest extends TestCase {
 	}
 
 	#[DataProvider( 'screens' )]
-	public function test_the_form_shows_as_a_titled_section_of_labelled_rows( string $screen ): void {
+	public function test_the_form_shows_as_a_titled_section_of_labeled_rows( string $screen ): void {
 		$spec = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'checkboxes', 'color', array( 'options' => self::COLORS ) ) ) );
 
 		$form = self::document( $this->open( $spec, $screen )['body'] )->querySelector( 'form#your-profile' );

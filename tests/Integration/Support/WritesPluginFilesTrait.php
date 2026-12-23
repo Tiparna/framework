@@ -10,7 +10,7 @@ trait WritesPluginFilesTrait {
 
 	protected array $plugin_files = array();
 
-	// Writes the entry file of a plugin folder named after its slug, with a header comment that leaves out every header given as '', and returns its path; the cleanup removes the folder.
+	// Writes the entry file of a plugin folder named after its slug, with a header comment that leaves out every header given as '', and returns its path. The cleanup removes the folder.
 	protected function write_plugin_file( string $root, string $slug, array $headers ): string {
 		$lines = array();
 		foreach ( $headers as $name => $value ) {

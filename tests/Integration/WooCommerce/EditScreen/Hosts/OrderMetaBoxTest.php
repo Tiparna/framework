@@ -107,7 +107,7 @@ final class OrderMetaBoxTest extends TestCase {
 		self::assertNull( $screen->querySelector( "div.postbox[id=\"$this->id\"]" ) );
 	}
 
-	public function test_a_single_control_is_labelled_by_its_row(): void {
+	public function test_a_single_control_is_labeled_by_its_row(): void {
 		$order = $this->make_order();
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
@@ -403,7 +403,7 @@ final class OrderMetaBoxTest extends TestCase {
 		);
 	}
 
-	// The form posts as WooCommerce's Update button submits it, after the user set the named controls; tampering replaces posted keys and removes posted keys or a key of the form's array.
+	// The form posts as WooCommerce's Update button submits it, after the user set the named controls. Tampering replaces posted keys and removes posted keys or a key of the form's array.
 	protected function save( array $spec, int $order_id, array $changes = array(), array $tampered = array(), array $removed = array() ): array {
 		$data = \array_replace_recursive( self::serialize_form( $this->edit_screen( $spec, $order_id )['body'], 'form#order', $changes ), $tampered );
 		foreach ( $removed as $name ) {

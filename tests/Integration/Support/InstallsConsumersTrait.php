@@ -23,7 +23,7 @@ trait InstallsConsumersTrait {
 		return "$dir/$entry";
 	}
 
-	// Stores the site's active plugins in the given load order; the cleanup restores them, with the recently activated list an activation rewrites.
+	// Stores the site's active plugins in the given load order. The cleanup restores them, with the recently activated list an activation rewrites.
 	protected function store_active_plugins( array $plugins ): void {
 		$this->plugin_options += array(
 			'active_plugins'     => get_option( 'active_plugins' ),

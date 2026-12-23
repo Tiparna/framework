@@ -113,7 +113,7 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertNull( $screen->querySelector( "div.postbox[id=\"$this->id\"]" ) );
 	}
 
-	public function test_a_single_control_is_labelled_by_its_row(): void {
+	public function test_a_single_control_is_labeled_by_its_row(): void {
 		$post_id = $this->make_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
@@ -245,7 +245,7 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertNull( $label?->querySelector( 'b' ) );
 	}
 
-	public function test_an_untitled_field_is_labelled_by_its_id(): void {
+	public function test_an_untitled_field_is_labeled_by_its_id(): void {
 		$post_id = $this->make_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name', array( 'title' => '' ) ) ) );
 
@@ -676,7 +676,7 @@ final class PostMetaBoxTest extends TestCase {
 		);
 	}
 
-	// The form posts as the Update button submits it, after the user set the named controls; tampering replaces posted keys and removes posted keys or a key of the form's array.
+	// The form posts as the Update button submits it, after the user set the named controls. Tampering replaces posted keys and removes posted keys or a key of the form's array.
 	protected function save( array $spec, int $post_id, array $changes = array(), array $tampered = array(), array $removed = array() ): array {
 		$data = \array_replace_recursive( self::serialize_form( $this->edit_screen( $spec, $post_id )['body'], 'form#post', $changes ), $tampered ) + array( 'save' => 'Update' );
 		foreach ( $removed as $name ) {

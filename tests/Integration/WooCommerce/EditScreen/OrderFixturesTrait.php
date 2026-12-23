@@ -14,7 +14,7 @@ trait OrderFixturesTrait {
 		);
 	}
 
-	// The environment stores orders in WooCommerce's order tables; the filter moves this process to the posts table without update_option()'s sync guard.
+	// The environment stores orders in WooCommerce's order tables. The filter moves this process to the posts table without update_option()'s sync guard.
 	protected function use_order_storage( string $storage ): void {
 		if ( 'posts' === $storage ) {
 			add_filter( 'pre_option_woocommerce_custom_orders_table_enabled', static fn (): string => 'no' );
