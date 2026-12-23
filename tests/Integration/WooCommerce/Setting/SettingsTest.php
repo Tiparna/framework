@@ -260,10 +260,10 @@ final class SettingsTest extends TestCase {
 
 	public function test_a_section_whose_id_is_one_of_its_tabs_own_stays_off_it_and_leaves_its_fields_alone(): void {
 		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-products.php';
+		$products   = new \WC_Settings_Products();
+		$own        = $products->get_settings_for_section( 'inventory' );
 		$definition = $this->section_definition( array( $this->field( 'text', 'name' ) ) );
 		new SettingsSection( 'inventory', 'products', $definition )->register_hooks();
-		$products = new \WC_Settings_Products();
-		$own      = \Closure::bind( fn (): array => $this->get_settings_for_inventory_section(), $products, \WC_Settings_Products::class )();
 		$this->record_doing_it_wrong();
 
 		$sections = $products->get_sections();
