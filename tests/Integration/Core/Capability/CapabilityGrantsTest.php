@@ -370,18 +370,43 @@ final class CapabilityGrantsTest extends TestCase {
 		self::assertSame( $declared, $this->ledger() );
 	}
 
-	public function test_a_run_that_finds_stale_cached_rows_clears_them(): void {
+	public function test_a_run_that_finds_a_stale_cached_ledger_clears_it(): void {
 		$editor   = $this->add_role( 'editor' );
 		$declared = array( $editor => array( $this->cap( 'a' ) ) );
 		$this->grants( array( $editor => array( $this->cap( 'b' ) ) ) )->run();
 		$stale = wp_load_alloptions();
 		$this->grants( $declared )->run();
-		wp_cache_set( 'alloptions', $stale, 'options' ); // Stands in for another request's write of the options it loaded before.
+		$this->cache_stale_row( "{$this->prefix}_capabilities", $stale );
 
 		$this->grants( $declared )->run();
 
 		self::assertSame( $declared, $this->ledger() );
-		self::assertSame( array( $this->cap( 'a' ) => true ), get_option( wp_roles()->role_key )[ $editor ]['capabilities'] );
+	}
+
+	public function test_a_run_stores_changes_that_a_stale_cached_roles_row_already_shows(): void {
+		$editor   = $this->add_role( 'editor' );
+		$declared = array( $editor => array( $this->cap( 'a' ) ) );
+		$this->grants( $declared )->run();
+		$stale = wp_load_alloptions();
+		$this->grants( array() )->run();
+		$this->cache_stale_row( wp_roles()->role_key, $stale );
+
+		$this->grants( $declared )->run();
+
+		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
+	}
+
+	public function test_a_run_that_repeats_a_refused_grant_keeps_the_cached_options(): void {
+		$declared = array( $this->add_role( 'editor' ) => array( $this->cap( 'a' ) ) );
+		$this->keep_roles_row();
+		$this->grants( $declared )->run();
+		$this->next_request();
+		wp_cache_set( 'alloptions', array( "{$this->prefix}_cached" => '1' ) + wp_load_alloptions(), 'options' ); // Only the cached list holds the name, so a list read anew lacks it.
+
+		$this->grants( $declared )->run();
+
+		self::assertArrayHasKey( "{$this->prefix}_cached", wp_load_alloptions() );
+		wp_cache_delete( 'alloptions', 'options' );
 	}
 
 	public function test_a_pending_grant_another_request_made_after_this_one_loaded_its_options_stays_owned(): void {
@@ -651,6 +676,11 @@ final class CapabilityGrantsTest extends TestCase {
 	// A role-locking plugin can keep the stored roles from changing while the request's copy changes.
 	protected function keep_roles_row(): void {
 		add_filter( 'pre_update_option_' . wp_roles()->role_key, static fn ( mixed $value, mixed $old_value ): mixed => $old_value, 10, 2 );
+	}
+
+	// Another request writes back the whole list of autoloaded options that it loaded before the row changed.
+	protected function cache_stale_row( string $option, array $stale ): void {
+		wp_cache_set( 'alloptions', array( $option => $stale[ $option ] ) + wp_load_alloptions(), 'options' );
 	}
 
 	protected function stored_roles(): array {
