@@ -22,7 +22,7 @@ final class Plugin {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The plugin's slug, which is also its text domain, its log channel and, in snake case, the root of its hook names.
+	 * The plugin's slug, which is also its text domain, its log source and, in snake case, the root of its hook names.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -32,7 +32,7 @@ final class Plugin {
 	public const string SLUG = 'acme-consumer-b';
 
 	/**
-	 * The prefix of the plugin's options and admin page.
+	 * The prefix of the names the plugin stores its data under, and its Action Scheduler group.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
