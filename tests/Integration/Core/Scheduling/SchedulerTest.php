@@ -731,8 +731,8 @@ final class SchedulerTest extends TestCase {
 
 	public static function versions_below_the_floor(): array {
 		return array(
-			'previous-release'         => array( array( '4.0.0' ) ),
-			'pre-release-of-the-floor' => array( array( '4.1.0-rc.1' ) ),
+			'previous-release'         => array( array( '4.1.0' ) ),
+			'pre-release-of-the-floor' => array( array( '4.2.0-rc.1' ) ),
 			'none-registered'          => array( array() ),
 		);
 	}
