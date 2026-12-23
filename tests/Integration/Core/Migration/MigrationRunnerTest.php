@@ -272,14 +272,15 @@ final class MigrationRunnerTest extends TestCase {
 
 	public static function malformed_revisions(): array {
 		return array(
-			'letters'  => array( 'abc' ),
-			'negative' => array( '-1' ),
-			'empty'    => array( '' ),
+			'letters'  => array( 'abc', 'abc' ),
+			'negative' => array( '-1', '-1' ),
+			'empty'    => array( '', '' ),
+			'array'    => array( array( 3 ), 'a:1:{i:0;i:3;}' ),
 		);
 	}
 
 	#[DataProvider( 'malformed_revisions' )]
-	public function test_a_malformed_stored_revision_stops_the_run_with_an_error( string $stored ): void {
+	public function test_a_malformed_stored_revision_reads_as_0_and_stops_the_run_with_an_error( mixed $stored, string $raw ): void {
 		update_option( $this->option, $stored );
 
 		self::assertSame( 0, MigrationRunner::get_revision( $this->option ) );
@@ -288,18 +289,8 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( array(), $this->ran );
 		$error = get_option( "{$this->option}_error" );
 		self::assertIsArray( $error );
-		self::assertStringContainsString( "'$stored'", $error['message'] );
+		self::assertStringContainsString( "'$raw'", $error['message'] );
 		self::assertNull( $error['revision'] );
-	}
-
-	public function test_an_array_stored_as_the_revision_reads_as_0_and_stops_the_run_with_an_error(): void {
-		update_option( $this->option, array( 3 ) );
-
-		self::assertSame( 0, MigrationRunner::get_revision( $this->option ) );
-		$this->make_runner( array( $this->step( 1 ) ) )->run();
-
-		self::assertSame( array(), $this->ran );
-		self::assertIsArray( get_option( "{$this->option}_error" ) );
 	}
 
 	public function test_an_unconfirmed_checkpoint_stops_the_run_with_an_error(): void {

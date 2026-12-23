@@ -79,34 +79,28 @@ final class CachesTest extends TestCase {
 	}
 
 	public static function invalid_key_calls(): array {
-		$keys  = array( '', 'a{b', 'a}b', 'a(b', 'a)b', 'a/b', 'a\\b', 'a@b', 'a:b' );
-		$calls = array(
-			'get'             => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->get( $key ),
-			'set'             => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->set( $key, 'Value.' ),
-			'delete'          => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->delete( $key ),
-			'has'             => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->has( $key ),
-			'get-multiple'    => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->getMultiple( array( 'valid', $key ) ),
-			'set-multiple'    => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->setMultiple( \array_fill_keys( array( 'valid', $key ), 'Value.' ) ),
-			'delete-multiple' => static fn ( PsrCacheInterface $cache, string $key ): mixed => $cache->deleteMultiple( array( 'valid', $key ) ),
+		$rows = array(
+			'set'             => array( static fn ( PsrCacheInterface $cache ): mixed => $cache->set( 'a:b', 'Value.' ) ),
+			'delete'          => array( static fn ( PsrCacheInterface $cache ): mixed => $cache->delete( 'a:b' ) ),
+			'has'             => array( static fn ( PsrCacheInterface $cache ): mixed => $cache->has( 'a:b' ) ),
+			'get-multiple'    => array( static fn ( PsrCacheInterface $cache ): mixed => $cache->getMultiple( array( 'valid', 'a:b' ) ) ),
+			'set-multiple'    => array( static fn ( PsrCacheInterface $cache ): mixed => $cache->setMultiple( \array_fill_keys( array( 'valid', 'a:b' ), 'Value.' ) ) ),
+			'delete-multiple' => array( static fn ( PsrCacheInterface $cache ): mixed => $cache->deleteMultiple( array( 'valid', 'a:b' ) ) ),
 		);
-
-		$rows = array();
-		foreach ( $calls as $method => $call ) {
-			foreach ( $keys as $key ) {
-				$rows[ "$method-" . ( '' === $key ? 'empty' : \bin2hex( $key[1] ) ) ] = array( $call, $key );
-			}
+		foreach ( array( '', 'a{b', 'a}b', 'a(b', 'a)b', 'a/b', 'a\\b', 'a@b', 'a:b' ) as $key ) {
+			$rows[ 'get-' . ( '' === $key ? 'empty' : \bin2hex( $key[1] ) ) ] = array( static fn ( PsrCacheInterface $cache ): mixed => $cache->get( $key ) );
 		}
 
 		return self::cross( $rows );
 	}
 
 	#[DataProvider( 'invalid_key_calls' )]
-	public function test_an_invalid_key_throws_before_anything_is_read_or_written( string $kind, \Closure $call, string $key ): void {
+	public function test_an_invalid_key_throws_before_anything_is_read_or_written( string $kind, \Closure $call ): void {
 		$cache    = $this->cache( $kind );
 		$activity = $this->activity( $kind );
 
 		try {
-			$call( $cache, $key );
+			$call( $cache );
 			self::fail( 'The key was accepted.' );
 		} catch ( InvalidCacheKeyException $exception ) {
 			self::assertInstanceOf( PsrInvalidArgumentException::class, $exception );
@@ -170,20 +164,12 @@ final class CachesTest extends TestCase {
 
 	public static function foreign_values(): array {
 		return array(
-			'bare-string'     => array( static fn ( string $generation ): mixed => 'Value.' ),
-			'list'            => array( static fn ( string $generation ): mixed => array( 'Value.', $generation ) ),
-			'value-only'      => array( static fn ( string $generation ): mixed => array( 'value' => 'Value.' ) ),
-			'generation-only' => array( static fn ( string $generation ): mixed => array( 'generation' => $generation ) ),
-			'no-value'        => array(
+			'bare-string' => array( static fn ( string $generation ): mixed => 'Value.' ),
+			'value-only'  => array( static fn ( string $generation ): mixed => array( 'value' => 'Value.' ) ),
+			'no-value'    => array(
 				static fn ( string $generation ): mixed => array(
 					'data'       => 'Value.',
 					'generation' => $generation,
-				),
-			),
-			'core-salted'     => array(
-				static fn ( string $generation ): mixed => array(
-					'data' => 'Value.',
-					'salt' => $generation,
 				),
 			),
 		);

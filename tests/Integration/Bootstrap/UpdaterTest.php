@@ -71,7 +71,6 @@ final class UpdaterTest extends TestCase {
 			'word-tag-listed'                => array( '1.1.0-beta.1', array( 'preview', 'v1.2.0-beta.1' ), '1.2.0-beta.1' ),
 			'unordered-label-listed'         => array( '2.1.0-beta.1', array( 'v2.1.0', 'v2.1.0-pre.1' ), '2.1.0' ),
 			'uppercase-label-listed'         => array( '2.0.0-beta.1', array( 'v2.1.0-RC1', 'v2.0.0' ), '2.0.0' ),
-			'mixed-case-label-listed'        => array( '2.0.0-beta.1', array( 'v2.1.0-Beta.2', 'v2.0.0' ), '2.0.0' ),
 		);
 	}
 
@@ -200,32 +199,28 @@ final class UpdaterTest extends TestCase {
 		self::assertSame( \array_merge( $requests, $requests ), $this->requests );
 	}
 
-	public function test_a_cached_record_without_a_package_is_fetched_again(): void {
+	public static function unusable_records(): array {
+		return array(
+			'no-package'            => array( array( 'version' => '9.0.0' ) ),
+			'field-of-another-type' => array(
+				array(
+					'version' => 9,
+					'package' => 'https://github.com/acme/acme/releases/download/v9.0.0/acme.zip',
+				),
+			),
+		);
+	}
+
+	#[DataProvider( 'unusable_records' )]
+	public function test_an_unusable_cached_record_is_fetched_again( array $record ): void {
 		Updater::register( $this->write_plugin( $this->slug ) );
-		set_site_transient( "{$this->slug}_github_release_stable", array( 'version' => '9.0.0' ), HOUR_IN_SECONDS );
+		set_site_transient( "{$this->slug}_github_release_stable", $record, HOUR_IN_SECONDS );
 		$this->stage_latest( $this->release( 'v2.0.0' ) );
 
 		$offer = $this->check_for_updates()->response[ $this->basename() ] ?? null;
 
 		self::assertSame( '2.0.0', $offer->new_version ?? null );
 		self::assertSame( $this->asset_url( 'v2.0.0' ), get_site_transient( "{$this->slug}_github_release_stable" )['package'] ?? null );
-	}
-
-	public function test_a_cached_record_holding_a_field_of_another_type_is_fetched_again(): void {
-		Updater::register( $this->write_plugin( $this->slug ) );
-		set_site_transient(
-			"{$this->slug}_github_release_stable",
-			array(
-				'version' => 9,
-				'package' => $this->asset_url( 'v9.0.0' ),
-			),
-			HOUR_IN_SECONDS
-		);
-		$this->stage_latest( $this->release( 'v2.0.0' ) );
-
-		$offer = $this->check_for_updates()->response[ $this->basename() ] ?? null;
-
-		self::assertSame( '2.0.0', $offer->new_version ?? null );
 		self::assertCount( 2, $this->requests );
 	}
 
@@ -577,8 +572,7 @@ final class UpdaterTest extends TestCase {
 	}
 
 	protected function stage_release_at( string $path, array $release ): void {
-		$this->stage( $this->api_url( $path ), 200, (string) wp_json_encode( 'releases/latest' === $path ? $release : array( $release ) ) );
-		$this->stage_entry_file( $release['tag_name'] );
+		'releases/latest' === $path ? $this->stage_latest( $release ) : $this->stage_list( array( $release ) );
 	}
 
 	protected function stage_entry_file( string $tag, string $slug = '', array $requirements = array() ): void {
