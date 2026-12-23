@@ -166,14 +166,23 @@ final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsD
 The plugin's `uninstall.php` runs core's `Uninstaller` as core's README shows, and passes `MetaTypes::DEFINITIONS`, so that a footprint can name the `order` and `order_item` meta kinds, whose WooCommerce tables the definitions name, so the uninstall finds them while WooCommerce is inactive:
 
 ```php
-Uninstaller::run(
-	$acme_pw_identity,
-	$acme_pw_footprint,
-	array(
-		'consent'    => array( 'option' => $acme_pw_consent ),
-		'meta_types' => $acme_pw_meta_types,
-	)
-);
+try {
+	Uninstaller::run(
+		$acme_pw_identity,
+		$acme_pw_footprint,
+		array(
+			'consent'    => array( 'option' => $acme_pw_consent ),
+			'meta_types' => $acme_pw_meta_types,
+		)
+	);
+} catch ( RuntimeException $exception ) {
+	if ( defined( 'WP_CLI' ) && true === WP_CLI ) {
+		throw $exception;
+	}
+
+	// wp_die() ends the request before WordPress deletes the files, so the next uninstall retries, and shows the reason where a throw shows only the critical-error page.
+	wp_die( esc_html( $exception->getMessage() ), '', array( 'response' => 500 ) );
+}
 ```
 
 ## Limitations
