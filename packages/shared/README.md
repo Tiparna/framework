@@ -63,11 +63,11 @@ A `Version` parses and compares versions, a result is a `Success` or a `Failure`
 ```php
 use Acme\PersonaShared\Catalog;
 use Acme\PersonaShared\Point;
-use Acme\PersonaShared\UnknownKey;
 use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Exception\ExceptionInterface;
 use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\Failure;
 use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Result\Success;
 use Acme\PersonaShared\Scoped\Tiparna\Framework\Shared\Versioning\Version;
+use Acme\PersonaShared\UnknownKey;
 
 require __DIR__ . '/vendor/autoload.php';
 
