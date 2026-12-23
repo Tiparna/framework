@@ -8,10 +8,10 @@ Report it privately through [GitHub's security advisory form](https://github.com
 
 Only the latest release of the current major version receives security updates. The five packages release together under one version.
 
-Older minor releases may receive critical fixes at the maintainer's discretion.
-
 ## Scope
 
 In scope: vulnerabilities in this framework's PHP code or its CI configuration.
 
-Out of scope: vulnerabilities in WordPress core, WooCommerce, or upstream Composer dependencies — report those to their respective maintainers.
+Out of scope, reported upstream instead:
+- plugins built on the framework, to their maintainers;
+- WordPress, WooCommerce and the other Composer and npm dependencies, to their projects.
