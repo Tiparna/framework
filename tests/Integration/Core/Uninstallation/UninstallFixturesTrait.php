@@ -65,7 +65,7 @@ trait UninstallFixturesTrait {
 		update_option( "_transient_{$p}_kept_transient", 'x' ); // A row, because a consenting run flushes every transient a persistent object cache holds.
 
 		foreach ( array( 'publish', 'trash', 'auto-draft' ) as $status ) {
-			$this->ids['type'][] = $this->create_post( "{$p}_type", $status );
+			$this->create_post( "{$p}_type", $status );
 		}
 
 		$this->ids['foreign_post'] = $this->create_post( "{$p}_other", 'publish' );
@@ -302,6 +302,7 @@ trait UninstallFixturesTrait {
 		);
 		self::assertIsInt( $id );
 		self::assertGreaterThan( 0, $id );
+		$this->ids['posts'][] = $id;
 
 		return $id;
 	}
@@ -324,10 +325,8 @@ trait UninstallFixturesTrait {
 		global $wpdb;
 
 		$p = $this->prefix;
-		foreach ( \array_merge( $this->ids['type'] ?? array(), array( $this->ids['foreign_post'] ?? 0, $this->ids['upper_post'] ?? 0 ) ) as $id ) {
-			if ( 0 < $id ) {
-				wp_delete_post( $id, true );
-			}
+		foreach ( $this->ids['posts'] ?? array() as $id ) {
+			wp_delete_post( $id, true );
 		}
 
 		if ( isset( $this->ids['term'] ) ) {
