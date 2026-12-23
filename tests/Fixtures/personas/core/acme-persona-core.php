@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's autoloader and functions once the site meets its floors.
+ * Loads the plugin's autoloader and functions once the site meets its floors, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:       Acme Persona Core
  * Description:       Adds a greeting shortcode and stores its settings by a migration, built on the core package alone.
@@ -32,6 +32,14 @@ define( 'ACME_PC_FILE', __FILE__ );
 
 $acme_pc_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 if ( ! is_readable( $acme_pc_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
+	add_action(
+		'all_admin_notices',
+		static function (): void {
+			if ( current_user_can( 'activate_plugins' ) ) {
+				printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html__( 'Acme Persona Core is missing some of its files, so its features stay off until the plugin is reinstalled.', 'acme-persona-core' ) );
+			}
+		}
+	);
 	return;
 }
 

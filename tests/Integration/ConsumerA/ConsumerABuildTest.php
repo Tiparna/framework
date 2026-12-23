@@ -12,7 +12,7 @@ final class ConsumerABuildTest extends TestCase {
 	use CreatesUsersTrait;
 	use InstallsConsumersTrait;
 
-	protected const string BUILD_NOTICE = 'Acme Consumer A is missing some of its files, so its features are off. Reinstall the plugin to restore them.';
+	protected const string BUILD_NOTICE = 'Acme Consumer A is missing some of its files, so its features stay off until the plugin is reinstalled.';
 
 	public function test_a_missing_bootstrap_package_shows_the_build_notice_to_plugin_managers_and_the_safeguard_holds(): void {
 		$file   = 'vendor-prefixed/tiparna/framework-bootstrap/load.php';
