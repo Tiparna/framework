@@ -117,7 +117,7 @@ final class Fields {
 				$setting['custom_attributes'] = ( $setting['custom_attributes'] ?? array() ) + Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $setting['type'] ];
 				$settings[ $index ]           = $setting;
 			} elseif ( 'checkbox' === $setting['type'] && \array_key_exists( 'default', $setting ) ) {
-				$setting['default'] = \in_array( $setting['default'], array( 'yes', '1', true ), true ) ? 'yes' : 'no'; // Forms reads all three as checked, where WooCommerce checks only 'yes'.
+				$setting['default'] = Forms::is_checked( $setting['default'] ) ? 'yes' : 'no'; // WooCommerce checks the box only for 'yes'.
 				$settings[ $index ] = $setting;
 			}
 

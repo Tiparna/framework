@@ -187,6 +187,20 @@ final class Forms {
 	}
 
 	/**
+	 * Returns whether a checkbox's value counts as checked, which holds for yes, '1' and true.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   mixed $value The stored or submitted value.
+	 *
+	 * @return  bool
+	 */
+	public static function is_checked( mixed $value ): bool {
+		return \in_array( $value, array( 'yes', '1', true ), true );
+	}
+
+	/**
 	 * Returns the field's title, or its id when the title is empty, so that every row label, legend and rejection names its field.
 	 *
 	 * @since   2.0.0
@@ -409,7 +423,7 @@ final class Forms {
 			'value'            => 'yes',
 			'class'            => $field['class'] ?? null,
 			'style'            => $field['css'] ?? null,
-			'checked'          => 'yes' === self::sanitize_checkbox( $value ),
+			'checked'          => self::is_checked( $value ),
 			'disabled'         => $disabled,
 			'aria-describedby' => self::get_described_by( $help ),
 		);
@@ -878,9 +892,9 @@ final class Forms {
 	 */
 	protected static function sanitize_checkbox( mixed $raw ): string|\WP_Error {
 		return match ( true ) {
-			\in_array( $raw, array( 'yes', '1', true ), true ) => 'yes',
-			\in_array( $raw, array( 'no', '', false ), true )  => 'no',
-			default                                            => self::reject( 'invalid_choice' ),
+			self::is_checked( $raw )                          => 'yes',
+			\in_array( $raw, array( 'no', '', false ), true ) => 'no',
+			default                                           => self::reject( 'invalid_choice' ),
 		};
 	}
 
