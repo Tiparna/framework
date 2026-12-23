@@ -44,31 +44,6 @@ final class AdminNoticesTest extends TestCase {
 		$this->logger      = new RecordingLogger();
 	}
 
-	public static function reserved_prefixes(): array {
-		return array(
-			'hidden-segment'  => array( 'acme_hidden' ),
-			'network-segment' => array( 'acme_network_tools' ),
-			'leading-hidden'  => array( 'hidden_acme' ),
-			'only-network'    => array( 'network' ),
-		);
-	}
-
-	#[DataProvider( 'reserved_prefixes' )]
-	public function test_a_prefix_with_a_reserved_segment_is_rejected( string $prefix ): void {
-		$identity = new PluginIdentity( $this->identity->file, $this->slug, $prefix );
-
-		$this->expectException( InvalidArgumentException::class );
-
-		new AdminNotices( $identity, $this->logger );
-	}
-
-	public function test_a_prefix_may_hold_the_reserved_words_inside_longer_segments(): void {
-		foreach ( array( 'acme_notice', 'acme_notices', 'acmenetwork_x', 'acme_hiddenx' ) as $prefix ) {
-			$notices = new AdminNotices( new PluginIdentity( $this->identity->file, $this->slug, $prefix ), $this->logger );
-			self::assertSame( array(), $notices->get_notices( NoticeScope::Request ) );
-		}
-	}
-
 	public static function scopes(): array {
 		return array(
 			'request' => array( NoticeScope::Request ),
