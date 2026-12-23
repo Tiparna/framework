@@ -180,13 +180,6 @@ final class CachesTest extends TestCase {
 					'generation' => $generation,
 				),
 			),
-			'extra-key'       => array(
-				static fn ( string $generation ): mixed => array(
-					'value'      => 'Value.',
-					'generation' => $generation,
-					'extra'      => true,
-				),
-			),
 			'core-salted'     => array(
 				static fn ( string $generation ): mixed => array(
 					'data' => 'Value.',

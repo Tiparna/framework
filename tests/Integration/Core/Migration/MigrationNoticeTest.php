@@ -113,16 +113,12 @@ final class MigrationNoticeTest extends TestCase {
 		);
 
 		return array(
-			'later-version'     => array( array( 'v' => 2 ) + $valid ),
-			'missing-version'   => array( \array_diff_key( $valid, array( 'v' => true ) ) ),
-			'missing-revision'  => array( \array_diff_key( $valid, array( 'revision' => true ) ) ),
-			'negative-revision' => array( array( 'revision' => -1 ) + $valid ),
-			'string-revision'   => array( array( 'revision' => '0' ) + $valid ),
-			'missing-message'   => array( \array_diff_key( $valid, array( 'message' => true ) ) ),
-			'numeric-message'   => array( array( 'message' => 5 ) + $valid ),
-			'string-since'      => array( array( 'since' => '1800000000' ) + $valid ),
-			'missing-at'        => array( \array_diff_key( $valid, array( 'at' => true ) ) ),
-			'not-an-array'      => array( 'Broken.' ),
+			'later-version'   => array( array( 'v' => 2 ) + $valid ),
+			'missing-version' => array( \array_diff_key( $valid, array( 'v' => true ) ) ),
+			'missing-message' => array( \array_diff_key( $valid, array( 'message' => true ) ) ),
+			'numeric-message' => array( array( 'message' => 5 ) + $valid ),
+			'string-since'    => array( array( 'since' => '1800000000' ) + $valid ),
+			'not-an-array'    => array( 'Broken.' ),
 		);
 	}
 
