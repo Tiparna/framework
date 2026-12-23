@@ -62,7 +62,7 @@ final class UserProfileTest extends TestCase {
 	public function test_the_form_shows_as_a_titled_section_of_labeled_rows( string $screen ): void {
 		$spec = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'checkboxes', 'color', array( 'options' => self::COLORS ) ) ) );
 
-		$form = self::document( $this->open( $spec, $screen )['body'] )->querySelector( 'form#your-profile' );
+		$form = self::document( $this->edit_screen( $spec, $screen )['body'] )->querySelector( 'form#your-profile' );
 
 		$section = $form?->querySelector( "input[type=hidden][name=\"{$this->id}_nonce\"] ~ h2 + table.form-table" );
 		self::assertNotNull( $section );
@@ -78,7 +78,7 @@ final class UserProfileTest extends TestCase {
 	public function test_a_label_points_at_its_control_when_the_field_id_holds_an_entity(): void {
 		$spec = $this->spec( array( $this->field( 'text', 'r&amp;d' ) ) );
 
-		$section = self::document( $this->open( $spec, 'own' )['body'] )->querySelector( "form#your-profile input[name=\"{$this->id}_nonce\"] ~ h2 + table.form-table" );
+		$section = self::document( $this->edit_screen( $spec, 'own' )['body'] )->querySelector( "form#your-profile input[name=\"{$this->id}_nonce\"] ~ h2 + table.form-table" );
 
 		$id = (string) $section?->querySelector( 'td > input[type=text]' )?->getAttribute( 'id' );
 		self::assertSame( "$this->id._{$this->prefix}_r&amp;d", $id );
@@ -96,7 +96,7 @@ final class UserProfileTest extends TestCase {
 			)
 		);
 
-		$form = self::document( $this->open( $spec, 'other' )['body'] )->querySelector( 'form#your-profile' );
+		$form = self::document( $this->edit_screen( $spec, 'other' )['body'] )->querySelector( 'form#your-profile' );
 
 		self::assertNotNull( $form );
 		self::assertSame( 'stored', $this->control( $form, 'name' )->getAttribute( 'value' ) );
@@ -126,7 +126,7 @@ final class UserProfileTest extends TestCase {
 			)
 		);
 		$next  = $this->follow( $spec, $saved );
-		$after = $this->open( $spec, $screen );
+		$after = $this->edit_screen( $spec, $screen );
 
 		self::assertSame( array( 'O\'Brien C:\\dir' ), $this->meta( $user_id, 'name' ) );
 		self::assertSame( array( array( 'red', 'teal' ) ), $this->meta( $user_id, 'color' ) );
@@ -249,12 +249,12 @@ final class UserProfileTest extends TestCase {
 	}
 
 	// The administrator opens their own profile, or the subscriber's.
-	protected function open( array $spec, string $screen ): array {
+	protected function edit_screen( array $spec, string $screen ): array {
 		return $this->admin_request( 'GET', 'own' === $screen ? 'profile.php' : "user-edit.php?user_id=$this->subscriber", $this->admin, self::FIXTURE, $spec );
 	}
 
 	protected function save( array $spec, string $screen, array $changes ): array {
-		return $this->admin_request( 'POST', 'own' === $screen ? 'profile.php' : 'user-edit.php', $this->admin, self::FIXTURE, $spec, self::serialize_form( $this->open( $spec, $screen )['body'], 'form#your-profile', $changes ) );
+		return $this->admin_request( 'POST', 'own' === $screen ? 'profile.php' : 'user-edit.php', $this->admin, self::FIXTURE, $spec, self::serialize_form( $this->edit_screen( $spec, $screen )['body'], 'form#your-profile', $changes ) );
 	}
 
 	protected function meta( int $user_id, string $name ): array {
