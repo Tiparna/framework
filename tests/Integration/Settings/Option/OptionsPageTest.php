@@ -646,7 +646,7 @@ final class OptionsPageTest extends TestCase {
 		$this->save( $spec, $this->admin, self::form_data( $general, array( "{$this->prefix}_extra" => 'e' ) ) );
 		$this->save( $spec, $this->admin, self::form_data( $this->open( $spec, $this->admin, 'addon' )['body'], array( "{$this->prefix}_key" => 'k' ) ) );
 
-		self::assertSame( array( 'General', 'Addon' ), self::tab_titles( $general ) );
+		self::assertSame( array( 'General', 'Addon' ), self::texts( self::document( $general ), '.nav-tab' ) );
 		self::assertSame( array( '', 'e!', 'k' ), $this->stored( 'name', 'extra', 'key' ) );
 	}
 
@@ -749,9 +749,5 @@ final class OptionsPageTest extends TestCase {
 
 	protected static function row_titles( string $html ): array {
 		return self::texts( self::document( $html ), 'form tr th' );
-	}
-
-	protected static function tab_titles( string $html ): array {
-		return self::texts( self::document( $html ), '.nav-tab' );
 	}
 }
