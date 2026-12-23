@@ -481,6 +481,18 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 2, MigrationRunner::get_revision( $this->option ) );
 	}
 
+	public function test_a_run_that_finds_a_stale_cached_revision_clears_it(): void {
+		update_option( $this->option, 0 );
+		$stale = wp_load_alloptions();
+		update_option( $this->option, 1 );
+		wp_cache_set( 'alloptions', $stale, 'options' ); // Stands in for another request's write of the options it loaded before.
+
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
+
+		self::assertSame( array(), $this->ran );
+		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
+	}
+
 	public function test_a_lock_taken_over_during_a_checkpoint_stops_the_run_before_its_next_step(): void {
 		add_action(
 			"update_option_$this->option",

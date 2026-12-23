@@ -370,6 +370,20 @@ final class CapabilityGrantsTest extends TestCase {
 		self::assertSame( $declared, $this->ledger() );
 	}
 
+	public function test_a_run_that_finds_stale_cached_rows_clears_them(): void {
+		$editor   = $this->add_role( 'editor' );
+		$declared = array( $editor => array( $this->cap( 'a' ) ) );
+		$this->grants( array( $editor => array( $this->cap( 'b' ) ) ) )->run();
+		$stale = wp_load_alloptions();
+		$this->grants( $declared )->run();
+		wp_cache_set( 'alloptions', $stale, 'options' ); // Stands in for another request's write of the options it loaded before.
+
+		$this->grants( $declared )->run();
+
+		self::assertSame( $declared, $this->ledger() );
+		self::assertSame( array( $this->cap( 'a' ) => true ), get_option( wp_roles()->role_key )[ $editor ]['capabilities'] );
+	}
+
 	public function test_a_pending_grant_another_request_made_after_this_one_loaded_its_options_stays_owned(): void {
 		global $wpdb;
 
