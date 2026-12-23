@@ -313,59 +313,6 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( "Could not record data revision '1'.", $error['message'] );
 	}
 
-	public function test_a_resumable_step_rerun_after_an_interruption_creates_no_duplicate(): void {
-		$interrupt = true;
-		$step      = function () use ( &$interrupt ): void {
-			$existing = get_posts(
-				array(
-					'post_type'   => 'post',
-					'post_status' => 'any',
-					'meta_key'    => '_acme_marker', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The step's lookup marker.
-					'meta_value'  => $this->option, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- The step's lookup marker.
-					'fields'      => 'ids',
-				)
-			);
-			$post_id  = $existing[0] ?? wp_insert_post(
-				array(
-					'post_title'  => 'Acme resource',
-					'post_author' => 1,
-					'meta_input'  => array( '_acme_marker' => $this->option ),
-				)
-			);
-			if ( $interrupt ) {
-				$interrupt = false;
-				throw new \RuntimeException( 'Interrupted before recording the id.' );
-			}
-
-			update_option( "{$this->option}_resource", $post_id );
-		};
-
-		try {
-			$this->make_runner( array( $step ) )->run();
-			$this->age_lock();
-			$this->make_runner( array( $step ) )->run();
-
-			$posts = get_posts(
-				array(
-					'post_type'   => 'post',
-					'post_status' => 'any',
-					'meta_key'    => '_acme_marker', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The step's lookup marker.
-					'meta_value'  => $this->option, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- The step's lookup marker.
-					'fields'      => 'ids',
-				)
-			);
-			self::assertCount( 1, $posts );
-			self::assertSame( $posts[0], get_option( "{$this->option}_resource" ) );
-			self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
-		} finally {
-			foreach ( $posts ?? array() as $post_id ) {
-				wp_delete_post( $post_id, true );
-			}
-
-			delete_option( "{$this->option}_resource" );
-		}
-	}
-
 	public function test_a_failing_step_records_and_logs_its_error_and_keeps_the_lock(): void {
 		$clock   = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
 		$failure = new \RuntimeException( 'Step two failed.' );

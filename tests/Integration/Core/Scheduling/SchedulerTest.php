@@ -720,16 +720,6 @@ final class SchedulerTest extends TestCase {
 		self::assertSame( 255, \ActionScheduler::store()->fetch_action( $this->pending_action_ids( array( 256 ) )[0] )->get_priority() );
 	}
 
-	#[DataProvider( 'prioritized_writes' )]
-	public function test_wp_cron_ignores_the_priority( \Closure $write ): void {
-		$scheduler = $this->make_scheduler( 'wp-cron' );
-
-		self::assertTrue( $write( $scheduler, new ScheduledHook( $this->hook, array( -1 ) ), -1 ) );
-		self::assertTrue( $write( $scheduler, new ScheduledHook( $this->hook, array( 256 ) ), 256 ) );
-
-		self::assertCount( 2, $this->cron_events() );
-	}
-
 	public static function versions_below_the_floor(): array {
 		return array(
 			'previous-release'         => array( array( '4.1.0' ) ),

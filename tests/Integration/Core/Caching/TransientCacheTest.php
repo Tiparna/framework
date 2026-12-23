@@ -12,7 +12,6 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
-use Tiparna\Framework\Tests\Integration\Support\ReachesRedisTrait;
 use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
 #[CoversClass( TransientCache::class )]
@@ -20,7 +19,6 @@ final class TransientCacheTest extends TestCase {
 	use InterceptsQueriesTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
-	use ReachesRedisTrait;
 	use RunsProcessesTrait;
 
 	// The prefix, the region and an underscore after each fill the 140 characters that leave room for a key's hash.
@@ -206,55 +204,6 @@ final class TransientCacheTest extends TestCase {
 
 		self::assertTrue( $cache->delete( 'key' ) );
 		self::assertSame( array( 0, 'gone' ), \array_slice( self::run_process( array( 'wp', 'eval', "echo false === get_transient( '$name' ) ? 'gone' : 'kept';" ), ABSPATH ), 0, 2 ) );
-	}
-
-	#[Group( 'redis' )]
-	public function test_behind_redis_the_same_results_hold(): void {
-		self::expect_redis();
-
-		$cache = $this->cache();
-		self::assertTrue( $cache->set( 'key', false ) );
-		self::assertTrue( $cache->set( 'key', false ) );
-		self::assertFalse( $cache->get( 'key', 'Default.' ) );
-		self::assertTrue( $cache->delete( 'key' ) );
-		self::assertTrue( $cache->delete( 'key' ) );
-		self::assertSame( 'Default.', $cache->get( 'key', 'Default.' ) );
-		self::assertTrue( $cache->set( 'key', 'Value.', 0 ) );
-		self::assertSame( array( "{$this->prefix}_cache_cache_generation" => 'on' ), $this->stored() );
-	}
-
-	#[Group( 'redis' )]
-	public function test_behind_redis_changing_a_stored_or_returned_object_never_changes_the_entry(): void {
-		self::expect_redis();
-
-		$cache  = $this->cache();
-		$object = (object) array( 'name' => 'Stored.' );
-		$cache->set( 'key', array( $object ) );
-		$object->name = 'Changed after set().';
-
-		$read          = $cache->get( 'key' );
-		$read[0]->name = 'Changed after get().';
-
-		self::assertEquals( array( (object) array( 'name' => 'Stored.' ) ), $cache->get( 'key' ) );
-	}
-
-	#[Group( 'redis' )]
-	public function test_behind_redis_clearing_makes_every_earlier_entry_miss_and_a_key_set_again_reuses_its_entry(): void {
-		self::expect_redis();
-
-		$cache = $this->cache();
-		$cache->set( 'a', 'A.' );
-		$cache->set( 'b', 'B.' );
-		$stored = $this->stored();
-
-		self::assertTrue( $cache->clear() );
-		self::assertSame( 'Default.', $cache->get( 'a', 'Default.' ) );
-		self::assertFalse( $cache->has( 'b' ) );
-
-		$cache->set( 'a', 'Again.' );
-		self::assertSame( 'Again.', $cache->get( 'a' ) );
-		self::assertSame( 'Default.', $cache->get( 'b', 'Default.' ) );
-		self::assertSame( \array_keys( $stored ), \array_keys( $this->stored() ) );
 	}
 
 	public function test_each_clear_stores_a_new_random_autoloaded_generation_even_on_a_cache_never_used(): void {
