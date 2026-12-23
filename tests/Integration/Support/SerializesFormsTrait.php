@@ -7,6 +7,15 @@ trait SerializesFormsTrait {
 		return \Dom\HTMLDocument::createFromString( $html, \LIBXML_NOERROR );
 	}
 
+	protected static function texts( \Dom\HTMLDocument $document, string $selector ): array {
+		$texts = array();
+		foreach ( $document->querySelectorAll( $selector ) as $element ) {
+			$texts[] = \trim( $element->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
+		}
+
+		return $texts;
+	}
+
 	// Serializes the form as a browser submits it once the user has set the named visible controls: enabled controls in document order, checked boxes and selected options only.
 	protected static function serialize_form( string $html, string $form_selector, array $changes = array() ): array {
 		$document = self::document( $html );

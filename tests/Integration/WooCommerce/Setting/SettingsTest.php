@@ -776,13 +776,4 @@ final class SettingsTest extends TestCase {
 	protected function settings_path( string $tab, string $section ): string {
 		return "admin.php?page=wc-settings&tab=$tab" . ( '' === $section ? '' : "&section=$section" );
 	}
-
-	protected static function texts( \Dom\HTMLDocument $document, string $selector ): array {
-		$texts = array();
-		foreach ( $document->querySelectorAll( $selector ) as $element ) {
-			$texts[] = \trim( $element->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $texts;
-	}
 }

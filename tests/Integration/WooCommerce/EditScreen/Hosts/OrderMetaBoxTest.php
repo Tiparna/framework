@@ -61,7 +61,7 @@ final class OrderMetaBoxTest extends TestCase {
 		$edit      = $this->edit_screen( $spec, $order->get_id() );
 
 		self::assertSame( array(), $this->records( $dashboard, 'definition' ) );
-		self::assertSame( array( array( 'definition' ) ), $this->records( $edit, 'definition' ) );
+		self::assertSame( array( array( 'definition', $order->get_id() ) ), $this->records( $edit, 'definition' ) );
 	}
 
 	public function test_the_box_shows_on_the_edit_screens_of_its_order_types_only(): void {
@@ -179,16 +179,13 @@ final class OrderMetaBoxTest extends TestCase {
 		$spec  = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
-			array(
-				'per_object'  => true,
-				'contributed' => array( $this->field( 'text', 'extra' ) ),
-			)
+			array( 'contributed' => array( $this->field( 'text', 'extra' ) ) )
 		);
 
 		$request = $this->edit_screen( $spec, $order->get_id() );
 		$box     = $this->box( self::document( $request['body'] ) );
 
-		self::assertContains( array( 'fields', $order->get_id() ), $request['records'] );
+		self::assertContains( array( 'definition', $order->get_id() ), $request['records'] );
 		self::assertContains( array( 'contributed', $order->get_id(), $this->id ), $request['records'] );
 		$this->control( $box, 'name' );
 		$this->control( $box, 'extra' );
@@ -394,6 +391,7 @@ final class OrderMetaBoxTest extends TestCase {
 		return $extra + array(
 			'id'        => $this->id,
 			'slug'      => $this->slug,
+			'prefix'    => $this->prefix,
 			'host'      => 'order',
 			'host_args' => array( 'order_types' => array( 'shop_order' ) ),
 			'form'      => $form + array(

@@ -812,6 +812,7 @@ final class ProductDataTabTest extends TestCase {
 		return array(
 			'id'     => $this->prefix,
 			'slug'   => $this->slug,
+			'prefix' => $this->prefix,
 			'label'  => 'Acme',
 			'groups' => $groups,
 		) + $extra;
@@ -861,15 +862,6 @@ final class ProductDataTabTest extends TestCase {
 	// WooCommerce shows the errors a save stored on the next admin page.
 	protected function errors( array $spec, \WC_Product $product ): array {
 		return self::texts( self::document( $this->edit_screen( $spec, $product->get_id() )['body'] ), '#woocommerce_errors p' );
-	}
-
-	protected static function texts( \Dom\HTMLDocument $document, string $selector ): array {
-		$texts = array();
-		foreach ( $document->querySelectorAll( $selector ) as $element ) {
-			$texts[] = \trim( $element->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $texts;
 	}
 
 	protected function control( \Dom\HTMLDocument $screen, string $name ): \Dom\Element {

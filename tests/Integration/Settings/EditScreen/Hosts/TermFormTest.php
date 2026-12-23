@@ -97,8 +97,7 @@ final class TermFormTest extends TestCase {
 			)
 		);
 		$saved = $this->admin_request( 'POST', 'edit-tags.php', $this->admin, self::FIXTURE, $spec, $data );
-		self::assertIsString( $saved['location'] );
-		$next  = $this->admin_request( 'GET', \explode( '/wp-admin/', $saved['location'], 2 )[1], $this->admin, self::FIXTURE, $spec );
+		$next  = $this->follow( $spec, $saved );
 		$after = $this->edit_screen( $spec, 'category', $term_id );
 
 		self::assertSame( array( 'O\'Brien C:\\dir' ), $this->meta( $term_id, 'name' ) );
@@ -168,6 +167,7 @@ final class TermFormTest extends TestCase {
 		return array(
 			'id'        => $this->id,
 			'slug'      => $this->slug,
+			'prefix'    => $this->prefix,
 			'host'      => 'term',
 			'host_args' => array( 'taxonomies' => array( 'category' ) ),
 			'form'      => $form + array(

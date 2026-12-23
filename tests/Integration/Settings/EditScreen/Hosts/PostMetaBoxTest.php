@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Tiparna\Framework\Core\Logging\ErrorLogLogger;
-use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Tiparna\Framework\Settings\EditScreen\ObjectForm;
 use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
@@ -68,8 +67,8 @@ final class PostMetaBoxTest extends TestCase {
 		$edit      = $this->edit_screen( $spec, $post_id );
 
 		self::assertSame( array(), $definition->calls );
-		self::assertNotContains( array( 'definition' ), $dashboard['records'] );
-		self::assertSame( array( array( 'definition' ) ), \array_values( \array_filter( $edit['records'], static fn ( array $record ): bool => 'definition' === $record[0] ) ) );
+		self::assertSame( array(), $this->records( $dashboard, 'definition' ) );
+		self::assertSame( array( array( 'definition', $post_id ) ), $this->records( $edit, 'definition' ) );
 	}
 
 	public function test_the_box_shows_on_the_edit_screens_of_its_post_types_only(): void {
@@ -198,16 +197,13 @@ final class PostMetaBoxTest extends TestCase {
 		$spec    = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
-			array(
-				'per_object'  => true,
-				'contributed' => array( $this->field( 'text', 'extra' ) ),
-			)
+			array( 'contributed' => array( $this->field( 'text', 'extra' ) ) )
 		);
 
 		$request = $this->edit_screen( $spec, $post_id );
 		$box     = $this->box( self::document( $request['body'] ) );
 
-		self::assertContains( array( 'fields', $post_id ), $request['records'] );
+		self::assertContains( array( 'definition', $post_id ), $request['records'] );
 		self::assertContains( array( 'contributed', $post_id, $this->id ), $request['records'] );
 		$this->control( $box, 'name' );
 		$this->control( $box, 'extra' );
@@ -653,7 +649,7 @@ final class PostMetaBoxTest extends TestCase {
 		$saved      = $this->block_editor_save( $spec, $post_id, array( $this->control_name( 'note' ) => 'too long' ) );
 		$redirected = $this->follow( $spec, $saved );
 		wp_set_current_user( $this->admin );
-		$delivered = new AdminNotices( new PluginIdentity( $this->identity->file, $this->slug, $this->id ), new ErrorLogLogger( $this->identity ) )->rest_deliver();
+		$delivered = new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) )->rest_deliver();
 		$list      = $this->admin_request( 'GET', 'edit.php', $this->admin, self::FIXTURE, $spec );
 
 		self::assertSame( array( 'kept' ), $this->meta( $post_id, 'note' ) );
@@ -666,6 +662,7 @@ final class PostMetaBoxTest extends TestCase {
 		return $extra + array(
 			'id'        => $this->id,
 			'slug'      => $this->slug,
+			'prefix'    => $this->prefix,
 			'host'      => 'post',
 			'host_args' => array( 'post_types' => array( 'post' ) ),
 			'editor'    => 'classic',

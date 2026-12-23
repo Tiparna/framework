@@ -37,12 +37,7 @@ trait InspectsObjectFormsTrait {
 	}
 
 	protected static function rejections( string $html ): array {
-		$messages = array();
-		foreach ( self::document( $html )->querySelectorAll( 'div.notice-error.is-dismissible > p' ) as $message ) {
-			$messages[] = \trim( $message->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $messages;
+		return self::texts( self::document( $html ), 'div.notice-error.is-dismissible > p' );
 	}
 
 	protected function box( \Dom\HTMLDocument $screen ): \Dom\Element {

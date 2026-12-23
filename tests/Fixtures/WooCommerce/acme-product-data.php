@@ -44,7 +44,7 @@ add_action(
 			}
 		);
 
-		new ProductDataTab( new PluginIdentity( __FILE__, $spec['slug'], 'acme' ), $spec['id'], $definition )->register_hooks();
+		new ProductDataTab( new PluginIdentity( __FILE__, $spec['slug'], $spec['prefix'] ), $spec['id'], $definition )->register_hooks();
 	}
 );
 

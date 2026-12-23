@@ -238,6 +238,7 @@ final class UserProfileTest extends TestCase {
 		return array(
 			'id'        => $this->id,
 			'slug'      => $this->slug,
+			'prefix'    => $this->prefix,
 			'host'      => 'user',
 			'host_args' => array(),
 			'form'      => $form + array(
