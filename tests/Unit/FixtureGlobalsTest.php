@@ -46,10 +46,10 @@ final class FixtureGlobalsTest extends TestCase {
 		self::assertIsArray( $models );
 
 		// The loader skips the includes whose names start with an underscore.
-		$files = \array_filter( array( $entry, "$root/functions.php", ...$includes, ...$models ), static fn ( string $file ): bool => \is_file( $file ) && ! \str_starts_with( \basename( $file ), '_' ) );
+		$loaded = \array_filter( $includes, static fn ( string $file ): bool => ! \str_starts_with( \basename( $file ), '_' ) );
 
 		$untagged = array();
-		foreach ( $files as $file ) {
+		foreach ( array( $entry, "$root/functions.php", ...$loaded, ...$models ) as $file ) {
 			$nodes = new ParserFactory()->createForHostVersion()->parse( (string) \file_get_contents( $file ) );
 			foreach ( new NodeFinder()->find( $nodes, self::declares_global( ... ) ) as $node ) {
 				if ( 1 !== \preg_match( '/^[ \t]*\/?\*+[ \t]*@api\s/m', (string) $node->getDocComment()?->getText() ) ) {

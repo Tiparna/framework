@@ -744,29 +744,14 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	protected static function notices( string $html ): array {
-		$notices = array();
-		foreach ( self::document( $html )->querySelectorAll( '.settings-error' ) as $notice ) {
-			$notices[] = \trim( $notice->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $notices;
+		return self::texts( self::document( $html ), '.settings-error' );
 	}
 
 	protected static function row_titles( string $html ): array {
-		$titles = array();
-		foreach ( self::document( $html )->querySelectorAll( 'form tr th' ) as $title ) {
-			$titles[] = \trim( $title->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $titles;
+		return self::texts( self::document( $html ), 'form tr th' );
 	}
 
 	protected static function tab_titles( string $html ): array {
-		$titles = array();
-		foreach ( self::document( $html )->querySelectorAll( '.nav-tab' ) as $tab ) {
-			$titles[] = \trim( $tab->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $titles;
+		return self::texts( self::document( $html ), '.nav-tab' );
 	}
 }
