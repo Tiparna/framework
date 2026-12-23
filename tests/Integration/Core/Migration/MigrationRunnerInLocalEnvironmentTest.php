@@ -70,6 +70,6 @@ final class MigrationRunnerInLocalEnvironmentTest extends TestCase {
 	}
 
 	protected function make_runner( array $steps ): MigrationRunner {
-		return new MigrationRunner( $this->identity, $steps, new PsrNullLogger(), new Scheduler( $this->identity ) );
+		return new MigrationRunner( $this->identity, $steps, new PsrNullLogger(), new Scheduler( $this->identity, new PsrNullLogger() ) );
 	}
 }

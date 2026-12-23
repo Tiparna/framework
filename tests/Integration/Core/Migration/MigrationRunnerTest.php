@@ -662,7 +662,7 @@ final class MigrationRunnerTest extends TestCase {
 		);
 		\ActionScheduler::store()->log_execution( (int) $running[0] );
 
-		$this->load_wordpress( $this->make_runner( array( new RecordedBatches( 3 ) ), null, null, new Scheduler( $this->identity ) ) );
+		$this->load_wordpress( $this->make_runner( array( new RecordedBatches( 3 ) ), null, null, new Scheduler( $this->identity, $this->logger ) ) );
 
 		self::assertSame( 0, $this->count_pending_runs() );
 	}
@@ -924,7 +924,7 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_batched_step_finishes_through_real_scheduler_dispatch( string $kind ): void {
 		$clock     = new SettableClock( new \DateTimeImmutable( '@' . \time() ) );
 		$batches   = new RecordedBatches( 5, static fn () => $clock->advance( 10 ) );
-		$scheduler = 'action-scheduler' === $kind ? new Scheduler( $this->identity ) : $this->make_wp_cron_scheduler();
+		$scheduler = 'action-scheduler' === $kind ? new Scheduler( $this->identity, $this->logger ) : $this->make_wp_cron_scheduler();
 
 		$requests = 0;
 		while ( 1 > MigrationRunner::get_revision( $this->option ) && $requests < 5 ) {
@@ -944,7 +944,7 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_spent_budget_leaves_nothing_due_for_the_queue_run_in_progress_and_the_next_request_resumes(): void {
 		$clock   = new SettableClock( new \DateTimeImmutable( '@' . \time() ) );
 		$batches = new RecordedBatches( 5, static fn () => $clock->advance( 30 ) );
-		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity ) ) );
+		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity, $this->logger ) ) );
 
 		self::run_due_actions( "$this->hook_root/migration/run" );
 		// A queue run that pauses between actions claims again later, as wp action-scheduler run --pause does.
@@ -954,7 +954,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 0, $this->count_pending_runs() );
 
 		remove_all_actions( "$this->hook_root/migration/run" );
-		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity ) ) );
+		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity, $this->logger ) ) );
 		self::run_due_actions( "$this->hook_root/migration/run" );
 
 		self::assertSame( 2, $batches->processed );
@@ -981,7 +981,7 @@ final class MigrationRunnerTest extends TestCase {
 	protected function make_wp_cron_scheduler(): Scheduler {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
 
-		return new Scheduler( $this->identity );
+		return new Scheduler( $this->identity, $this->logger );
 	}
 
 	protected function step( int|string $name ): \Closure {

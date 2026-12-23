@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger as PsrNullLogger;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Core\Scheduling\ScheduledHook;
 use Tiparna\Framework\Core\Scheduling\Scheduler;
@@ -112,7 +113,7 @@ final class SchedulerOnSwitchedSiteTest extends TestCase {
 
 	// The network carries no WooCommerce, so the default backends resolve to WP-Cron alone.
 	protected function make_scheduler(): Scheduler {
-		$scheduler = new Scheduler( new PluginIdentity( __FILE__, 'acme', 'acme' ) );
+		$scheduler = new Scheduler( new PluginIdentity( __FILE__, 'acme', 'acme' ), new PsrNullLogger() );
 		$scheduler->register_hooks();
 
 		return $scheduler;

@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Defines the plugin's accessor and boots it on plugins_loaded.
+ * Defines the plugin's accessor, boots the plugin on plugins_loaded and unschedules its jobs on deactivation.
  *
  * @since   1.0.0
  * @version 1.0.0
@@ -18,6 +18,12 @@ add_action(
 		acme_pc_plugin()->boot();
 	},
 	15
+);
+register_deactivation_hook(
+	ACME_PC_FILE,
+	static function (): void {
+		acme_pc_plugin()->deactivate();
+	}
 );
 
 /**

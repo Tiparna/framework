@@ -206,7 +206,7 @@ final class MigrationNoticeTest extends TestCase {
 	protected function make_runner( array $steps ): MigrationRunner {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
 
-		return new MigrationRunner( $this->identity, $steps, new RecordingLogger(), new Scheduler( $this->identity ) );
+		return new MigrationRunner( $this->identity, $steps, new RecordingLogger(), new Scheduler( $this->identity, new RecordingLogger() ) );
 	}
 
 	// The handler exits after redirecting, so the redirect and wp_die() throw to return here first.

@@ -15,6 +15,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
+use Tiparna\Framework\Tests\Integration\Support\RecordingLogger;
 use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 use Tiparna\Framework\Tests\Integration\Support\ReportsActionSchedulerVersionsTrait;
 
@@ -32,13 +33,16 @@ final class SchedulerTest extends TestCase {
 
 	protected string $hook;
 
+	protected RecordingLogger $logger;
+
 	protected array $writes = array();
 
 	protected array $calls = array();
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->hook = 'acme_scheduling_' . \bin2hex( \random_bytes( 4 ) );
+		$this->hook   = 'acme_scheduling_' . \bin2hex( \random_bytes( 4 ) );
+		$this->logger = new RecordingLogger();
 		$this->record_doing_it_wrong();
 		add_action(
 			'action_scheduler_stored_action',
@@ -77,7 +81,7 @@ final class SchedulerTest extends TestCase {
 	public function test_unscheduling_a_hook_rejects_an_empty_hook_name(): void {
 		$this->expectException( InvalidArgumentException::class );
 
-		new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ) )->unschedule_hook( '' );
+		new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ), $this->logger )->unschedule_hook( '' );
 	}
 
 	public static function schedulers(): array {
@@ -394,7 +398,7 @@ final class SchedulerTest extends TestCase {
 
 	public function test_a_recurring_wp_cron_write_needs_no_earlier_hook_registration(): void {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
-		$scheduler = new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ) );
+		$scheduler = new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ), $this->logger );
 
 		self::assertTrue( $scheduler->ensure_recurring( new ScheduledHook( $this->hook ), Recurrence::from_interval( 3900 ) ) );
 
@@ -560,6 +564,49 @@ final class SchedulerTest extends TestCase {
 			'status' => \ActionScheduler_Store::STATUS_PENDING,
 		);
 		self::assertCount( 1, as_get_scheduled_actions( $other, 'ids' ) );
+	}
+
+	public function test_unscheduling_a_footprint_unschedules_each_hook_it_names(): void {
+		wp_schedule_single_event( \time() + 3600, $this->hook );
+		as_enqueue_async_action( "{$this->hook}_action", array(), self::GROUP );
+		as_enqueue_async_action( "{$this->hook}_other", array(), self::GROUP );
+
+		$this->make_scheduler( 'action-scheduler' )->unschedule_footprint(
+			array(
+				'option_prefixes' => array( 'acme_' ),
+				'cron_hooks'      => array( $this->hook ),
+				'as_hooks'        => array( "{$this->hook}_action" ),
+			)
+		);
+
+		self::assertSame( array(), $this->cron_events() );
+		self::assertFalse( as_has_scheduled_action( "{$this->hook}_action" ) );
+		self::assertTrue( as_has_scheduled_action( "{$this->hook}_other" ) );
+		self::assertSame( array(), $this->logger->records );
+	}
+
+	public function test_a_hook_that_cannot_be_unscheduled_is_logged_and_the_footprint_s_other_hooks_are_unscheduled(): void {
+		$cause = new \RuntimeException( 'The cron store is locked.' );
+		add_filter( 'pre_unschedule_hook', fn ( mixed $result, string $hook ): mixed => "{$this->hook}_locked" === $hook ? new \WP_Error( 'acme_locked', 'The hook is locked.', $cause ) : $result, 10, 2 );
+		wp_schedule_single_event( \time() + 3600, $this->hook );
+
+		$this->make_scheduler( 'action-scheduler' )->unschedule_footprint( array( 'cron_hooks' => array( "{$this->hook}_locked", $this->hook ) ) );
+
+		self::assertSame( array(), $this->cron_events() );
+		self::assertSame(
+			array(
+				array(
+					'warning',
+					'Could not unschedule {hook} on deactivation: {error}',
+					array(
+						'hook'      => "{$this->hook}_locked",
+						'error'     => 'The hook is locked.',
+						'exception' => $cause,
+					),
+				),
+			),
+			$this->logger->records
+		);
 	}
 
 	public function test_is_scheduled_sees_a_pending_invocation_on_either_scheduler(): void {
@@ -800,7 +847,7 @@ final class SchedulerTest extends TestCase {
 	// Action Scheduler below its floor leaves the writes to WP-Cron. A scheduler reads the version at each call, so the kind holds until the next call here.
 	protected function make_scheduler( string $kind ): Scheduler {
 		'wp-cron' === $kind ? $this->report_action_scheduler_versions( array( '3.9.0' ) ) : $this->restore_action_scheduler_versions();
-		$scheduler = new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ) );
+		$scheduler = new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ), $this->logger );
 		$scheduler->register_hooks();
 
 		return $scheduler;

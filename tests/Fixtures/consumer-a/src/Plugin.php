@@ -63,7 +63,7 @@ final class Plugin {
 	);
 
 	/**
-	 * The plugin's stored data by kind, which uninstall reads.
+	 * The plugin's stored data by kind, which uninstall and deactivation read.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -153,7 +153,7 @@ final class Plugin {
 	public function __construct() {
 		$this->identity  = new PluginIdentity( ACME_CA_FILE, self::SLUG, self::PREFIX );
 		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'ACME_CA_DEBUG' ) && true === \constant( 'ACME_CA_DEBUG' ) ? 'debug' : null );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 
@@ -171,6 +171,18 @@ final class Plugin {
 	 */
 	public function boot(): void {
 		$this->boundary->run( $this->compose( ... ) );
+	}
+
+	/**
+	 * Unschedules the footprint's jobs on the current site, logging each one that could not be unscheduled.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @return  void
+	 */
+	public function deactivate(): void {
+		$this->scheduler->unschedule_footprint( self::FOOTPRINT );
 	}
 
 	// endregion
