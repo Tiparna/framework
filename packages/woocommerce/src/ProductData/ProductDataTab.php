@@ -93,7 +93,7 @@ final class ProductDataTab {
 	 * @return  array<mixed>
 	 */
 	public function add_tab( array $tabs ): array {
-		$product = self::get_edited_product();
+		$product = $this->get_edited_product();
 		$tab     = \is_null( $product ) ? null : $this->get_tab( $product );
 		if ( \is_null( $tab ) ) {
 			return $tabs;
@@ -118,7 +118,7 @@ final class ProductDataTab {
 	 * @return  void
 	 */
 	public function render_panel(): void {
-		$product = self::get_edited_product();
+		$product = $this->get_edited_product();
 		$tab     = \is_null( $product ) ? null : $this->get_tab( $product );
 		if ( \is_null( $product ) || \is_null( $tab ) ) {
 			return;
@@ -128,7 +128,7 @@ final class ProductDataTab {
 		foreach ( $this->get_groups( $tab, $product ) as $group ) {
 			echo '<div class="' . esc_attr( \implode( ' ', \array_merge( array( 'options_group' ), $group['class'] ?? array() ) ) ) . '">';
 			foreach ( $group['fields'] as $field ) {
-				self::print_row( $field, $product );
+				$this->print_row( $field, $product );
 			}
 
 			echo '</div>';
@@ -169,20 +169,20 @@ final class ProductDataTab {
 		$posted    = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- WooCommerce verifies its meta box nonce and the edit_post capability before it fires this action, and Forms::sanitize_fields() sanitizes each field.
 		$submitted = array();
 		foreach ( $fields as $id => $field ) {
-			if ( \array_key_exists( self::get_key( $field ), $posted ) ) {
-				$submitted[ $id ] = $posted[ self::get_key( $field ) ];
+			if ( \array_key_exists( $this->get_key( $field ), $posted ) ) {
+				$submitted[ $id ] = $posted[ $this->get_key( $field ) ];
 			}
 		}
 
 		$result = Forms::sanitize_fields( \array_values( $fields ), $submitted );
 		StoredData::check_values( $result['values'] );
 		foreach ( $result['values'] as $id => $value ) {
-			$product->update_meta_data( self::get_key( $fields[ $id ] ), $value ); // @phpstan-ignore argument.type (WooCommerce stores any value its data store can serialize, though its docblock lists only strings and arrays.)
+			$product->update_meta_data( $this->get_key( $fields[ $id ] ), $value ); // @phpstan-ignore argument.type (WooCommerce stores any value its data store can serialize, though its docblock lists only strings and arrays.)
 		}
 
 		foreach ( $result['errors'] as $id => $error ) {
 			// WooCommerce prints its meta box errors through wp_kses_post(), which would keep markup from a label or a rejection's message.
-			\WC_Admin_Meta_Boxes::add_error( esc_html( Forms::get_rejection_message( self::get_title( $fields[ $id ] ), $error ) ) );
+			\WC_Admin_Meta_Boxes::add_error( esc_html( Forms::get_rejection_message( $this->get_title( $fields[ $id ] ), $error ) ) );
 		}
 	}
 
@@ -245,14 +245,14 @@ final class ProductDataTab {
 	 *
 	 * @return  void
 	 */
-	protected static function print_row( array $field, \WC_Product $product ): void {
+	protected function print_row( array $field, \WC_Product $product ): void {
 		if ( ! isset( $field['id'] ) ) {
 			return;
 		}
 
 		$id             = $field['id'];
-		$key            = self::get_key( $field );
-		$field['label'] = self::get_title( $field );
+		$key            = $this->get_key( $field );
+		$field['label'] = $this->get_title( $field );
 		$field['name']  = $key;
 		// WooCommerce reads post meta by id when the value is null, and the edit context keeps a view filter's value from being saved back.
 		$field['value'] = ProductMeta::get_value( $product, $key, $field['default'] ?? '', 'edit' );
@@ -318,7 +318,7 @@ final class ProductDataTab {
 	 *
 	 * @return  string
 	 */
-	protected static function get_key( array $field ): string {
+	protected function get_key( array $field ): string {
 		return \rtrim( $field['name'] ?? $field['id'] ?? '', '[]' );
 	}
 
@@ -332,7 +332,7 @@ final class ProductDataTab {
 	 *
 	 * @return  string
 	 */
-	protected static function get_title( array $field ): string {
+	protected function get_title( array $field ): string {
 		return Forms::get_title( array( 'title' => $field['label'] ?? '' ) + $field );
 	}
 
@@ -344,7 +344,7 @@ final class ProductDataTab {
 	 *
 	 * @return  \WC_Product|null
 	 */
-	protected static function get_edited_product(): ?\WC_Product {
+	protected function get_edited_product(): ?\WC_Product {
 		$product = $GLOBALS['product_object'] ?? null;
 		return $product instanceof \WC_Product ? $product : null;
 	}
