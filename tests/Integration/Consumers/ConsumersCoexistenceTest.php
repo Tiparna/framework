@@ -38,7 +38,7 @@ final class ConsumersCoexistenceTest extends TestCase {
 		$plugin  = $this->install_consumer( $activated, "acme-$activated" );
 		$this->store_active_plugins( array( $running, 'woocommerce/woocommerce.php' ) );
 
-		$request = $this->consumer_request( 'GET', 'plugins.php?action=activate&plugin=' . \rawurlencode( $plugin ), $this->make_user( 'acme_admin', 'administrator' ), array( 'nonce' => "activate-plugin_$plugin" ) );
+		$request = $this->consumer_request( 'GET', 'plugins.php?action=activate&plugin=' . \rawurlencode( $plugin ), $this->create_user( 'acme_admin', 'administrator' ), array( 'nonce' => "activate-plugin_$plugin" ) );
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( '/wp-admin/plugins.php?activate=true', (string) $request['location'] );
@@ -56,7 +56,7 @@ final class ConsumersCoexistenceTest extends TestCase {
 
 		$this->store_active_plugins( array( ...$plugins, 'woocommerce/woocommerce.php' ) );
 
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_admin', 'administrator' ), array() );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_admin', 'administrator' ), array() );
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );

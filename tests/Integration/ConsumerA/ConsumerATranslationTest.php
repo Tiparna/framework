@@ -17,7 +17,7 @@ final class ConsumerATranslationTest extends TestCase {
 		$request = $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'activate'  => $plugin,
 				'constants' => array( 'ACME_CA_FAULT' => 'construct' ),

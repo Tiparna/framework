@@ -29,7 +29,7 @@ final class OrderMetaBoxTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin = $this->make_user( 'acme_order_meta_box_admin', 'administrator' );
+		$this->admin = $this->create_user( 'acme_order_meta_box_admin', 'administrator' );
 		$this->id    = "{$this->prefix}_details";
 	}
 
@@ -54,7 +54,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_the_definition_is_evaluated_only_when_a_screen_needs_it(): void {
-		$order = $this->make_order();
+		$order = $this->create_order();
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$dashboard = $this->admin_request( 'GET', 'index.php', $this->admin, self::FIXTURE, $spec );
@@ -65,7 +65,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_the_box_shows_on_the_edit_screens_of_its_order_types_only(): void {
-		$order = $this->make_order();
+		$order = $this->create_order();
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$other = $this->spec( array( $this->field( 'text', 'name' ) ), array(), array( 'host_args' => array( 'order_types' => array( 'shop_subscription' ) ) ) );
 
@@ -79,7 +79,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_the_box_sits_in_its_context(): void {
-		$order = $this->make_order();
+		$order = $this->create_order();
 		$spec  = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
@@ -97,8 +97,8 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_user_lacking_the_forms_capability_gets_no_box(): void {
-		$order   = $this->make_order();
-		$manager = $this->make_user( 'acme_order_meta_box_manager', 'shop_manager' );
+		$order   = $this->create_order();
+		$manager = $this->create_user( 'acme_order_meta_box_manager', 'shop_manager' );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'manage_options' ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $order->get_id(), $manager )['body'] );
@@ -108,7 +108,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_single_control_is_labeled_by_its_row(): void {
-		$order = $this->make_order();
+		$order = $this->create_order();
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$box = $this->box( self::document( $this->edit_screen( $spec, $order->get_id() )['body'] ) );
@@ -121,7 +121,7 @@ final class OrderMetaBoxTest extends TestCase {
 
 	#[DataProvider( 'group_fields' )]
 	public function test_a_group_is_one_fieldset_named_by_its_own_legend_under_its_rows_title( array $keys ): void {
-		$order = $this->make_order();
+		$order = $this->create_order();
 		$spec  = $this->spec( array( $this->field( $keys['type'], 'color', $keys + array( 'options' => self::COLORS ) ) ) );
 
 		$box = $this->box( self::document( $this->edit_screen( $spec, $order->get_id() )['body'] ) );
@@ -136,7 +136,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_controls_carry_the_stored_value_or_else_the_default(): void {
-		$order = $this->make_order(
+		$order = $this->create_order(
 			array(
 				"_{$this->prefix}_name"  => 'stored',
 				"_{$this->prefix}_empty" => '',
@@ -175,7 +175,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_per_object_fields_receive_the_order_and_contributed_fields_render(): void {
-		$order = $this->make_order();
+		$order = $this->create_order();
 		$spec  = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
@@ -202,7 +202,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_update_stores_the_accepted_values_through_the_orders_meta(): void {
-		$order = $this->make_order(
+		$order = $this->create_order(
 			array(
 				"_{$this->prefix}_kept" => 'kept',
 				"_{$this->prefix}_flag" => 'yes',
@@ -238,7 +238,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_rejection_keeps_the_value_and_shows_once_on_the_edit_screen_woocommerce_redirects_to(): void {
-		$order = $this->make_order( array( "_{$this->prefix}_note" => 'kept' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec  = $this->spec(
 			array(
 				$this->field(
@@ -263,7 +263,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_status_change_in_the_same_save_sees_the_stored_values(): void {
-		$order = $this->make_order( array( "_{$this->prefix}_name" => 'old' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_name" => 'old' ) );
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ), array(), array( 'status_probe' => "_{$this->prefix}_name" ) );
 
 		$saved = $this->save(
@@ -296,9 +296,9 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_nonce_minted_for_another_order_or_none_stores_nothing(): void {
-		$order = $this->make_order( array( "_{$this->prefix}_name" => 'kept' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_name" => 'kept' ) );
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ) );
-		$other = self::serialize_form( $this->edit_screen( $spec, $this->make_order()->get_id() )['body'], 'form#order' );
+		$other = self::serialize_form( $this->edit_screen( $spec, $this->create_order()->get_id() )['body'], 'form#order' );
 
 		$this->save( $spec, $order->get_id(), array( $this->control_name( 'name' ) => 'borrowed' ), array( "{$this->id}_nonce" => $other[ "{$this->id}_nonce" ] ) );
 		$this->save( $spec, $order->get_id(), array( $this->control_name( 'name' ) => 'unsigned' ), array(), array( "{$this->id}_nonce" ) );
@@ -307,8 +307,8 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_user_without_the_forms_capability_stores_nothing(): void {
-		$order   = $this->make_order( array( "_{$this->prefix}_name" => 'kept' ) );
-		$manager = $this->make_user( 'acme_order_meta_box_manager', 'shop_manager' );
+		$order   = $this->create_order( array( "_{$this->prefix}_name" => 'kept' ) );
+		$manager = $this->create_user( 'acme_order_meta_box_manager', 'shop_manager' );
 		$open    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$closed  = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'manage_options' ) );
 
@@ -319,7 +319,7 @@ final class OrderMetaBoxTest extends TestCase {
 	}
 
 	public function test_an_order_saved_in_code_stores_nothing(): void {
-		$order = $this->make_order( array( "_{$this->prefix}_name" => 'kept' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_name" => 'kept' ) );
 		$form  = new ObjectForm(
 			$this->identity,
 			$this->id,
@@ -351,7 +351,7 @@ final class OrderMetaBoxTest extends TestCase {
 
 	public function test_on_the_posts_table_the_box_shows_the_stored_values(): void {
 		$this->use_order_storage( 'posts' );
-		$order = $this->make_order( array( "_{$this->prefix}_name" => 'stored' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_name" => 'stored' ) );
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ) ), array(), array( 'storage' => 'posts' ) );
 
 		$screen = self::document( $this->posts_edit_screen( $spec, $order->get_id() )['body'] );
@@ -363,7 +363,7 @@ final class OrderMetaBoxTest extends TestCase {
 
 	public function test_on_the_posts_table_update_stores_the_accepted_values(): void {
 		$this->use_order_storage( 'posts' );
-		$order = $this->make_order( array( "_{$this->prefix}_name" => 'old' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_name" => 'old' ) );
 		$spec  = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'checkbox', 'flag' ) ), array(), array( 'storage' => 'posts' ) );
 
 		$this->posts_save(
@@ -381,7 +381,7 @@ final class OrderMetaBoxTest extends TestCase {
 
 	public function test_on_the_posts_table_a_rejection_shows_after_the_redirect(): void {
 		$this->use_order_storage( 'posts' );
-		$order = $this->make_order( array( "_{$this->prefix}_note" => 'kept' ) );
+		$order = $this->create_order( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec  = $this->spec( array( $this->field( 'text', 'note', array( 'validate' => 'acme:reject' ) ) ), array(), array( 'storage' => 'posts' ) );
 
 		$saved = $this->posts_save( $spec, $order->get_id(), array( $this->control_name( 'note' ) => 'too long' ) );

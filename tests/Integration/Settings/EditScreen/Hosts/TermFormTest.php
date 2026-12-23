@@ -29,8 +29,8 @@ final class TermFormTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin  = $this->make_user( 'acme_object_forms_admin', 'administrator' );
-		$this->editor = $this->make_user( 'acme_object_forms_editor', 'editor' );
+		$this->admin  = $this->create_user( 'acme_object_forms_admin', 'administrator' );
+		$this->editor = $this->create_user( 'acme_object_forms_editor', 'editor' );
 		$this->id     = "{$this->prefix}_term";
 	}
 
@@ -45,8 +45,8 @@ final class TermFormTest extends TestCase {
 	}
 
 	public function test_the_form_shows_after_cores_fields_on_its_taxonomies_edit_screens_only(): void {
-		$category = $this->make_term( 'category' );
-		$tag      = $this->make_term( 'post_tag' );
+		$category = $this->create_term( 'category' );
+		$tag      = $this->create_term( 'post_tag' );
 		$spec     = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'radio', 'color', array( 'options' => self::COLORS ) ) ) );
 
 		$edit  = self::document( $this->edit_screen( $spec, 'category', $category )['body'] );
@@ -63,7 +63,7 @@ final class TermFormTest extends TestCase {
 	}
 
 	public function test_controls_carry_the_stored_value_or_else_the_default(): void {
-		$term_id = $this->make_term( 'category' );
+		$term_id = $this->create_term( 'category' );
 		add_term_meta( $term_id, "_{$this->prefix}_name", 'stored' );
 		$spec = $this->spec( array( $this->field( 'text', 'name', array( 'default' => 'fresh' ) ), $this->field( 'text', 'absent', array( 'default' => 'fresh' ) ) ) );
 
@@ -74,7 +74,7 @@ final class TermFormTest extends TestCase {
 	}
 
 	public function test_a_user_lacking_the_forms_capability_gets_no_section(): void {
-		$term_id = $this->make_term( 'category' );
+		$term_id = $this->create_term( 'category' );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'manage_options' ) );
 
 		$edit = self::document( $this->admin_request( 'GET', "term.php?taxonomy=category&tag_ID=$term_id", $this->editor, self::FIXTURE, $spec )['body'] );
@@ -84,7 +84,7 @@ final class TermFormTest extends TestCase {
 	}
 
 	public function test_update_saves_the_accepted_fields_and_shows_a_rejection_after_the_redirect(): void {
-		$term_id = $this->make_term( 'category' );
+		$term_id = $this->create_term( 'category' );
 		add_term_meta( $term_id, "_{$this->prefix}_note", 'kept' );
 		$spec = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'text', 'note', array( 'validate' => 'acme:reject' ) ) ) );
 
@@ -108,7 +108,7 @@ final class TermFormTest extends TestCase {
 	}
 
 	public function test_quick_edit_stores_nothing(): void {
-		$term_id = $this->make_term( 'category' );
+		$term_id = $this->create_term( 'category' );
 		add_term_meta( $term_id, "_{$this->prefix}_name", 'kept' );
 		$spec = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$list = self::document( $this->admin_request( 'GET', 'edit-tags.php?taxonomy=category', $this->admin, self::FIXTURE, $spec )['body'] );
@@ -135,7 +135,7 @@ final class TermFormTest extends TestCase {
 	}
 
 	public function test_an_update_in_code_stores_nothing(): void {
-		$term_id = $this->make_term( 'category' );
+		$term_id = $this->create_term( 'category' );
 		add_term_meta( $term_id, "_{$this->prefix}_name", 'kept' );
 		$form = new ObjectForm(
 			$this->identity,
@@ -178,7 +178,7 @@ final class TermFormTest extends TestCase {
 		);
 	}
 
-	protected function make_term( string $taxonomy ): int {
+	protected function create_term( string $taxonomy ): int {
 		$term = wp_insert_term( "$this->prefix " . \count( $this->terms ), $taxonomy );
 		self::assertIsArray( $term );
 		$this->terms[] = array( (int) $term['term_id'], $taxonomy );

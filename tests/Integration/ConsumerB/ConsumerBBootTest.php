@@ -16,7 +16,7 @@ final class ConsumerBBootTest extends TestCase {
 
 	public function test_the_plugin_boots_without_woocommerce_and_its_settings_tab_renders_its_field(): void {
 		$plugin  = $this->install_consumer( 'consumer-b', 'acme-consumer-b' );
-		$request = $this->consumer_request( 'GET', 'options-general.php?page=acme_cb', $this->make_user( 'acme_cb_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$request = $this->consumer_request( 'GET', 'options-general.php?page=acme_cb', $this->create_user( 'acme_cb_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
 		self::assertNull( $request['died'] );
 		self::assertFalse( $request['records']['woocommerce_present'] );

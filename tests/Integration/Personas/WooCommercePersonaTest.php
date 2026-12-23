@@ -19,7 +19,7 @@ final class WooCommercePersonaTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin = $this->make_user( 'acme_pw_admin', 'administrator' );
+		$this->admin = $this->create_user( 'acme_pw_admin', 'administrator' );
 		$this->spec  = array( 'activate' => $this->install_consumer( 'personas/woocommerce', 'acme-persona-woocommerce' ) );
 	}
 

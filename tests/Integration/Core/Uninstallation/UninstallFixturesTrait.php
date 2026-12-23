@@ -65,21 +65,21 @@ trait UninstallFixturesTrait {
 		update_option( "_transient_{$p}_kept_transient", 'x' ); // A row, because a consenting run flushes every transient a persistent object cache holds.
 
 		foreach ( array( 'publish', 'trash', 'auto-draft' ) as $status ) {
-			$this->ids['type'][] = $this->make_post( "{$p}_type", $status );
+			$this->ids['type'][] = $this->create_post( "{$p}_type", $status );
 		}
 
-		$this->ids['foreign_post'] = $this->make_post( "{$p}_other", 'publish' );
+		$this->ids['foreign_post'] = $this->create_post( "{$p}_other", 'publish' );
 
 		$term = wp_insert_term( "$p-term", 'category' );
 		self::assertIsArray( $term );
 		$this->ids['term'] = (int) $term['term_id'];
 
-		$this->ids['comment'] = $this->make_comment( 'comment' );
-		$this->ids['note']    = $this->make_comment( "{$p}_note" );
+		$this->ids['comment'] = $this->create_comment( 'comment' );
+		$this->ids['note']    = $this->create_comment( "{$p}_note" );
 
 		// WordPress lowercases a post type on insert, so the post type's letter-case twin is written directly.
-		$this->ids['upper_post']    = $this->make_post( "{$p}_other", 'publish' );
-		$this->ids['upper_comment'] = $this->make_comment( \strtoupper( "{$p}_note" ) );
+		$this->ids['upper_post']    = $this->create_post( "{$p}_other", 'publish' );
+		$this->ids['upper_comment'] = $this->create_comment( \strtoupper( "{$p}_note" ) );
 		$wpdb->update( $wpdb->posts, array( 'post_type' => \strtoupper( "{$p}_type" ) ), array( 'ID' => $this->ids['upper_post'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Writes a row the API would not.
 
 		$meta_objects = array(
@@ -93,7 +93,7 @@ trait UninstallFixturesTrait {
 			}
 		}
 
-		$this->ids['user'] = $this->make_user( 'acme_uninstall_user', 'subscriber' );
+		$this->ids['user'] = $this->create_user( 'acme_uninstall_user', 'subscriber' );
 		foreach ( array( \strtoupper( "{$p}_global_state" ), \strtoupper( "$blog_prefix{$p}_site_a" ), "$blog_prefix{$p}_site_state", "$blog_prefix{$p}_site_a", "{$p}_global_state", "{$p}_global_a", "{$p}_site_state", "{$p}_kept", "$blog_prefix{$p}_kept" ) as $key ) {
 			add_user_meta( $this->ids['user'], $key, 'x' );
 		}
@@ -292,7 +292,7 @@ trait UninstallFixturesTrait {
 		return ! empty( $roles[ $role ]['capabilities'][ $capability ] );
 	}
 
-	protected function make_post( string $type, string $status ): int {
+	protected function create_post( string $type, string $status ): int {
 		$id = wp_insert_post(
 			array(
 				'post_type'   => $type,
@@ -306,7 +306,7 @@ trait UninstallFixturesTrait {
 		return $id;
 	}
 
-	protected function make_comment( string $type ): int {
+	protected function create_comment( string $type ): int {
 		$id = wp_insert_comment(
 			array(
 				'comment_post_ID' => $this->ids['foreign_post'],

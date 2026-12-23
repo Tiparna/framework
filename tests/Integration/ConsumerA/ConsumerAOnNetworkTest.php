@@ -15,7 +15,7 @@ final class ConsumerAOnNetworkTest extends TestCase {
 	use InstallsConsumersTrait;
 
 	public function test_a_network_activated_plugin_blocked_by_woocommerce_keeps_its_schedules_and_shows_the_notice_in_the_site_s_language(): void {
-		$super_admin = $this->make_user( 'acme_ca_super_admin', 'administrator' );
+		$super_admin = $this->create_user( 'acme_ca_super_admin', 'administrator' );
 		grant_super_admin( $super_admin );
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
 		$network = get_site_option( 'active_sitewide_plugins', array() );

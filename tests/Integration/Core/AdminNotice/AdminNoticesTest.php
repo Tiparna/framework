@@ -38,9 +38,9 @@ final class AdminNoticesTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin       = $this->make_user( 'acme_notices_admin', 'administrator' );
-		$this->other_admin = $this->make_user( 'acme_notices_other_admin', 'administrator' );
-		$this->editor      = $this->make_user( 'acme_notices_editor', 'editor' );
+		$this->admin       = $this->create_user( 'acme_notices_admin', 'administrator' );
+		$this->other_admin = $this->create_user( 'acme_notices_other_admin', 'administrator' );
+		$this->editor      = $this->create_user( 'acme_notices_editor', 'editor' );
 		$this->logger      = new RecordingLogger();
 	}
 
@@ -400,7 +400,7 @@ final class AdminNoticesTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_user_notice_shows_only_on_its_site(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		switch_to_blog( $site_id );
 		$this->notices()->add( $this->notice( 'saved' ), $this->admin );
 		restore_current_blog();
@@ -412,7 +412,7 @@ final class AdminNoticesTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_site_notice_shows_only_on_its_site(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		switch_to_blog( $site_id );
 		$this->notices()->add( $this->notice( 'x', NoticeScope::Site, persistent: true ) );
@@ -425,7 +425,7 @@ final class AdminNoticesTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_network_notice_shows_on_every_site_and_in_the_network_admin(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		switch_to_blog( $site_id );
 		$this->notices()->add( $this->notice( 'x', NoticeScope::Network, persistent: true, capability: 'read' ) );

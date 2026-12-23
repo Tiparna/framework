@@ -106,7 +106,7 @@ final class UninstallerTest extends TestCase {
 	}
 
 	public function test_a_key_on_more_rows_than_one_read_takes_is_read_in_pages_and_deleted_in_full(): void {
-		$object_id = $this->make_post( 'post', 'publish' );
+		$object_id = $this->create_post( 'post', 'publish' );
 		for ( $row = 0; $row <= 1000; ++$row ) {
 			add_metadata( 'post', $object_id, "{$this->prefix}_flag", (string) $row );
 		}
@@ -125,7 +125,7 @@ final class UninstallerTest extends TestCase {
 		$term = wp_insert_term( "$this->prefix-tagged", 'category' );
 		self::assertIsArray( $term );
 		$this->ids['term'] = (int) $term['term_id'];
-		$post_id           = $this->make_post( "{$this->prefix}_type", 'publish' );
+		$post_id           = $this->create_post( "{$this->prefix}_type", 'publish' );
 		wp_set_object_terms( $post_id, array( $this->ids['term'] ), 'category' );
 
 		Uninstaller::run( $this->uninstalled_plugin(), array( 'post_types' => array( "{$this->prefix}_type" ) ), self::stored_consent( 'yes' )( $this->prefix ) );
@@ -142,7 +142,7 @@ final class UninstallerTest extends TestCase {
 		$term = wp_insert_term( "$this->prefix-team", $taxonomy );
 		try {
 			self::assertIsArray( $term );
-			$post_id = $this->make_post( "{$this->prefix}_type", 'publish' );
+			$post_id = $this->create_post( "{$this->prefix}_type", 'publish' );
 			wp_set_object_terms( $post_id, array( (int) $term['term_id'] ), $taxonomy ); // Stands for the user that shares the post's id.
 
 			Uninstaller::run( $this->uninstalled_plugin(), array( 'post_types' => array( "{$this->prefix}_type" ) ), self::stored_consent( 'yes' )( $this->prefix ) );
@@ -164,7 +164,7 @@ final class UninstallerTest extends TestCase {
 		$term = wp_insert_term( "$this->prefix-tagged", 'category' );
 		self::assertIsArray( $term );
 		$this->ids['term'] = (int) $term['term_id'];
-		$post_id           = $this->make_post( "{$this->prefix}_type", 'publish' );
+		$post_id           = $this->create_post( "{$this->prefix}_type", 'publish' );
 		wp_set_object_terms( $post_id, array( $this->ids['term'] ), 'category' );
 		add_filter( 'pre_delete_post', '__return_false' );
 

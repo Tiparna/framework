@@ -29,8 +29,8 @@ final class UserProfileTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin      = $this->make_profile_user( 'acme_object_forms_admin', 'administrator' );
-		$this->subscriber = $this->make_profile_user( 'acme_object_forms_subscriber', 'subscriber' );
+		$this->admin      = $this->create_profile_user( 'acme_object_forms_admin', 'administrator' );
+		$this->subscriber = $this->create_profile_user( 'acme_object_forms_subscriber', 'subscriber' );
 		$this->id         = "{$this->prefix}_profile";
 	}
 
@@ -173,7 +173,7 @@ final class UserProfileTest extends TestCase {
 	}
 
 	public function test_a_user_editing_themself_without_the_forms_capability_gets_no_section_and_stores_nothing(): void {
-		$contributor = $this->make_profile_user( 'acme_object_forms_contributor', 'contributor' );
+		$contributor = $this->create_profile_user( 'acme_object_forms_contributor', 'contributor' );
 		add_user_meta( $contributor, "_{$this->prefix}_name", 'kept' );
 		$open   = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'read' ) );
 		$closed = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'edit_users' ) );
@@ -222,8 +222,8 @@ final class UserProfileTest extends TestCase {
 		self::assertSame( array( 'kept' ), $this->meta( $this->subscriber, 'name' ) );
 	}
 
-	protected function make_profile_user( string $login, string $role ): int {
-		$user_id = $this->make_user( $login, $role );
+	protected function create_profile_user( string $login, string $role ): int {
+		$user_id = $this->create_user( $login, $role );
 		wp_update_user(
 			array(
 				'ID'         => $user_id,

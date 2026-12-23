@@ -163,7 +163,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_a_lock_older_than_ten_minutes_is_taken_over(): void {
 		$clock = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
-		$this->insert_lock( 1800000000 - 601 );
+		$this->create_lock( 1800000000 - 601 );
 
 		$this->make_runner( array( $this->step( 1 ) ), $clock )->run();
 
@@ -173,7 +173,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_a_lock_ten_minutes_old_or_younger_skips_the_run(): void {
 		$clock = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
-		$this->insert_lock( 1800000000 - 600 );
+		$this->create_lock( 1800000000 - 600 );
 
 		$this->make_runner( array( $this->step( 1 ) ), $clock )->run();
 
@@ -218,7 +218,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_taking_over_a_lock_with_no_error_row_records_the_step_that_did_not_finish(): void {
 		update_option( $this->option, 1 );
-		$this->insert_lock( \time() - 601 );
+		$this->create_lock( \time() - 601 );
 		$seen   = null;
 		$runner = $this->make_runner(
 			array(
@@ -513,7 +513,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_a_revision_above_the_code_is_left_alone_while_another_run_holds_the_lock(): void {
 		update_option( $this->option, 3 );
-		$this->insert_lock( \time() - 5 );
+		$this->create_lock( \time() - 5 );
 
 		$this->make_runner( array( $this->step( 1 ), $this->step( 2 ) ) )->run();
 
@@ -862,7 +862,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_the_runner_hook_returns_without_enqueueing_while_another_run_holds_the_lock(): void {
 		$batches = new RecordedBatches( 3 );
-		$this->insert_lock( \time() - 5 );
+		$this->create_lock( \time() - 5 );
 		$this->make_runner( array( $batches ) )->register_hooks();
 
 		do_action( "$this->hook_root/migration/run" );
@@ -1010,7 +1010,7 @@ final class MigrationRunnerTest extends TestCase {
 		);
 	}
 
-	protected function insert_lock( int $time ): void {
+	protected function create_lock( int $time ): void {
 		add_option( "{$this->option}_lock", self::hold( 'acme-other', $time ), '', false );
 	}
 

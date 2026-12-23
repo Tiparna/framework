@@ -109,8 +109,8 @@ final class PluginBootTest extends TestCase {
 		self::assertSame( 'failed', $boot->status );
 		self::assertSame( array( 'failed' ), $this->fired );
 		self::assertSame( array( $failure ), $this->failures );
-		self::assertStringContainsString( self::NOTICE, $this->render_all_admin_notices( $this->make_user( 'acme-boot-admin', 'administrator' ) ) );
-		self::assertStringNotContainsString( self::NOTICE, $this->render_all_admin_notices( $this->make_user( 'acme-boot-editor', 'editor' ) ) );
+		self::assertStringContainsString( self::NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-boot-admin', 'administrator' ) ) );
+		self::assertStringNotContainsString( self::NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-boot-editor', 'editor' ) ) );
 	}
 
 	#[Group( 'options-table' )]
@@ -155,7 +155,7 @@ final class PluginBootTest extends TestCase {
 		self::assertStringContainsString( "[$this->slug.error] Boot failed; the plugin did not finish starting: {message} {\"message\":\"composition failed\"}", $log );
 		self::assertStringContainsString( 'RuntimeException: composition failed in ' . __FILE__ . ':' . $failure->getLine(), $log );
 		self::assertStringContainsString( $logging_failure::class . ': ' . $logging_failure->getMessage(), $log );
-		self::assertStringContainsString( self::NOTICE, $this->render_all_admin_notices( $this->make_user( 'acme-boot-admin', 'administrator' ) ) );
+		self::assertStringContainsString( self::NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-boot-admin', 'administrator' ) ) );
 	}
 
 	protected function make_boot(): PluginBoot {

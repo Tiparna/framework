@@ -451,7 +451,7 @@ final class CachesTest extends TestCase {
 	#[DataProvider( 'kinds' )]
 	#[Group( 'multisite' )]
 	public function test_entries_and_their_generation_belong_to_the_current_site( string $kind ): void {
-		$site_id = $this->make_site( 'acme-cache' );
+		$site_id = $this->create_site( 'acme-cache' );
 		$cache   = $this->cache( $kind );
 		$cache->set( 'key', 'Main.' );
 

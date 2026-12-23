@@ -50,7 +50,7 @@ final class MetaTypesTest extends TestCase {
 		$request = $this->admin_request(
 			'GET',
 			'admin-post.php',
-			$this->make_user( 'acme_uninstall_admin', 'administrator' ),
+			$this->create_user( 'acme_uninstall_admin', 'administrator' ),
 			self::FIXTURE,
 			array(
 				'plugin_file' => self::PLUGIN_FILE,

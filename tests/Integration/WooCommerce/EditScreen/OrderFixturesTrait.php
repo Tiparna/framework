@@ -21,7 +21,7 @@ trait OrderFixturesTrait {
 		}
 	}
 
-	protected function make_order( array $meta = array() ): \WC_Order {
+	protected function create_order( array $meta = array() ): \WC_Order {
 		$order = new \WC_Order();
 		foreach ( $meta as $key => $value ) {
 			$order->update_meta_data( $key, $value );

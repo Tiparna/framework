@@ -214,7 +214,7 @@ final class OptionRowsTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_inside_a_switch_rows_live_in_the_switched_sites_table_and_its_cache_reads_every_write(): void {
-		$site_id = $this->make_site( 'acme-storage' );
+		$site_id = $this->create_site( 'acme-storage' );
 		switch_to_blog( $site_id );
 		get_option( "{$this->prefix}_one" );
 		$row  = self::insert( "{$this->prefix}_one", 'There.' );

@@ -47,7 +47,7 @@ final class SettingsTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin = $this->make_user( 'acme_wc_settings_admin', 'administrator' );
+		$this->admin = $this->create_user( 'acme_wc_settings_admin', 'administrator' );
 	}
 
 	#[\Override]

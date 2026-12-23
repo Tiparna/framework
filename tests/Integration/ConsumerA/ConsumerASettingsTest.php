@@ -30,7 +30,7 @@ final class ConsumerASettingsTest extends TestCase {
 		global $wpdb;
 
 		$plugin = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 		wp_cache_flush_runtime();
 
 		$autoload = $wpdb->get_results( $wpdb->prepare( 'SELECT option_name, autoload FROM %i WHERE option_name IN ( %s, %s ) ORDER BY option_name', $wpdb->options, 'acme_ca_delete_data', 'acme_ca_reports' ), \ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads the rows' autoload flags.
@@ -44,7 +44,7 @@ final class ConsumerASettingsTest extends TestCase {
 	public function test_seeding_leaves_a_stored_setting_as_it_is(): void {
 		update_option( 'acme_ca_delete_data', 'yes' );
 		$plugin = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 		wp_cache_flush_runtime();
 
 		self::assertSame( 'yes', get_option( 'acme_ca_delete_data' ) );
@@ -58,7 +58,7 @@ final class ConsumerASettingsTest extends TestCase {
 		}
 
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
 		self::assertSame( $available, $request['records']['reports_available'] );
 		self::assertSame( $available, $request['records']['reports_page_class'] );
@@ -70,7 +70,7 @@ final class ConsumerASettingsTest extends TestCase {
 		$request = $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'activate'  => $plugin,
 				'constants' => array( 'ACME_CA_FAULT' => 'register' ),

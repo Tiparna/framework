@@ -27,7 +27,7 @@ final class ConsumerADeactivationTest extends TestCase {
 		wp_schedule_single_event( \time() + HOUR_IN_SECONDS, self::HOOK );
 		as_schedule_single_action( \time() + HOUR_IN_SECONDS, self::HOOK, array(), 'acme_ca' );
 
-		$this->consumer_request( 'GET', 'plugins.php?action=deactivate&plugin=' . \rawurlencode( $plugin ), $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'nonce' => "deactivate-plugin_$plugin" ) );
+		$this->consumer_request( 'GET', 'plugins.php?action=deactivate&plugin=' . \rawurlencode( $plugin ), $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'nonce' => "deactivate-plugin_$plugin" ) );
 
 		self::assertSame( array( 'woocommerce/woocommerce.php' ), get_option( 'active_plugins' ) );
 		self::assertFalse( wp_next_scheduled( self::HOOK ) );

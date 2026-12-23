@@ -36,7 +36,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin = $this->make_user( 'acme_product_data_admin', 'administrator' );
+		$this->admin = $this->create_user( 'acme_product_data_admin', 'administrator' );
 	}
 
 	public static function disabled_checkboxes(): array {
@@ -72,7 +72,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_the_tab_and_its_panel_render_on_the_product_edit_screen(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec(
 			array( $this->group( array( $this->field( 'text', 'name' ) ), array( 'class' => array( 'acme-group' ) ) ) ),
 			array( 'class' => array( 'show_if_simple' ) )
@@ -87,7 +87,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_the_tab_sits_by_its_priority_among_woocommerces_tabs(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 
 		$default = self::document( $this->edit_screen( $this->spec( array() ), $product->get_id() )['body'] );
 		$late    = self::document( $this->edit_screen( $this->spec( array(), array( 'priority' => 75 ) ), $product->get_id() )['body'] );
@@ -97,7 +97,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_product_predating_its_fields_renders_their_defaults(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -123,7 +123,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_stored_empty_values_render_as_stored_never_as_the_default(): void {
-		$product = $this->make_product(
+		$product = $this->create_product(
 			array(
 				"_{$this->prefix}_name"   => '',
 				"_{$this->prefix}_colors" => array(),
@@ -154,7 +154,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_field_whose_name_differs_from_its_id_renders_the_value_stored_under_its_name(): void {
-		$product = $this->make_product(
+		$product = $this->create_product(
 			array(
 				"_{$this->prefix}_stored" => 'right',
 				"_{$this->prefix}_alias"  => 'wrong',
@@ -169,7 +169,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_field_renders_its_stored_value_not_woocommerces_filtered_value(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_name" => 'stored' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_name" => 'stored' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ), array( 'filtered' => "_{$this->prefix}_name" ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -178,7 +178,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_custom_type_field_renders_its_control_in_woocommerces_row_through_its_render_callable(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_widget" => 'stored' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_widget" => 'stored' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->custom_field() ) ) ) );
 
 		$request = $this->edit_screen( $spec, $product->get_id() );
@@ -191,7 +191,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_custom_type_field_label_points_at_its_control_when_the_field_id_holds_an_entity(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'acme_widget', 'r&amp;d', array( 'render' => 'acme:render' ) ) ) ) ) );
 
 		$row = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] )->querySelector( '#woocommerce-product-data input.acme-widget' )?->closest( 'p' );
@@ -209,7 +209,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[DataProvider( 'group_types' )]
 	public function test_a_render_callable_of_a_group_type_renders_in_a_fieldset_named_by_its_label( string $type ): void {
-		$product = $this->make_product( array( "_{$this->prefix}_widget" => 'stored' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_widget" => 'stored' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( $type, 'widget', array( 'render' => 'acme:render' ) ) ) ) ) );
 
 		$screen   = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -221,7 +221,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_checkboxes_group_renders_in_a_fieldset_named_by_its_label(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
+		$product = $this->create_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -251,7 +251,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_radio_group_renders_in_one_fieldset_named_by_its_label(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_tone" => 'blue' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_tone" => 'blue' ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -289,7 +289,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_multiselect_posts_an_empty_value_before_its_choices(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_colors" => array( 'red', 'teal' ) ) );
+		$product = $this->create_product( array( "_{$this->prefix}_colors" => array( 'red', 'teal' ) ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'multiselect', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -302,7 +302,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_number_field_accepts_any_decimal_unless_it_sets_its_own_step(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_weight" => '1.25' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_weight" => '1.25' ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -321,7 +321,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_enabled_checkbox_posts_no_from_just_before_it_when_unchecked(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag' ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -335,7 +335,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[DataProvider( 'disabled_checkboxes' )]
 	public function test_a_disabled_checkbox_renders_disabled_without_its_hidden_input( array $keys ): void {
-		$product = $this->make_product( array( "_{$this->prefix}_flag" => 'yes' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_flag" => 'yes' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag', $keys ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -345,7 +345,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_disabled_radio_renders_every_choice_disabled_and_keeps_its_value(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_color" => 'blue' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_color" => 'blue' ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -373,7 +373,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_stored_choice_that_is_disabled_renders_disabled_and_saves_without_a_rejection(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_color" => 'blue' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_color" => 'blue' ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -400,7 +400,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_unlabeled_field_is_labeled_by_its_id(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$field   = $this->field( 'text', 'name' );
 		unset( $field['label'] );
 
@@ -410,7 +410,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_field_of_an_unknown_type_without_render_prints_nothing(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'acme_unknown', 'odd' ), $this->field( 'text', 'name' ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -420,7 +420,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_the_definition_receives_the_tabs_id_and_each_product_once(): void {
-		$product    = $this->make_product();
+		$product    = $this->create_product();
 		$definition = new RecordedDefinition(
 			static fn (): array => array(
 				'label'  => 'Acme',
@@ -443,8 +443,8 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_unsupported_product_shows_neither_the_tab_nor_its_panel(): void {
-		$simple   = $this->make_product();
-		$variable = $this->make_product( array(), 'variable' );
+		$simple   = $this->create_product();
+		$variable = $this->create_product( array(), 'variable' );
 		$spec     = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ), array( 'supports' => 'acme:simple' ) );
 
 		$supported   = self::document( $this->edit_screen( $spec, $simple->get_id() )['body'] );
@@ -456,7 +456,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_per_product_field_list_receives_the_product_being_edited(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ), array( 'per_product' => true ) ) ) );
 
 		$request = $this->edit_screen( $spec, $product->get_id() );
@@ -466,7 +466,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_group_contributed_through_the_groups_filter_renders_for_the_product_being_edited(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_extra" => 'contributed' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_extra" => 'contributed' ) );
 		$spec    = $this->spec( array(), array( 'contributed' => array( $this->field( 'text', 'extra' ) ) ) );
 
 		$request = $this->edit_screen( $spec, $product->get_id() );
@@ -485,7 +485,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_labels_and_values_are_escaped(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_name" => '"><script>acme()</script>' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_name" => '"><script>acme()</script>' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'label' => 'Name <script>acme()</script>' ) ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -503,7 +503,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_unchanged_save_stores_the_defaults_of_a_product_predating_its_fields(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -529,7 +529,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_stored_empty_values_stay_stored_on_an_unchanged_save(): void {
-		$product = $this->make_product(
+		$product = $this->create_product(
 			array(
 				"_{$this->prefix}_name"   => '',
 				"_{$this->prefix}_colors" => array(),
@@ -560,7 +560,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_field_whose_name_differs_from_its_id_saves_under_its_name(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_alias" => 'kept' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_alias" => 'kept' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'alias', array( 'name' => "_{$this->prefix}_stored[]" ) ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_stored" => 'new' ) );
@@ -571,7 +571,7 @@ final class ProductDataTabTest extends TestCase {
 
 	public function test_text_holding_html_entities_survives_an_unchanged_save(): void {
 		$stored  = 'Use &quot;bold&quot; &gt; plain &amp; more';
-		$product = $this->make_product( array( "_{$this->prefix}_name" => $stored ) );
+		$product = $this->create_product( array( "_{$this->prefix}_name" => $stored ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -602,7 +602,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[DataProvider( 'values_holding_entities_and_quotes' )]
 	public function test_a_value_holding_entities_and_quotes_renders_and_survives_an_unchanged_save( string $type, string $stored, array $keys ): void {
-		$product = $this->make_product( array( "_{$this->prefix}_value" => $stored ) );
+		$product = $this->create_product( array( "_{$this->prefix}_value" => $stored ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( $type, 'value', $keys ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -618,7 +618,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_field_without_validate_is_sanitized_by_its_type(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_name" => ' <b>bold</b> ' ) );
@@ -627,7 +627,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_submissions_are_stored_unslashed_on_a_new_and_an_existing_key(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_existing" => 'old' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_existing" => 'old' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'fresh' ), $this->field( 'text', 'existing' ) ) ) ) );
 
 		$this->save(
@@ -644,7 +644,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_validate_receives_the_unslashed_submission_alone_and_its_return_value_is_stored(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'validate' => 'acme:append' ) ) ) ) ) );
 
 		$saved = $this->save( $spec, $product->get_id(), array( "_{$this->prefix}_name" => "O'Brien" ) );
@@ -654,7 +654,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_validated_value_holding_an_object_throws_before_anything_is_written(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'validate' => 'acme:nest-object' ) ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_name" => 'v' ), fatal: "The value of key '_{$this->prefix}_name' holds something other than scalars, null and arrays." );
@@ -663,7 +663,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_rejected_choice_keeps_the_stored_value_and_says_what_to_choose(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_color" => 'red' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_color" => 'red' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'select', 'color', array( 'options' => self::COLORS ) ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array(), array( "_{$this->prefix}_color" => 'purple' ) );
@@ -673,7 +673,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_rejection_keeps_the_stored_value_and_shows_its_message_once_as_text(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_note" => 'old' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_note" => 'old' ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -702,7 +702,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_unchecked_checkbox_stores_no(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_flag" => 'yes' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_flag" => 'yes' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag' ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_flag" => false ) );
@@ -711,7 +711,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_checkbox_holding_a_checked_value_other_than_yes_renders_checked_and_an_unchanged_save_stores_yes(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_flag" => '1' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_flag" => '1' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag' ), $this->field( 'checkbox', 'fallback', array( 'default' => true ) ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
@@ -725,7 +725,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[DataProvider( 'disabled_checkboxes' )]
 	public function test_a_disabled_checkbox_keeps_its_value_even_when_a_value_is_posted( array $keys ): void {
-		$product = $this->make_product( array( "_{$this->prefix}_flag" => 'yes' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_flag" => 'yes' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkbox', 'flag', $keys ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array(), array( "_{$this->prefix}_flag" => 'no' ) );
@@ -734,7 +734,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_field_the_form_did_not_post_keeps_its_stored_value(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_name" => 'old' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_name" => 'old' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array(), array(), array( "_{$this->prefix}_name" ) );
@@ -743,7 +743,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_posted_key_outside_the_definition_is_never_stored(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array(), array( "_{$this->prefix}_other" => 'injected' ) );
@@ -753,7 +753,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[DataProvider( 'multi_value_selections' )]
 	public function test_a_multiselect_stores_exactly_its_selected_choices_under_its_key( array $selection, array $stored ): void {
-		$product = $this->make_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
+		$product = $this->create_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'multiselect', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_colors" => $selection ) );
@@ -763,7 +763,7 @@ final class ProductDataTabTest extends TestCase {
 
 	#[DataProvider( 'multi_value_selections' )]
 	public function test_a_checkboxes_group_stores_exactly_its_checked_choices( array $selection, array $stored ): void {
-		$product = $this->make_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
+		$product = $this->create_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkboxes', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_colors" => $selection ) );
@@ -772,7 +772,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_custom_type_field_stores_its_validates_return_value_under_its_key(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->custom_field( array( 'validate' => 'acme:append' ) ) ) ) ) );
 
 		$saved = $this->save( $spec, $product->get_id(), array( "_{$this->prefix}_widget" => 'v' ) );
@@ -782,7 +782,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_unsupported_product_never_saves_the_tabs_fields(): void {
-		$product = $this->make_product( array(), 'variable' );
+		$product = $this->create_product( array(), 'variable' );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ), array( 'supports' => 'acme:simple' ) );
 
 		$this->save( $spec, $product->get_id(), array(), array( "_{$this->prefix}_name" => 'injected' ) );
@@ -792,7 +792,7 @@ final class ProductDataTabTest extends TestCase {
 
 	public function test_a_v1_meta_key_round_trips_through_the_panel(): void {
 		$key     = "_$this->prefix-wrwc_warranty-type";
-		$product = $this->make_product( array( $key => 'limited' ) );
+		$product = $this->create_product( array( $key => 'limited' ) );
 		$spec    = $this->spec(
 			array(
 				$this->group(
@@ -821,7 +821,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_saving_the_tabs_fields_adds_no_product_save_to_woocommerces_own(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 
 		$without = $this->save( $this->spec( array(), array( 'count_saves' => true ) ), $product->get_id() );
 		$with    = $this->save( $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ), array( 'count_saves' => true ) ), $product->get_id(), array( "_{$this->prefix}_name" => 'new' ) );
@@ -833,7 +833,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_an_unchanged_save_keeps_the_stored_value_under_a_view_filter(): void {
-		$product = $this->make_product( array( "_{$this->prefix}_name" => 'stored' ) );
+		$product = $this->create_product( array( "_{$this->prefix}_name" => 'stored' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ), array( 'filtered' => "_{$this->prefix}_name" ) );
 
 		$this->save( $spec, $product->get_id() );
@@ -842,7 +842,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_per_product_field_list_receives_the_product_being_saved(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ), array( 'per_product' => true ) ) ) );
 
 		$saved = $this->save( $spec, $product->get_id(), array( "_{$this->prefix}_name" => 'new' ) );
@@ -852,7 +852,7 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	public function test_a_group_contributed_through_the_groups_filter_saves_for_the_product_being_saved(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$spec    = $this->spec( array(), array( 'contributed' => array( $this->field( 'text', 'extra', array( 'validate' => 'acme:append' ) ) ) ) );
 
 		$saved = $this->save( $spec, $product->get_id(), array( "_{$this->prefix}_extra" => 'v' ) );

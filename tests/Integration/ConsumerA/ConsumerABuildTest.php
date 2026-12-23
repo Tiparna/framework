@@ -23,8 +23,8 @@ final class ConsumerABuildTest extends TestCase {
 			'relaxation' => false,
 		);
 
-		$admin  = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), $spec );
-		$editor = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_editor', 'editor' ), $spec );
+		$admin  = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), $spec );
+		$editor = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_editor', 'editor' ), $spec );
 
 		foreach ( array( $admin, $editor ) as $request ) {
 			self::assertNull( $request['died'] );
@@ -42,7 +42,7 @@ final class ConsumerABuildTest extends TestCase {
 		$request = $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'activate'   => $plugin,
 				'relaxation' => false,

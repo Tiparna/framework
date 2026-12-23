@@ -38,8 +38,8 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin       = $this->make_user( 'acme_notices_admin', 'administrator' );
-		$this->other_admin = $this->make_user( 'acme_notices_other_admin', 'administrator' );
+		$this->admin       = $this->create_user( 'acme_notices_admin', 'administrator' );
+		$this->other_admin = $this->create_user( 'acme_notices_other_admin', 'administrator' );
 		$this->logger      = new RecordingLogger();
 		$this->notices     = new AdminNotices( $this->identity, $this->logger );
 		add_action(
@@ -282,7 +282,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_shared_network_notice_dismissed_on_one_site_is_deleted_for_the_network(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		$this->notices->add( $this->notice( 'x', NoticeScope::Network, capability: 'read', persistent: true ) );
 		switch_to_blog( $site_id );
@@ -297,7 +297,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_per_viewer_network_notice_dismissed_on_one_site_stays_hidden_on_every_site_and_in_the_network_admin(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		$this->notices->add( $this->notice( 'x', NoticeScope::Network, capability: 'read', per_viewer: true, persistent: true ) );
 		switch_to_blog( $site_id );

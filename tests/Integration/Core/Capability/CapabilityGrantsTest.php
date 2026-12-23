@@ -94,7 +94,7 @@ final class CapabilityGrantsTest extends TestCase {
 	public function test_the_first_run_grants_each_declared_pair_to_its_role_and_ledgers_it(): void {
 		$editor   = $this->add_role( 'editor' );
 		$author   = $this->add_role( 'author' );
-		$user     = $this->make_user( 'acme_grants_user', $author );
+		$user     = $this->create_user( 'acme_grants_user', $author );
 		$declared = array(
 			$author => array( $this->cap( 'a' ) ),
 			$editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ),
@@ -601,7 +601,7 @@ final class CapabilityGrantsTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_run_and_a_role_deletion_change_only_their_own_sites_roles_and_ledger(): void {
-		$site_id = $this->make_site( 'acme-grants' );
+		$site_id = $this->create_site( 'acme-grants' );
 		$editor  = $this->role( 'editor' );
 
 		switch_to_blog( $site_id );

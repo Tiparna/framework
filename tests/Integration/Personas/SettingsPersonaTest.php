@@ -40,7 +40,7 @@ final class SettingsPersonaTest extends TestCase {
 	}
 
 	public function test_the_post_form_saves_its_field_on_the_post_through_the_block_editor_s_meta_box_save(): void {
-		$user    = $this->make_user( 'acme_ps_admin', 'administrator' );
+		$user    = $this->create_user( 'acme_ps_admin', 'administrator' );
 		$spec    = array( 'activate' => $this->install_consumer( 'personas/settings', 'acme-persona-settings' ) );
 		$post_id = wp_insert_post( array( 'post_title' => 'Acme post' ) );
 
@@ -58,7 +58,7 @@ final class SettingsPersonaTest extends TestCase {
 
 	// Posts the settings tab as the browser submits it after the user typed the limit.
 	protected function save_limit( string $limit ): array {
-		$user = $this->make_user( 'acme_ps_admin', 'administrator' );
+		$user = $this->create_user( 'acme_ps_admin', 'administrator' );
 		$spec = array( 'activate' => $this->install_consumer( 'personas/settings', 'acme-persona-settings' ) );
 		$data = self::serialize_form( $this->consumer_request( 'GET', 'options-general.php?page=acme_ps', $user, $spec )['body'], 'form[action="options.php"]', array( 'acme_ps_limit' => $limit ) );
 

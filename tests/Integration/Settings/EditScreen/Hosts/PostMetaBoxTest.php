@@ -32,8 +32,8 @@ final class PostMetaBoxTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin  = $this->make_user( 'acme_object_forms_admin', 'administrator' );
-		$this->editor = $this->make_user( 'acme_object_forms_editor', 'editor' );
+		$this->admin  = $this->create_user( 'acme_object_forms_admin', 'administrator' );
+		$this->editor = $this->create_user( 'acme_object_forms_editor', 'editor' );
 		$this->id     = "{$this->prefix}_details";
 	}
 
@@ -61,7 +61,7 @@ final class PostMetaBoxTest extends TestCase {
 		$definition = new RecordedDefinition( static fn (): array => array() );
 		$form       = new ObjectForm( $this->identity, $this->id, $definition, new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) );
 		$form->register_hooks();
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$dashboard = $this->admin_request( 'GET', 'index.php', $this->admin, self::FIXTURE, $spec );
@@ -73,8 +73,8 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_the_box_shows_on_the_edit_screens_of_its_post_types_only(): void {
-		$post_id = $this->make_post();
-		$page_id = $this->make_post( array(), 'page' );
+		$post_id = $this->create_post();
+		$page_id = $this->create_post( array(), 'page' );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$post = self::document( $this->edit_screen( $spec, $post_id )['body'] );
@@ -86,7 +86,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_the_box_sits_in_its_context(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
@@ -104,7 +104,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_user_lacking_the_forms_capability_gets_no_box(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'manage_options' ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $post_id, $this->editor )['body'] );
@@ -114,7 +114,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_single_control_is_labeled_by_its_row(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$box = $this->box( self::document( $this->edit_screen( $spec, $post_id )['body'] ) );
@@ -126,7 +126,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_label_points_at_its_control_when_the_field_id_holds_an_entity(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'r&amp;d' ) ) );
 
 		$box = $this->box( self::document( $this->edit_screen( $spec, $post_id )['body'] ) );
@@ -138,7 +138,7 @@ final class PostMetaBoxTest extends TestCase {
 
 	#[DataProvider( 'group_fields' )]
 	public function test_a_group_is_one_fieldset_named_by_its_own_legend_under_its_rows_title( array $keys ): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( $keys['type'], 'color', $keys + array( 'options' => self::COLORS ) ) ) );
 
 		$box = $this->box( self::document( $this->edit_screen( $spec, $post_id )['body'] ) );
@@ -153,7 +153,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_controls_carry_the_stored_value_or_else_the_default(): void {
-		$post_id = $this->make_post(
+		$post_id = $this->create_post(
 			array(
 				"_{$this->prefix}_name"  => 'stored',
 				"_{$this->prefix}_empty" => '',
@@ -194,7 +194,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_per_object_fields_receive_the_post_and_contributed_fields_render(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
@@ -214,7 +214,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_custom_control_renders_with_its_value_name_and_id(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_widget" => 'stored' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_widget" => 'stored' ) );
 		$spec    = $this->spec(
 			array(
 				$this->field(
@@ -237,7 +237,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_titles_print_as_text(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'note', array( 'title' => 'Customer\'s <b>note</b>' ) ) ) );
 
 		$label = $this->box( self::document( $this->edit_screen( $spec, $post_id )['body'] ) )->querySelector( "label[for=\"$this->id._{$this->prefix}_note\"]" );
@@ -247,7 +247,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_an_untitled_field_is_labeled_by_its_id(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name', array( 'title' => '' ) ) ) );
 
 		$label = $this->box( self::document( $this->edit_screen( $spec, $post_id )['body'] ) )->querySelector( "label[for=\"$this->id._{$this->prefix}_name\"]" );
@@ -256,7 +256,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_fields_without_an_id_or_a_control_print_no_row(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec(
 			array(
 				$this->field( 'text', 'name' ),
@@ -274,7 +274,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_update_stores_the_accepted_values_under_their_field_ids(): void {
-		$post_id = $this->make_post(
+		$post_id = $this->create_post(
 			array(
 				"_{$this->prefix}_flag"  => 'yes',
 				"_{$this->prefix}_boxes" => array( 'red' ),
@@ -310,7 +310,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_an_attachments_edit_screen_stores_the_accepted_values(): void {
-		$attachment_id = $this->make_post( array(), 'attachment', 'inherit' );
+		$attachment_id = $this->create_post( array(), 'attachment', 'inherit' );
 		$spec          = $this->spec( array( $this->field( 'text', 'name' ) ), array(), array( 'host_args' => array( 'post_types' => array( 'attachment' ) ) ) );
 
 		$this->save( $spec, $attachment_id, array( $this->control_name( 'name' ) => 'Acme' ) );
@@ -319,7 +319,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_validate_receives_the_unslashed_submission_alone(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name', array( 'validate' => 'acme:record' ) ) ) );
 
 		$saved = $this->save( $spec, $post_id, array( $this->control_name( 'name' ) => 'O\'Brien C:\\dir' ) );
@@ -328,7 +328,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_an_unposted_or_disabled_field_keeps_its_value(): void {
-		$post_id = $this->make_post(
+		$post_id = $this->create_post(
 			array(
 				"_{$this->prefix}_name"   => 'kept',
 				"_{$this->prefix}_locked" => 'kept',
@@ -362,7 +362,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_posted_key_outside_the_definition_is_ignored(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$this->save( $spec, $post_id, array( $this->control_name( 'name' ) => 'new' ), array( $this->id => array( "_{$this->prefix}_other" => 'injected' ) ) );
@@ -372,7 +372,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_rejection_keeps_the_value_and_shows_once_as_text_on_the_next_screen(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_note" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec    = $this->spec(
 			array(
 				$this->field(
@@ -396,7 +396,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_membership_rejection_names_the_field_and_what_to_enter(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_color" => 'red' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_color" => 'red' ) );
 		$spec    = $this->spec( array( $this->field( 'select', 'color', array( 'options' => self::COLORS ) ) ) );
 
 		$saved = $this->save( $spec, $post_id, array(), array( $this->id => array( "_{$this->prefix}_color" => 'black' ) ) );
@@ -428,8 +428,8 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_nonce_minted_for_another_post_or_none_stores_nothing(): void {
-		$post_id  = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ) );
-		$other_id = $this->make_post();
+		$post_id  = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ) );
+		$other_id = $this->create_post();
 		$spec     = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$other    = self::serialize_form( $this->edit_screen( $spec, $other_id )['body'], 'form#post' );
 
@@ -440,7 +440,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_user_without_the_forms_capability_stores_nothing(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ) );
 		$open    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$closed  = $this->spec( array( $this->field( 'text', 'name' ) ), array( 'capability' => 'manage_options' ) );
 
@@ -451,7 +451,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_quick_edit_stores_nothing(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ) );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$list    = self::document( $this->admin_request( 'GET', 'edit.php', $this->admin, self::FIXTURE, $spec )['body'] );
 
@@ -479,7 +479,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_bulk_edit_stores_nothing(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ) );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$list    = self::document( $this->admin_request( 'GET', 'edit.php', $this->admin, self::FIXTURE, $spec )['body'] );
 
@@ -506,7 +506,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_save_without_the_forms_nonce_stores_nothing(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ) );
 		$form    = new ObjectForm(
 			$this->identity,
 			$this->id,
@@ -540,7 +540,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_previewing_a_published_post_stores_nothing(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ) );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 
 		$changes = array(
@@ -555,7 +555,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_drafts_heartbeat_autosave_stores_nothing(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_name" => 'kept' ), 'post', 'draft' );
+		$post_id = $this->create_post( array( "_{$this->prefix}_name" => 'kept' ), 'post', 'draft' );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ) );
 		$screen  = $this->edit_screen( $spec, $post_id );
 		$form    = self::serialize_form( $screen['body'], 'form#post' );
@@ -590,7 +590,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_nested_update_of_the_same_post_saves_and_reports_once(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec(
 			array(
 				$this->field( 'text', 'name', array( 'validate' => 'acme:record' ) ),
@@ -615,7 +615,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_a_custom_store_receives_the_reads_and_the_writes(): void {
-		$post_id = $this->make_post();
+		$post_id = $this->create_post();
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ) ), array(), array( 'store' => 'acme:recording' ) );
 
 		$screen = $this->edit_screen( $spec, $post_id );
@@ -629,7 +629,7 @@ final class PostMetaBoxTest extends TestCase {
 	}
 
 	public function test_the_block_editors_meta_box_save_stores_as_the_classic_save_does(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_flag" => 'yes' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_flag" => 'yes' ) );
 		$spec    = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'checkbox', 'flag' ) ), array(), array( 'editor' => 'block' ) );
 
 		$this->block_editor_save(
@@ -647,7 +647,7 @@ final class PostMetaBoxTest extends TestCase {
 
 	// The block editor's meta box save follows the redirect to the edit screen and discards that page, so the editor's script fetches the rejection afterwards.
 	public function test_a_rejection_in_the_block_editor_reaches_the_editor_after_the_save(): void {
-		$post_id = $this->make_post( array( "_{$this->prefix}_note" => 'kept' ) );
+		$post_id = $this->create_post( array( "_{$this->prefix}_note" => 'kept' ) );
 		$spec    = $this->spec( array( $this->field( 'text', 'note', array( 'validate' => 'acme:reject' ) ) ), array(), array( 'editor' => 'block' ) );
 
 		$saved      = $this->block_editor_save( $spec, $post_id, array( $this->control_name( 'note' ) => 'too long' ) );
@@ -710,7 +710,7 @@ final class PostMetaBoxTest extends TestCase {
 		return $matches[1];
 	}
 
-	protected function make_post( array $meta = array(), string $type = 'post', string $status = 'publish' ): int {
+	protected function create_post( array $meta = array(), string $type = 'post', string $status = 'publish' ): int {
 		$post_id = wp_insert_post(
 			array(
 				'post_type'   => $type,

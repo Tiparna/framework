@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\After;
 trait CreatesProductsTrait {
 	protected array $product_ids = array();
 
-	protected function make_product( array $meta = array(), string $type = 'simple' ): \WC_Product {
+	protected function create_product( array $meta = array(), string $type = 'simple' ): \WC_Product {
 		$product = wc_get_product_object( $type );
 		$product->set_name( 'Acme product' );
 		foreach ( $meta as $key => $value ) {

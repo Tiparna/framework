@@ -31,8 +31,8 @@ final class UninstallerOnNetworkTest extends TestCase {
 	#[\Override]
 	protected function setUp(): void {
 		$this->main_site  = get_main_site_id();
-		$this->other_site = $this->make_site( 'acme-uninstall' );
-		$this->user       = $this->make_user( 'acme_uninstall_network_user', 'subscriber' );
+		$this->other_site = $this->create_site( 'acme-uninstall' );
+		$this->user       = $this->create_user( 'acme_uninstall_network_user', 'subscriber' );
 		add_user_meta( $this->user, "{$this->prefix}_global_state", 'x' );
 		update_network_option( null, "{$this->prefix}_network_settings", 'x' );
 	}
@@ -268,7 +268,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 	}
 
 	public function test_memory_stays_flat_across_a_sixty_site_sweep(): void {
-		$site_ids = \array_map( fn ( int $number ): int => $this->make_site( "acme-sweep-$number" ), \range( 1, 60 ) );
+		$site_ids = \array_map( fn ( int $number ): int => $this->create_site( "acme-sweep-$number" ), \range( 1, 60 ) );
 		foreach ( $site_ids as $site_id ) {
 			$this->on_site( $site_id, fn () => wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron" ) );
 		}

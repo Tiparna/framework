@@ -19,7 +19,7 @@ final class ConsumerAFailureTest extends TestCase {
 		$request = $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'activate'  => $plugin,
 				'constants' => array( 'ACME_CA_FAULT' => 'construct' ),
@@ -38,7 +38,7 @@ final class ConsumerAFailureTest extends TestCase {
 		$request = $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'activate'  => $plugin,
 				'constants' => array( 'ACME_CA_FAULT' => 'register' ),
@@ -55,7 +55,7 @@ final class ConsumerAFailureTest extends TestCase {
 
 	public function test_a_missing_component_class_file_shows_the_failure_notice(): void {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a', array( 'src/Exports.php' ) );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );

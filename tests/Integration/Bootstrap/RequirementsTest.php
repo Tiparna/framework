@@ -135,6 +135,6 @@ final class RequirementsTest extends TestCase {
 	}
 
 	protected function render_notices_as( string $role ): string {
-		return $this->render_all_admin_notices( $this->make_user( "acme_requirements_$role", $role ) );
+		return $this->render_all_admin_notices( $this->create_user( "acme_requirements_$role", $role ) );
 	}
 }

@@ -30,7 +30,7 @@ final class SchedulerOnSwitchedSiteTest extends TestCase {
 	#[\Override]
 	protected function setUp(): void {
 		$this->hook       = 'acme_scheduling_' . \bin2hex( \random_bytes( 4 ) );
-		$this->other_site = $this->make_site( 'acme-scheduling' );
+		$this->other_site = $this->create_site( 'acme-scheduling' );
 		$this->record_doing_it_wrong();
 		add_filter(
 			'pre_update_option_cron',

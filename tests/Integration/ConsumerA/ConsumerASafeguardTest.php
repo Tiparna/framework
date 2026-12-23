@@ -26,7 +26,7 @@ final class ConsumerASafeguardTest extends TestCase {
 	#[DataProvider( 'relaxations' )]
 	public function test_only_an_explicit_false_relaxes_the_safeguard_and_only_after_the_plugin_booted( array $spec, bool $relaxed ): void {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) + $spec );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) + $spec );
 
 		self::assertSame( 'succeeded', $request['records']['consumer_a']['status'] );
 		self::assertFalse( $request['records']['can_export_before_boot'] );
@@ -38,7 +38,7 @@ final class ConsumerASafeguardTest extends TestCase {
 		$request = $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'activate'      => $plugin,
 				'export_throws' => true,

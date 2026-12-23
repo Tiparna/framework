@@ -52,7 +52,7 @@ final class AdminNoticeTest extends TestCase {
 	}
 
 	protected function print_notice_as( string $role, mixed ...$arguments ): string {
-		wp_set_current_user( $this->make_user( "acme_notice_$role", $role ) );
+		wp_set_current_user( $this->create_user( "acme_notice_$role", $role ) );
 
 		\ob_start();
 		AdminNotice::print( ...$arguments );

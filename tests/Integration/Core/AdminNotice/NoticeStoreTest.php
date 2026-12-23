@@ -27,7 +27,7 @@ final class NoticeStoreTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->user_id = $this->make_user( 'acme_notices_admin', 'administrator' );
+		$this->user_id = $this->create_user( 'acme_notices_admin', 'administrator' );
 		$this->notices = new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) );
 		wp_set_current_user( $this->user_id );
 	}
@@ -150,7 +150,7 @@ final class NoticeStoreTest extends TestCase {
 	#[Group( 'multisite' )]
 	public function test_site_and_user_notices_live_under_their_sites_keys(): void {
 		global $wpdb;
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		switch_to_blog( $site_id );
 		$this->notices->add( $this->notice( 'one' ) );
 		$this->notices->add( $this->notice( 'one', NoticeScope::Site ) );
@@ -164,7 +164,7 @@ final class NoticeStoreTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_network_notices_live_in_the_network_option_whichever_site_adds_them(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		switch_to_blog( $site_id );
 		$this->notices->add( $this->notice( 'one', NoticeScope::Network ) );
 		restore_current_blog();

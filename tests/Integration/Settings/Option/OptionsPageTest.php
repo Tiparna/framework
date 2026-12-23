@@ -46,8 +46,8 @@ final class OptionsPageTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin   = $this->make_user( 'acme_options_admin', 'administrator' );
-		$this->editor  = $this->make_user( 'acme_options_editor', 'editor' );
+		$this->admin   = $this->create_user( 'acme_options_admin', 'administrator' );
+		$this->editor  = $this->create_user( 'acme_options_editor', 'editor' );
 		$this->id      = "{$this->prefix}_settings";
 		$this->group   = "{$this->id}_general";
 		$this->pagenow = $GLOBALS['pagenow'] ?? null;
