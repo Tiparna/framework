@@ -152,7 +152,7 @@ final class Plugin {
 	 */
 	public function __construct() {
 		$this->identity  = new PluginIdentity( ACME_CA_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'ACME_CA_DEBUG' ) && true === \constant( 'ACME_CA_DEBUG' ) ? 'debug' : null );
+		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'ACME_CA_DEBUG' ) && \filter_var( \constant( 'ACME_CA_DEBUG' ), \FILTER_VALIDATE_BOOL ) ? 'debug' : null );
 		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
