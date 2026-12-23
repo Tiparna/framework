@@ -14,8 +14,10 @@ final class ConsumerASettingsTest extends TestCase {
 	use CreatesUsersTrait;
 	use InstallsConsumersTrait;
 
-	// The fingerprint of the key set each seeding step stores, in the order Migrations::get_steps() lists the steps; a release that adds settings appends its step and its fingerprint.
-	protected const array SEEDED_KEY_SETS = array( 'f146d09206a9ebd3' );
+	// The settings each seeding step adds, in the order Migrations::get_steps() lists the steps, to which a release that adds settings appends its own list.
+	protected const array SEEDED_SETTINGS = array(
+		array( 'acme_ca_delete_data', 'acme_ca_reports' ),
+	);
 
 	public static function stored_reports_settings(): array {
 		return array(
@@ -79,15 +81,12 @@ final class ConsumerASettingsTest extends TestCase {
 	}
 
 	#[RunInSeparateProcess]
-	public function test_each_seeding_step_records_the_key_set_it_stores(): void {
+	public function test_every_setting_belongs_to_a_seeding_step(): void {
 		require_once self::FIXTURES . '/consumer-a/vendor/autoload.php';
 
 		$seeding = \array_filter( \call_user_func( array( 'Acme\\ConsumerA\\Migrations', 'get_steps' ) ), static fn ( mixed $step ): bool => $step instanceof \Closure && 'add_settings' === new \ReflectionFunction( $step )->getName() );
-		$keys    = \array_keys( \constant( 'Acme\\ConsumerA\\Options::DEFAULTS' ) );
-		\sort( $keys );
-		$fingerprint = \hash( 'xxh3', \implode( "\n", $keys ) );
 
-		self::assertCount( \count( self::SEEDED_KEY_SETS ), $seeding, 'Each seeding step needs its fingerprint in SEEDED_KEY_SETS.' );
-		self::assertSame( \array_last( self::SEEDED_KEY_SETS ), $fingerprint, "Options::DEFAULTS' keys changed: append self::add_settings( ... ) to Migrations::get_steps() and '$fingerprint' to SEEDED_KEY_SETS." );
+		self::assertCount( \count( self::SEEDED_SETTINGS ), $seeding, 'Each seeding step needs its list in SEEDED_SETTINGS.' );
+		self::assertEqualsCanonicalizing( \array_keys( \constant( 'Acme\\ConsumerA\\Options::DEFAULTS' ) ), \array_merge( ...self::SEEDED_SETTINGS ), "Options::DEFAULTS' keys changed: append self::add_settings( ... ) to Migrations::get_steps() and the new names to SEEDED_SETTINGS." );
 	}
 }
