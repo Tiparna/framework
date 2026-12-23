@@ -778,11 +778,11 @@ final class Forms {
 		$attributes = self::get_custom_attributes( $field ) + self::DEFAULT_CUSTOM_ATTRIBUTES['number'];
 		$min        = self::to_canonical_number( $attributes['min'] ?? '' );
 		$max        = self::to_canonical_number( $attributes['max'] ?? '' );
-		if ( ! \is_null( $min ) && self::compare_numbers( $number, $min ) < 0 ) {
+		if ( ! \is_null( $min ) && $number < $min ) { // PHP compares numeric strings as numbers.
 			return self::reject( 'number_below_min', $min );
 		}
 
-		if ( ! \is_null( $max ) && self::compare_numbers( $number, $max ) > 0 ) {
+		if ( ! \is_null( $max ) && $number > $max ) {
 			return self::reject( 'number_above_max', $max );
 		}
 
@@ -853,31 +853,6 @@ final class Forms {
 		$fraction = \rtrim( \substr( $digits, $point ), '0' );
 
 		return ( \str_starts_with( $mantissa, '-' ) ? '-' : '' ) . ( '' === $whole ? '0' : $whole ) . ( '' === $fraction ? '' : ".$fraction" );
-	}
-
-	/**
-	 * Returns -1, 0 or 1 as the first canonical number is less than, equal to or greater than the second.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   string $first  The first number, as to_canonical_number() writes it.
-	 * @param   string $second The second number, as to_canonical_number() writes it.
-	 *
-	 * @return  int
-	 */
-	protected static function compare_numbers( string $first, string $second ): int {
-		$negative = \str_starts_with( $first, '-' );
-		if ( \str_starts_with( $second, '-' ) !== $negative ) {
-			return $negative ? -1 : 1;
-		}
-
-		list( $first_whole, $first_fraction )   = \explode( '.', \ltrim( $first, '-' ) ) + array( 1 => '' );
-		list( $second_whole, $second_fraction ) = \explode( '.', \ltrim( $second, '-' ) ) + array( 1 => '' );
-		$places                                 = \max( \strlen( $first_fraction ), \strlen( $second_fraction ) );
-		$order                                  = ( \strlen( $first_whole ) <=> \strlen( $second_whole ) ) ?: ( \strcmp( $first_whole . \str_pad( $first_fraction, $places, '0' ), $second_whole . \str_pad( $second_fraction, $places, '0' ) ) <=> 0 );
-
-		return $negative ? -$order : $order;
 	}
 
 	/**
