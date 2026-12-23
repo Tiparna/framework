@@ -135,9 +135,7 @@ final class Forms {
 				$value = self::reject( 'missing_validate' );
 			} else {
 				$value = match ( $field['type'] ) {
-					// The sanitizers encode a lone '<' that every output escapes again, so the stored text turns it back.
-					'text'                      => self::is_text( $raw ) ? \str_replace( '&lt;', '<', sanitize_text_field( (string) $raw ) ) : self::reject( 'invalid_value' ),
-					'textarea'                  => self::is_text( $raw ) ? \str_replace( '&lt;', '<', sanitize_textarea_field( (string) $raw ) ) : self::reject( 'invalid_value' ),
+					'text', 'textarea'          => self::sanitize_text( $field, $raw ),
 					'email'                     => self::sanitize_email( $raw ),
 					'url'                       => self::sanitize_url( $raw ),
 					'number'                    => self::sanitize_number( $field, $raw ),
@@ -667,6 +665,29 @@ final class Forms {
 		}
 
 		return \is_array( $value ) ? \array_values( \array_map( self::to_string( ... ), $value ) ) : array();
+	}
+
+	/**
+	 * Returns the submission as plain text without its tags, or a WP_Error when it is not text.
+	 *
+	 * WordPress's sanitizers encode a '<' that no '>' closes, and the quotes and ampersands after it. Every output escapes the stored text, so it holds them as typed, except a '<' that could open a tag, which stays encoded.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   Field $field The field.
+	 * @param   mixed $raw   The unslashed submission.
+	 *
+	 * @return  string|\WP_Error
+	 */
+	protected static function sanitize_text( array $field, mixed $raw ): string|\WP_Error {
+		if ( ! self::is_text( $raw ) ) {
+			return self::reject( 'invalid_value' );
+		}
+
+		$encoded = \str_replace( '&', '&amp;', (string) $raw ); // An entity the user typed then decodes back to itself.
+		$text    = 'textarea' === $field['type'] ? sanitize_textarea_field( $encoded ) : sanitize_text_field( $encoded );
+		return wp_specialchars_decode( (string) \preg_replace( '#&lt;(?=[a-z/!?])#i', '&amp;lt;', $text ), \ENT_QUOTES );
 	}
 
 	/**
