@@ -106,6 +106,7 @@ final class OptionRowsTest extends TestCase {
 		$observed = self::insert( "{$this->prefix}_state", 'Ready' );
 
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( 'is stored as the observed one.' );
 
 		OptionRows::replace( $observed, 'Ready' );
 	}
@@ -190,18 +191,19 @@ final class OptionRowsTest extends TestCase {
 
 	public static function invalid_calls(): array {
 		return array(
-			'empty-name'       => array( static fn (): mixed => OptionRows::get( '' ) ),
-			'leading-space'    => array( static fn (): mixed => OptionRows::insert( ' acme_name', 'One.' ) ),
-			'trailing-newline' => array( static fn (): mixed => OptionRows::get( "acme_name\n" ) ),
-			'name-over-191'    => array( static fn (): mixed => OptionRows::insert( \str_repeat( 'a', 192 ), 'One.' ) ),
-			'object'           => array( static fn (): mixed => OptionRows::insert( 'acme_name', new \stdClass() ) ),
-			'nested-object'    => array( static fn (): mixed => OptionRows::insert( 'acme_name', array( 'a' => array( new \stdClass() ) ) ) ),
+			'empty-name'       => array( static fn (): mixed => OptionRows::get( '' ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'leading-space'    => array( static fn (): mixed => OptionRows::insert( ' acme_name', 'One.' ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'trailing-newline' => array( static fn (): mixed => OptionRows::get( "acme_name\n" ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'name-over-191'    => array( static fn (): mixed => OptionRows::insert( \str_repeat( 'a', 192 ), 'One.' ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'object'           => array( static fn (): mixed => OptionRows::insert( 'acme_name', new \stdClass() ), 'holds something other than scalars, null and arrays.' ),
+			'nested-object'    => array( static fn (): mixed => OptionRows::insert( 'acme_name', array( 'a' => array( new \stdClass() ) ) ), 'holds something other than scalars, null and arrays.' ),
 		);
 	}
 
 	#[DataProvider( 'invalid_calls' )]
-	public function test_an_invalid_name_or_value_is_rejected( \Closure $call ): void {
+	public function test_an_invalid_name_or_value_is_rejected( \Closure $call, string $message ): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( $message );
 
 		$call();
 	}

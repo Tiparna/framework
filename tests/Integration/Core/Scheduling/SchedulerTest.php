@@ -80,6 +80,7 @@ final class SchedulerTest extends TestCase {
 
 	public function test_unscheduling_a_hook_rejects_an_empty_hook_name(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "is not 1 to 191 bytes without whitespace, other than '0'." );
 
 		new Scheduler( new PluginIdentity( __FILE__, 'acme', self::GROUP ), $this->logger )->unschedule_hook( '' );
 	}
@@ -672,6 +673,7 @@ final class SchedulerTest extends TestCase {
 
 	public function test_a_timestamp_below_1_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "Timestamp '0' is not a positive Unix time." );
 
 		$this->make_scheduler( 'action-scheduler' )->schedule_single( new ScheduledHook( $this->hook ), 0 );
 	}

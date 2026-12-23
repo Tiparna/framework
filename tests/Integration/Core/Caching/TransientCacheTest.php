@@ -28,6 +28,7 @@ final class TransientCacheTest extends TestCase {
 		new TransientCache( $this->identity, \str_repeat( 'r', 138 - \strlen( $this->prefix ) ) );
 
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( 'longer than 140 characters.' );
 
 		new TransientCache( $this->identity, \str_repeat( 'r', 139 - \strlen( $this->prefix ) ) );
 	}
@@ -37,6 +38,7 @@ final class TransientCacheTest extends TestCase {
 		new TransientCache( $this->identity, 'cache', \str_repeat( 'g', 173 - \strlen( $this->prefix ) ) );
 
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( 'longer than 191 characters.' );
 
 		new TransientCache( $this->identity, 'cache', \str_repeat( 'g', 174 - \strlen( $this->prefix ) ) );
 	}

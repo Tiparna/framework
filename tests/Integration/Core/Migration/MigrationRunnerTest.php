@@ -79,6 +79,8 @@ final class MigrationRunnerTest extends TestCase {
 		new MigrationRunner( new PluginIdentity( self::PLUGIN_FILE, \str_repeat( 'a', 177 ), $this->identity->prefix ), array(), $this->logger, $this->make_wp_cron_scheduler() );
 
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "is not 1 to 191 bytes without whitespace, other than '0'." );
+
 		new MigrationRunner( new PluginIdentity( self::PLUGIN_FILE, \str_repeat( 'a', 178 ), $this->identity->prefix ), array(), $this->logger, $this->make_wp_cron_scheduler() );
 	}
 

@@ -39,6 +39,7 @@ final class ScheduledHookTest extends TestCase {
 			'nested-array'        => array( 'acme_sweep', array( array( 1 ) ), 'are not a list of integers, strings, booleans and nulls.' ),
 			'object'              => array( 'acme_sweep', array( new \stdClass() ), 'are not a list of integers, strings, booleans and nulls.' ),
 			'float'               => array( 'acme_sweep', array( 1.5 ), 'are not a list of integers, strings, booleans and nulls.' ),
+			'over-8000-bytes'     => array( 'acme_sweep', array( \str_repeat( 'a', 7997 ) ), 'exceed 8,000 bytes of JSON.' ),
 		);
 	}
 
@@ -54,11 +55,5 @@ final class ScheduledHookTest extends TestCase {
 		$this->expectExceptionMessage( 'are not a list of integers, strings, booleans and nulls' );
 
 		new ScheduledHook( '', array( 1.5 ) );
-	}
-
-	public function test_arguments_over_8000_bytes_of_json_are_rejected(): void {
-		$this->expectException( InvalidArgumentException::class );
-
-		new ScheduledHook( 'acme_sweep', array( \str_repeat( 'a', 7997 ) ) );
 	}
 }

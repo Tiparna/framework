@@ -114,11 +114,11 @@ final class ThrowingComponent extends RecordingComponent {
 final class PluginKernelTest extends TestCase {
 	public static function invalid_trees(): array {
 		return array(
-			'repeated-root'    => array( array( ComponentD::class, ComponentD::class ) ),
-			'repeated-child'   => array( array( CompositeA::class, ComponentB::class ) ),
-			'gated-out-repeat' => array( array( GatedOutL2::class, GatedOutL2::class ) ),
-			'cycle'            => array( array( CycleStart::class ) ),
-			'plain-class'      => array( array( ComponentD::class, Journal::class ) ),
+			'repeated-root'    => array( array( ComponentD::class, ComponentD::class ), "Component '" . ComponentD::class . "' appears twice in the tree." ),
+			'repeated-child'   => array( array( CompositeA::class, ComponentB::class ), "Component '" . ComponentB::class . "' appears twice in the tree." ),
+			'gated-out-repeat' => array( array( GatedOutL2::class, GatedOutL2::class ), "Component '" . GatedOutL2::class . "' appears twice in the tree." ),
+			'cycle'            => array( array( CycleStart::class ), "Component '" . CycleStart::class . "' appears twice in the tree." ),
+			'plain-class'      => array( array( ComponentD::class, Journal::class ), "Class '" . Journal::class . "' does not implement ComponentInterface." ),
 		);
 	}
 
@@ -162,6 +162,7 @@ final class PluginKernelTest extends TestCase {
 		$thrown = self::boot_and_catch( $kernel, array( ComponentD::class, ComponentB::class ) );
 
 		self::assertInstanceOf( LogicException::class, $thrown );
+		self::assertSame( "Component '" . ComponentB::class . "' appears twice in the tree.", $thrown->getMessage() );
 		self::assertSame( array( 'register CompositeA', 'register ComponentB', 'register ComponentC' ), \array_values( \preg_grep( '/^register /', $journal->entries ) ?: array() ) );
 	}
 
@@ -198,12 +199,13 @@ final class PluginKernelTest extends TestCase {
 	}
 
 	#[DataProvider( 'invalid_trees' )]
-	public function test_a_repeated_class_throws_before_any_component_registers( array $roots ): void {
+	public function test_an_invalid_tree_throws_before_any_component_registers( array $roots, string $message ): void {
 		$journal = new Journal();
 
 		$thrown = self::boot_and_catch( new PluginKernel( self::container( $journal ) ), $roots );
 
 		self::assertInstanceOf( LogicException::class, $thrown );
+		self::assertSame( $message, $thrown->getMessage() );
 		self::assertSame( array(), \preg_grep( '/^register /', $journal->entries ) );
 	}
 
