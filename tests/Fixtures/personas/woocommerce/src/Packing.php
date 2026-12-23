@@ -17,7 +17,7 @@ final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsD
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The plugin's slug, which is also its text domain and, in snake case, the root of its hook names.
+	 * The plugin's slug, which is also its text domain, its log source and, in snake case, the root of its hook names.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -47,7 +47,7 @@ final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsD
 	public const string META_BOX = '_acme_pw_box';
 
 	/**
-	 * The plugin's stored data by kind: every option under the plugin's prefix, and each product's box.
+	 * The plugin's stored data by kind, which uninstall reads.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0

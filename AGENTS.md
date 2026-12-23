@@ -26,7 +26,7 @@ Run the checks [CONTRIBUTING.md](CONTRIBUTING.md#before-opening-a-pull-request) 
 
 - `.wp-env.json`: the development site, a local environment with WooCommerce active, which `npm run setup` starts.
 - `.wp-env.tests.json`: the tests environment, a single site with WooCommerce and the end-to-end fixture plugin, where `composer test:integration`, the prefer-lowest lane and `npm run test:e2e` run.
-- `.wp-env.multisite.json`: a network without WooCommerce, where `composer test:integration:multisite` runs the `multisite` and `without-woocommerce` groups.
+- `.wp-env.multisite.json`: a network without WooCommerce, for `composer test:integration:multisite`.
 - `.wp-env.redis.json`: a single site with WooCommerce behind the Redis Object Cache plugin's drop-in, on a Redis container its `afterStart` script starts, for `composer test:integration:redis`.
 - `.wp-env.sqlite.json`: a single site with WooCommerce behind the SQLite Object Cache plugin's drop-in, for `composer test:integration:sqlite`.
 - `.wp-env.woocommerce-nightly.json`: a single site on WooCommerce's nightly trunk build, for `composer test:integration:woocommerce-nightly`, which CI runs nightly.

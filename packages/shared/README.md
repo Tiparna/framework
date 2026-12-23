@@ -58,7 +58,7 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 ## Usage
 
-A `Version` parses and compares versions, a result is a `Success` or a `Failure` whose `match()` takes one callback per branch, a value object equals any other of its class with the same values, and an `ArrayableInterface` object round-trips through an array of scalars, null and arrays of them that any store keeps, whatever prefix scopes its class. The package throws its mirrors of PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException`, which extend them and implement `ExceptionInterface`, so a caller catches the framework's failures by that interface. A script loads the project's autoloader and imports the package under the project's prefix:
+A `Version` parses and compares versions, a result is a `Success` or a `Failure` whose `match()` takes one callback per branch, a value object equals any other of its class with the same values, and an `ArrayableInterface` object round-trips through an array of scalars, null and arrays of them that any store keeps, whatever prefix scopes its class. The package throws its mirrors of PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException`, which extend them and implement `ExceptionInterface`, so a caller catches the exceptions the framework defines by that interface. A script loads the project's autoloader and imports the package under the project's prefix:
 
 ```php
 use Acme\PersonaShared\Catalog;

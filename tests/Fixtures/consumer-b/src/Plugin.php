@@ -32,7 +32,7 @@ final class Plugin {
 	public const string SLUG = 'acme-consumer-b';
 
 	/**
-	 * The prefix of the names the plugin stores its data under, and its Action Scheduler group.
+	 * The prefix of the names the plugin stores its data under.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0

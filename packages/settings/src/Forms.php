@@ -9,7 +9,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Holds the form contract every settings helper and object form shares: the grammar of a form's id, the controls of its field arrays, the sanitizing of their submissions, the naming of their rejections and the preparation of their rows.
  *
- * A field array is a WooCommerce settings array whose title the host prints as the row label. Its type is text, number, email, url, textarea, checkbox, select, multiselect, radio or checkboxes, and a field of any other type brings its own render and validate. Keys are added to the shape, never repurposed.
+ * A field array is a WooCommerce settings array whose title the host prints as the row label. Its type is text, number, email, url, textarea, checkbox, select, multiselect, radio or checkboxes, and a field of any other type brings its own render and validate, unless WooCommerce draws it. Keys are added to the shape, never repurposed.
  *
  * @since   2.0.0
  * @version 2.0.0
