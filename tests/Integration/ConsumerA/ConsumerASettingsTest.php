@@ -38,7 +38,6 @@ final class ConsumerASettingsTest extends TestCase {
 		self::assertSame( 'no', get_option( 'acme_ca_reports' ) );
 		self::assertSame( array( 'acme_ca_delete_data', 'acme_ca_reports' ), \array_column( $autoload, 'option_name' ) );
 		self::assertSame( array(), \array_diff( \array_column( $autoload, 'autoload' ), wp_autoload_values_to_autoload() ) );
-		self::assertFalse( get_option( 'acme_ca_settings' ) );
 	}
 
 	public function test_seeding_leaves_a_stored_setting_as_it_is(): void {

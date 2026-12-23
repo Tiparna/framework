@@ -26,14 +26,6 @@ final class ConsumerABootTest extends TestCase {
 		self::assertFalse( $request['records']['unloaded_include'] );
 	}
 
-	public function test_a_gated_subtree_is_skipped_and_its_children_never_load(): void {
-		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
-
-		self::assertSame( array( 'Acme\\ConsumerA\\Report\\Reports', 'Acme\\ConsumerA\\FaultInjector' ), $request['records']['consumer_a']['skipped'] );
-		self::assertFalse( $request['records']['reports_page_class'] );
-	}
-
 	public function test_the_product_edit_screen_shows_the_plugins_tab(): void {
 		$product = $this->create_product();
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );

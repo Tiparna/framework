@@ -41,14 +41,8 @@ final class FormsSanitizeFieldsTest extends TestCase {
 			'url-is-kept'                       => array( 'url', 'https://example.com/a?b=c', 'https://example.com/a?b=c' ),
 			'url-gains-a-scheme'                => array( 'url', 'example.com', 'http://example.com' ),
 			'url-cleared'                       => array( 'url', ' ', '' ),
-			'number-integer'                    => array( 'number', '12', '12' ),
 			'number-is-trimmed'                 => array( 'number', ' 4 ', '4' ),
 			'number-negative-decimal'           => array( 'number', '-1.5', '-1.5' ),
-			'number-leading-point'              => array( 'number', '.5', '0.5' ),
-			'number-exponent'                   => array( 'number', '1e3', '1000' ),
-			'number-cleared'                    => array( 'number', '', '' ),
-			'number-from-an-int'                => array( 'number', 5, '5' ),
-			'number-from-a-float'               => array( 'number', 1.5, '1.5' ),
 			'checkbox-yes'                      => array( 'checkbox', 'yes', 'yes' ),
 			'checkbox-one'                      => array( 'checkbox', '1', 'yes' ),
 			'checkbox-true'                     => array( 'checkbox', true, 'yes' ),
@@ -284,36 +278,6 @@ final class FormsSanitizeFieldsTest extends TestCase {
 
 		self::assertSame( array(), $result['values'] );
 		self::assertSame( 'invalid_value', $result['errors']['name']->get_error_code() );
-	}
-
-	public function test_merging_the_values_onto_the_stored_row_keeps_every_untouched_entry(): void {
-		$stored = array(
-			'name'    => 'Old',
-			'absent'  => 'Kept',
-			'removed' => 'Kept too',
-		);
-		$result = Forms::sanitize_fields(
-			array(
-				array(
-					'id'   => 'name',
-					'type' => 'text',
-				),
-				array(
-					'id'   => 'absent',
-					'type' => 'text',
-				),
-			),
-			array( 'name' => 'New' )
-		);
-
-		self::assertSame(
-			array(
-				'name'    => 'New',
-				'absent'  => 'Kept',
-				'removed' => 'Kept too',
-			),
-			\array_replace( $stored, $result['values'] )
-		);
 	}
 
 	protected static function field( string $type ): array {

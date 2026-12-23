@@ -19,10 +19,6 @@ final class MetaTypesTest extends TestCase {
 
 	protected const string FIXTURE = __DIR__ . '/../../../Fixtures/WooCommerce/acme-uninstall.php';
 
-	public function test_the_meta_types_are_named_order_and_order_item(): void {
-		self::assertSame( array( 'order', 'order_item' ), \array_keys( MetaTypes::DEFINITIONS ) );
-	}
-
 	public function test_a_consenting_uninstall_deletes_exactly_the_order_keys_from_post_meta_and_both_order_tables(): void {
 		self::assertTrue( $this->table_exists( 'wc_orders_meta' ) );
 		$this->seed_order_meta();

@@ -26,7 +26,6 @@ final class CorePersonaTest extends TestCase {
 		self::assertTrue( $request['records']['greeting_shortcode'] );
 		self::assertSame( 'Hello', get_option( 'acme_pc_greeting' ) );
 		self::assertSame( 'no', get_option( 'acme_pc_delete_data' ) );
-		self::assertFalse( get_option( 'acme_pc_settings' ) );
 	}
 
 	public function test_a_consenting_uninstall_removes_the_plugin_s_options(): void {

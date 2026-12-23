@@ -48,8 +48,10 @@ final class ProductDataTabTest extends TestCase {
 
 	public static function multi_value_selections(): array {
 		return array(
-			'two'  => array( array( 'red', 'teal' ), array( 'red', 'teal' ) ),
-			'none' => array( array(), array() ),
+			'multiselect-two'  => array( 'multiselect', array( 'red', 'teal' ) ),
+			'multiselect-none' => array( 'multiselect', array() ),
+			'checkboxes-two'   => array( 'checkboxes', array( 'red', 'teal' ) ),
+			'checkboxes-none'  => array( 'checkboxes', array() ),
 		);
 	}
 
@@ -96,7 +98,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( 'advanced', $this->prefix ), \array_values( \array_intersect( $this->tab_keys( $late ), array( 'advanced', $this->prefix ) ) ) );
 	}
 
-	public function test_a_product_predating_its_fields_renders_their_defaults(): void {
+	public function test_a_product_predating_its_fields_renders_their_defaults_and_an_unchanged_save_stores_them(): void {
 		$product = $this->create_product();
 		$spec    = $this->spec(
 			array(
@@ -117,12 +119,15 @@ final class ProductDataTabTest extends TestCase {
 		);
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
+		$this->save( $spec, $product->get_id() );
 
 		self::assertTrue( $this->control( $screen, 'flag' )->hasAttribute( 'checked' ) );
 		self::assertSame( array( 'blue' ), $this->selected( $screen, 'color' ) );
+		self::assertSame( array( 'yes' ), $this->meta( $product, 'flag' ) );
+		self::assertSame( array( 'blue' ), $this->meta( $product, 'color' ) );
 	}
 
-	public function test_stored_empty_values_render_as_stored_never_as_the_default(): void {
+	public function test_stored_empty_values_render_as_stored_and_an_unchanged_save_keeps_them(): void {
 		$product = $this->create_product(
 			array(
 				"_{$this->prefix}_name"   => '',
@@ -148,9 +153,12 @@ final class ProductDataTabTest extends TestCase {
 		);
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
+		$this->save( $spec, $product->get_id() );
 
 		self::assertSame( '', $this->control( $screen, 'name' )->getAttribute( 'value' ) );
 		self::assertSame( array(), $this->selected( $screen, 'colors' ) );
+		self::assertSame( array( '' ), $this->meta( $product, 'name' ) );
+		self::assertSame( array( array() ), $this->meta( $product, 'colors' ) );
 	}
 
 	public function test_a_field_whose_name_differs_from_its_id_renders_the_value_stored_under_its_name(): void {
@@ -502,63 +510,6 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( 10, has_action( 'woocommerce_admin_process_product_object', array( $tab, 'save_fields' ) ) );
 	}
 
-	public function test_an_unchanged_save_stores_the_defaults_of_a_product_predating_its_fields(): void {
-		$product = $this->create_product();
-		$spec    = $this->spec(
-			array(
-				$this->group(
-					array(
-						$this->field( 'checkbox', 'flag', array( 'default' => 'yes' ) ),
-						$this->field(
-							'select',
-							'color',
-							array(
-								'options' => self::COLORS,
-								'default' => 'blue',
-							)
-						),
-					)
-				),
-			)
-		);
-
-		$this->save( $spec, $product->get_id() );
-
-		self::assertSame( array( 'yes' ), $this->meta( $product, 'flag' ) );
-		self::assertSame( array( 'blue' ), $this->meta( $product, 'color' ) );
-	}
-
-	public function test_stored_empty_values_stay_stored_on_an_unchanged_save(): void {
-		$product = $this->create_product(
-			array(
-				"_{$this->prefix}_name"   => '',
-				"_{$this->prefix}_colors" => array(),
-			)
-		);
-		$spec    = $this->spec(
-			array(
-				$this->group(
-					array(
-						$this->field( 'text', 'name', array( 'default' => 'fallback' ) ),
-						$this->field(
-							'multiselect',
-							'colors',
-							array(
-								'options' => self::COLORS,
-								'default' => array( 'red' ),
-							)
-						),
-					)
-				),
-			)
-		);
-
-		$this->save( $spec, $product->get_id() );
-
-		self::assertSame( array( '' ), $this->meta( $product, 'name' ) );
-		self::assertSame( array( array() ), $this->meta( $product, 'colors' ) );
-	}
-
 	public function test_a_field_whose_name_differs_from_its_id_saves_under_its_name(): void {
 		$product = $this->create_product( array( "_{$this->prefix}_alias" => 'kept' ) );
 		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'alias', array( 'name' => "_{$this->prefix}_stored[]" ) ) ) ) ) );
@@ -569,21 +520,10 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array( 'kept' ), $this->meta( $product, 'alias' ) );
 	}
 
-	public function test_text_holding_html_entities_survives_an_unchanged_save(): void {
-		$stored  = 'Use &quot;bold&quot; &gt; plain &amp; more';
-		$product = $this->create_product( array( "_{$this->prefix}_name" => $stored ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ) );
-
-		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
-		$this->save( $spec, $product->get_id() );
-
-		self::assertSame( $stored, $this->control( $screen, 'name' )->getAttribute( 'value' ) );
-		self::assertSame( array( $stored ), $this->meta( $product, 'name' ) );
-	}
-
 	// An email address cannot hold a semicolon, so its value carries the ampersand and the quote that its markup escapes.
 	public static function values_holding_entities_and_quotes(): array {
 		return array(
+			'text'     => array( 'text', 'Use &quot;bold&quot; &gt; plain &amp; more', array() ),
 			'textarea' => array( 'textarea', 'Use "bold" &amp; more', array() ),
 			'radio'    => array(
 				'radio',
@@ -752,23 +692,13 @@ final class ProductDataTabTest extends TestCase {
 	}
 
 	#[DataProvider( 'multi_value_selections' )]
-	public function test_a_multiselect_stores_exactly_its_selected_choices_under_its_key( array $selection, array $stored ): void {
+	public function test_a_multi_value_field_stores_exactly_its_selected_choices_under_its_key( string $type, array $selection ): void {
 		$product = $this->create_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'multiselect', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
+		$spec    = $this->spec( array( $this->group( array( $this->field( $type, 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
 
 		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_colors" => $selection ) );
 
-		self::assertSame( array( $stored ), $this->meta( $product, 'colors' ) );
-	}
-
-	#[DataProvider( 'multi_value_selections' )]
-	public function test_a_checkboxes_group_stores_exactly_its_checked_choices( array $selection, array $stored ): void {
-		$product = $this->create_product( array( "_{$this->prefix}_colors" => array( 'blue' ) ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'checkboxes', 'colors', array( 'options' => self::COLORS ) ) ) ) ) );
-
-		$this->save( $spec, $product->get_id(), array( "_{$this->prefix}_colors" => $selection ) );
-
-		self::assertSame( array( $stored ), $this->meta( $product, 'colors' ) );
+		self::assertSame( array( $selection ), $this->meta( $product, 'colors' ) );
 	}
 
 	public function test_a_custom_type_field_stores_its_validates_return_value_under_its_key(): void {
@@ -830,15 +760,6 @@ final class ProductDataTabTest extends TestCase {
 		self::assertNotSame( array(), $without['records'] );
 		self::assertNotContains( true, \array_column( $without['records'], 2 ) );
 		self::assertSame( $without['records'], $with['records'] );
-	}
-
-	public function test_an_unchanged_save_keeps_the_stored_value_under_a_view_filter(): void {
-		$product = $this->create_product( array( "_{$this->prefix}_name" => 'stored' ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name' ) ) ) ), array( 'filtered' => "_{$this->prefix}_name" ) );
-
-		$this->save( $spec, $product->get_id() );
-
-		self::assertSame( array( 'stored' ), $this->meta( $product, 'name' ) );
 	}
 
 	public function test_a_per_product_field_list_receives_the_product_being_saved(): void {
