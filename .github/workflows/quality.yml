@@ -24,7 +24,7 @@ jobs:
     name: Lint scripts
     uses: tiparna/configs/.github/workflows/reusable-scripts-styles-lint.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
-      scripts: '["lint:scripts"]'
+      scripts: '["lint:scripts", "lint:types"]'
 
   php-syntax:
     name: PHP 7.4 syntax (bootstrap)
