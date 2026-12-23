@@ -12,11 +12,6 @@ use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 final class AdminNoticeTest extends TestCase {
 	use CreatesUsersTrait;
 
-	#[\Override]
-	public static function setUpBeforeClass(): void {
-		require_once \dirname( __DIR__, 3 ) . '/packages/bootstrap/load.php';
-	}
-
 	public function test_an_error_prints_its_message_without_a_paragraph_wrap(): void {
 		$message = '<p>Acme Notice needs <strong>PHP 99</strong>.</p>';
 		$notice  = wp_get_admin_notice(

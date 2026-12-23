@@ -27,7 +27,6 @@ final class UpdaterTest extends TestCase {
 
 	#[\Override]
 	public static function setUpBeforeClass(): void {
-		require_once \dirname( __DIR__, 3 ) . '/packages/bootstrap/load.php';
 		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 	}
 

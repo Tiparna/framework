@@ -21,11 +21,6 @@ final class RequirementsTest extends TestCase {
 	protected string $slug;
 
 	#[\Override]
-	public static function setUpBeforeClass(): void {
-		require_once \dirname( __DIR__, 3 ) . '/packages/bootstrap/load.php';
-	}
-
-	#[\Override]
 	protected function setUp(): void {
 		$this->slug = 'acme-requirements-' . \bin2hex( \random_bytes( 3 ) );
 		remove_all_actions( 'all_admin_notices' );
