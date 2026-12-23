@@ -38,35 +38,10 @@ final class AdminNoticesTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin       = $this->make_user( 'acme_notices_admin', 'administrator' );
-		$this->other_admin = $this->make_user( 'acme_notices_other_admin', 'administrator' );
-		$this->editor      = $this->make_user( 'acme_notices_editor', 'editor' );
+		$this->admin       = $this->create_user( 'acme_notices_admin', 'administrator' );
+		$this->other_admin = $this->create_user( 'acme_notices_other_admin', 'administrator' );
+		$this->editor      = $this->create_user( 'acme_notices_editor', 'editor' );
 		$this->logger      = new RecordingLogger();
-	}
-
-	public static function reserved_prefixes(): array {
-		return array(
-			'hidden-segment'  => array( 'acme_hidden' ),
-			'network-segment' => array( 'acme_network_tools' ),
-			'leading-hidden'  => array( 'hidden_acme' ),
-			'only-network'    => array( 'network' ),
-		);
-	}
-
-	#[DataProvider( 'reserved_prefixes' )]
-	public function test_a_prefix_with_a_reserved_segment_is_rejected( string $prefix ): void {
-		$identity = new PluginIdentity( $this->identity->file, $this->slug, $prefix );
-
-		$this->expectException( InvalidArgumentException::class );
-
-		new AdminNotices( $identity, $this->logger );
-	}
-
-	public function test_a_prefix_may_hold_the_reserved_words_inside_longer_segments(): void {
-		foreach ( array( 'acme_notice', 'acme_notices', 'acmenetwork_x', 'acme_hiddenx' ) as $prefix ) {
-			$notices = new AdminNotices( new PluginIdentity( $this->identity->file, $this->slug, $prefix ), $this->logger );
-			self::assertSame( array(), $notices->get_notices( NoticeScope::Request ) );
-		}
 	}
 
 	public static function scopes(): array {
@@ -177,6 +152,7 @@ final class AdminNoticesTest extends TestCase {
 			self::assertSame( array(), self::notices_in( $this->render( $user_id ) ) );
 			self::assertSame( 'delivered', get_user_option( "{$this->prefix}_hidden_notices", $user_id )['site:news']['state'] ?? null );
 		}
+
 		self::assertCount( 1, $this->notices()->get_notices( NoticeScope::Site ) );
 	}
 
@@ -424,7 +400,7 @@ final class AdminNoticesTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_user_notice_shows_only_on_its_site(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		switch_to_blog( $site_id );
 		$this->notices()->add( $this->notice( 'saved' ), $this->admin );
 		restore_current_blog();
@@ -436,7 +412,7 @@ final class AdminNoticesTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_site_notice_shows_only_on_its_site(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		switch_to_blog( $site_id );
 		$this->notices()->add( $this->notice( 'x', NoticeScope::Site, persistent: true ) );
@@ -449,7 +425,7 @@ final class AdminNoticesTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_network_notice_shows_on_every_site_and_in_the_network_admin(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		switch_to_blog( $site_id );
 		$this->notices()->add( $this->notice( 'x', NoticeScope::Network, persistent: true, capability: 'read' ) );

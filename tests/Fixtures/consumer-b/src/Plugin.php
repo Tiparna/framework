@@ -2,7 +2,7 @@
 
 namespace Acme\ConsumerB;
 
-use Acme\ConsumerB\Scoped\DI\ContainerBuilder;
+use Acme\ConsumerB\Scoped\DI\Container;
 use Acme\ConsumerB\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\ConsumerB\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
@@ -22,7 +22,7 @@ final class Plugin {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The plugin's slug, which is also its text domain, its log channel and, in snake case, the root of its hook names.
+	 * The plugin's slug, which is also its text domain, its log source and, in snake case, the root of its hook names.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -32,7 +32,7 @@ final class Plugin {
 	public const string SLUG = 'acme-consumer-b';
 
 	/**
-	 * The prefix of the plugin's options and admin page.
+	 * The prefix of the names the plugin stores its data under.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -139,27 +139,24 @@ final class Plugin {
 	 * @return  bool
 	 */
 	protected function compose(): bool {
-		$this->kernel = new PluginKernel( new ContainerBuilder()->addDefinitions( $this->get_definitions( $this->identity, $this->logger ) )->build() );
+		$this->kernel = new PluginKernel( new Container( $this->get_definitions() ) );
 		$this->kernel->boot( self::COMPONENTS );
 
 		return true;
 	}
 
 	/**
-	 * Returns the container's definitions of the services the root builds.
+	 * Returns the services that the container cannot create itself, keyed by the type its components take.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   PluginIdentity     $identity The plugin's identity.
-	 * @param   PsrLoggerInterface $logger   The plugin's logger.
-	 *
-	 * @return  array<string, \Closure(): object>
+	 * @return  array<class-string, object>
 	 */
-	protected function get_definitions( PluginIdentity $identity, PsrLoggerInterface $logger ): array {
+	protected function get_definitions(): array {
 		return array(
-			PluginIdentity::class => static fn (): PluginIdentity => $identity,
-			AdminNotices::class   => static fn (): AdminNotices => new AdminNotices( $identity, $logger ),
+			PluginIdentity::class     => $this->identity,
+			PsrLoggerInterface::class => $this->logger,
 		);
 	}
 

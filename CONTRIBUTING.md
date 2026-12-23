@@ -4,10 +4,11 @@ Each package keeps to the dependency edges that [AGENTS.md](AGENTS.md) maps, bec
 
 ## Before opening a pull request
 
-Install the dependencies on the PHP, Node and npm versions the README lists, then run the local equivalents of the CI checks:
+Install the dependencies on the PHP, Node and npm versions the README lists, then run the local equivalents of the CI checks. The lowest-versions run rewrites consumer-a's `composer.json` and `composer.lock`, which the `git checkout` restores, so commit any change to them first.
 
 ```sh
 npm run packages-install:all
+npx playwright install chromium
 npm run quality-check:all
 composer test:integration:multisite
 composer test:integration:php74
@@ -30,12 +31,6 @@ composer changelog:add
 
 The command asks for the change's significance, its type and its entry, and writes the fragment to `changelog/<branch-name>`, which the pull request commits. CI validates the fragments with `composer changelog:validate`.
 
-## Filing changes
-
-- Keep one concern per pull request.
-- Fill in the template's breaking-changes section.
-- Follow the code, documentation and commit conventions in [AGENTS.md](AGENTS.md).
-
 ## Releases
 
 The five packages release together under one version. A release writes the fragments into a new version block of `CHANGELOG.md`, whose version the fragments' significance sets:
@@ -44,8 +39,18 @@ The five packages release together under one version. A release writes the fragm
 composer changelog:write
 ```
 
-Pushing the tag `v<version>` on that commit splits it to every mirror, where consumers' `vcs` repositories find the release.
+Land the release commit on trunk and wait for its Quality and Tests runs to pass. Then sign a tag on the commit and push it, which splits it to every mirror, where consumers' `vcs` repositories find the release:
+
+```sh
+git tag -s v<version> -m v<version>
+git push origin v<version>
+```
 
 ## Floors
 
-A floor raise, of `require.php`, `extra.requires-wp` or `extra.requires-wc`, lands in one commit with every constraint, header, README block, test and lock that names the version.
+A floor raise, of `require.php`, `extra.requires-wp` or `extra.requires-wc`, lands in one commit with every constraint, header, README block, test and lock that names the version. A WooCommerce floor raise also moves `ActionSchedulerBackend::MINIMUM_VERSION` to the Action Scheduler version WooCommerce bundles.
+
+## Filing changes
+
+- Keep one concern per pull request.
+- Follow the code, documentation and commit conventions in [AGENTS.md](AGENTS.md).

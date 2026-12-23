@@ -106,6 +106,7 @@ final class OptionRowsTest extends TestCase {
 		$observed = self::insert( "{$this->prefix}_state", 'Ready' );
 
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( 'is stored as the observed one.' );
 
 		OptionRows::replace( $observed, 'Ready' );
 	}
@@ -129,6 +130,7 @@ final class OptionRowsTest extends TestCase {
 		if ( ! \is_null( $autoloaded ) ) {
 			add_option( $name, 'Old.', '', $autoloaded );
 		}
+
 		get_option( $name );
 
 		$write( $name );
@@ -189,18 +191,19 @@ final class OptionRowsTest extends TestCase {
 
 	public static function invalid_calls(): array {
 		return array(
-			'empty-name'       => array( static fn (): mixed => OptionRows::get( '' ) ),
-			'leading-space'    => array( static fn (): mixed => OptionRows::insert( ' acme_name', 'One.' ) ),
-			'trailing-newline' => array( static fn (): mixed => OptionRows::get( "acme_name\n" ) ),
-			'name-over-191'    => array( static fn (): mixed => OptionRows::insert( \str_repeat( 'a', 192 ), 'One.' ) ),
-			'object'           => array( static fn (): mixed => OptionRows::insert( 'acme_name', new \stdClass() ) ),
-			'nested-object'    => array( static fn (): mixed => OptionRows::insert( 'acme_name', array( 'a' => array( new \stdClass() ) ) ) ),
+			'empty-name'       => array( static fn (): mixed => OptionRows::get( '' ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'leading-space'    => array( static fn (): mixed => OptionRows::insert( ' acme_name', 'One.' ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'trailing-newline' => array( static fn (): mixed => OptionRows::get( "acme_name\n" ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'name-over-191'    => array( static fn (): mixed => OptionRows::insert( \str_repeat( 'a', 192 ), 'One.' ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'object'           => array( static fn (): mixed => OptionRows::insert( 'acme_name', new \stdClass() ), 'holds something other than scalars, null and arrays.' ),
+			'nested-object'    => array( static fn (): mixed => OptionRows::insert( 'acme_name', array( 'a' => array( new \stdClass() ) ) ), 'holds something other than scalars, null and arrays.' ),
 		);
 	}
 
 	#[DataProvider( 'invalid_calls' )]
-	public function test_an_invalid_name_or_value_is_rejected( \Closure $call ): void {
+	public function test_an_invalid_name_or_value_is_rejected( \Closure $call, string $message ): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( $message );
 
 		$call();
 	}
@@ -213,7 +216,7 @@ final class OptionRowsTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_inside_a_switch_rows_live_in_the_switched_sites_table_and_its_cache_reads_every_write(): void {
-		$site_id = $this->make_site( 'acme-storage' );
+		$site_id = $this->create_site( 'acme-storage' );
 		switch_to_blog( $site_id );
 		get_option( "{$this->prefix}_one" );
 		$row  = self::insert( "{$this->prefix}_one", 'There.' );
@@ -235,7 +238,6 @@ final class OptionRowsTest extends TestCase {
 		global $wpdb;
 
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT option_name, option_value, autoload FROM %i WHERE option_name LIKE %s ORDER BY option_name', $wpdb->options, $wpdb->esc_like( $this->prefix ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Inspects the stored rows.
-
 		return \array_combine( \array_column( $rows, 'option_name' ), \array_map( static fn ( array $row ): array => array( $row['option_value'], $row['autoload'] ), $rows ) );
 	}
 }

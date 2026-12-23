@@ -27,7 +27,7 @@ final class NoticeStoreTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->user_id = $this->make_user( 'acme_notices_admin', 'administrator' );
+		$this->user_id = $this->create_user( 'acme_notices_admin', 'administrator' );
 		$this->notices = new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) );
 		wp_set_current_user( $this->user_id );
 	}
@@ -128,6 +128,7 @@ final class NoticeStoreTest extends TestCase {
 		foreach ( array( NoticeScope::User, NoticeScope::Site ) as $scope ) {
 			$this->notices->add( $this->notice( 'one', $scope, per_viewer: NoticeScope::Site === $scope ) );
 		}
+
 		$this->view( 'dashboard' );
 
 		$hidden = $this->user_meta( $wpdb->get_blog_prefix() . "{$this->prefix}_hidden_notices" );
@@ -149,7 +150,7 @@ final class NoticeStoreTest extends TestCase {
 	#[Group( 'multisite' )]
 	public function test_site_and_user_notices_live_under_their_sites_keys(): void {
 		global $wpdb;
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		switch_to_blog( $site_id );
 		$this->notices->add( $this->notice( 'one' ) );
 		$this->notices->add( $this->notice( 'one', NoticeScope::Site ) );
@@ -163,7 +164,7 @@ final class NoticeStoreTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_network_notices_live_in_the_network_option_whichever_site_adds_them(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		switch_to_blog( $site_id );
 		$this->notices->add( $this->notice( 'one', NoticeScope::Network ) );
 		restore_current_blog();
@@ -198,7 +199,6 @@ final class NoticeStoreTest extends TestCase {
 		global $wpdb;
 
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT option_value, autoload FROM %i WHERE option_name = %s', $wpdb->options, $name ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Inspects the stored row.
-
 		return array( maybe_unserialize( $row['option_value'] ?? '' ), $row['autoload'] ?? null );
 	}
 

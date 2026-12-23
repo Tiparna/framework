@@ -28,7 +28,7 @@ final class ActionSchedulerBackend implements BackendInterface {
 	 *
 	 * @var     string
 	 */
-	protected const string MINIMUM_VERSION = '4.1.0';
+	protected const string MINIMUM_VERSION = '4.2.0';
 
 	// endregion
 
@@ -48,15 +48,16 @@ final class ActionSchedulerBackend implements BackendInterface {
 
 	// endregion
 
-	// region INHERITED METHODS
+	// region GETTERS
 
 	/**
-	 * {@inheritDoc}
+	 * Returns Action Scheduler's readiness in the current request.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
+	 *
+	 * @return  BackendState
 	 */
-	#[\Override]
 	public function get_state(): BackendState {
 		if ( ! \function_exists( 'as_enqueue_async_action' ) ) {
 			return BackendState::Absent;
@@ -71,6 +72,10 @@ final class ActionSchedulerBackend implements BackendInterface {
 		return \is_string( $version ) && \version_compare( $version, self::MINIMUM_VERSION, '>=' ) ? BackendState::Supported : BackendState::Unsupported;
 	}
 
+	// endregion
+
+	// region INHERITED METHODS
+
 	/**
 	 * {@inheritDoc}
 	 *
@@ -81,11 +86,12 @@ final class ActionSchedulerBackend implements BackendInterface {
 	public function census( ScheduledHook $hook ): array {
 		$pending = as_get_scheduled_actions( $this->get_query( $hook, \ActionScheduler_Store::STATUS_PENDING ), OBJECT );
 		$running = as_get_scheduled_actions( $this->get_query( $hook, \ActionScheduler_Store::STATUS_RUNNING ), OBJECT );
+
 		return array(
 			'pending'           => \count( $pending ),
-			'pending_intervals' => self::get_intervals( $pending ),
+			'pending_intervals' => $this->get_intervals( $pending ),
 			'running'           => \count( $running ),
-			'running_recurring' => \count( self::get_intervals( $running ) ),
+			'running_recurring' => \count( $this->get_intervals( $running ) ),
 		);
 	}
 
@@ -183,7 +189,7 @@ final class ActionSchedulerBackend implements BackendInterface {
 	 *
 	 * @return  list<int<0, max>>
 	 */
-	protected static function get_intervals( array $actions ): array {
+	protected function get_intervals( array $actions ): array {
 		$intervals = array();
 		foreach ( $actions as $action ) {
 			$schedule = $action instanceof \ActionScheduler_Action ? $action->get_schedule() : null;

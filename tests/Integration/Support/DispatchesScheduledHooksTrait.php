@@ -12,7 +12,6 @@ trait DispatchesScheduledHooksTrait {
 		}
 
 		$store->release_claim( $claim );
-
 		return \count( $claim->get_actions() );
 	}
 

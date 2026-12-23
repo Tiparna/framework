@@ -25,7 +25,6 @@ if ( isset( $spec['tab'] ) ) {
 				),
 				new RecordedDefinition( static fn ( string $tab_id, string $section_id ): array => RecordedDefinition::with_behaviors( $spec['tab']['sections'][ $section_id ]['fields'] ) )
 			);
-
 			return $pages;
 		}
 	);

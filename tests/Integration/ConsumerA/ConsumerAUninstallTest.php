@@ -108,20 +108,19 @@ final class ConsumerAUninstallTest extends TestCase {
 		update_option( 'acme_ca_notices', array( 'seeded' ) );
 		update_network_option( null, 'acme_ca_network_notices', array( 'seeded' ) );
 		update_option( '_transient_acme_ca_boot_failure_seeded', 1 ); // The footprint's prefixes reach a transient's options-table row, which a site keeps from before it added a persistent object cache.
-		$this->user_id = $this->make_user( 'acme_ca_admin', 'administrator' );
+		$this->user_id = $this->create_user( 'acme_ca_admin', 'administrator' );
 		update_user_option( $this->user_id, 'acme_ca_hidden_notices', array( 'seeded' ) );
 		update_user_meta( $this->user_id, 'acme_ca_network_hidden_notices', array( 'seeded' ) );
 
-		$this->product_id = $this->make_product( array( '_acme_ca_packing_note' => 'kept' ) )->get_id();
+		$this->product_id = $this->create_product( array( '_acme_ca_packing_note' => 'kept' ) )->get_id();
 	}
 
 	protected function uninstall_on_the_web( string $plugin, array $missing, string $failing_query = '' ): array {
 		$this->log = (string) \tempnam( \sys_get_temp_dir(), 'acme-ca-log-' );
-
 		return $this->consumer_request(
 			'GET',
 			'index.php',
-			$this->make_user( 'acme_ca_admin', 'administrator' ),
+			$this->create_user( 'acme_ca_admin', 'administrator' ),
 			array(
 				'uninstall'     => $plugin,
 				'missing'       => $missing,

@@ -59,7 +59,7 @@ final class WooCommerceLogger extends AbstractLogger {
 	 */
 	#[\Override]
 	public function log( mixed $level, string|\Stringable $message, array $context = array() ): void {
-		$severity = self::get_severity( $level );
+		$severity = $this->get_severity( $level );
 		if ( $severity < $this->get_threshold() ) {
 			return;
 		}
@@ -83,7 +83,7 @@ final class WooCommerceLogger extends AbstractLogger {
 			}
 		}
 
-		$message = self::interpolate( (string) $message, $context );
+		$message = $this->interpolate( (string) $message, $context );
 		if ( \function_exists( 'wc_get_logger' ) ) { // Resolved on each record, so constructing the logger never needs WooCommerce.
 			wc_get_logger()->log( $level, $message, array( 'source' => $this->identity->slug ) + $encoded );
 		}
@@ -94,7 +94,7 @@ final class WooCommerceLogger extends AbstractLogger {
 
 		$dropped = ! \class_exists( LoggingUtil::class ) || ! LoggingUtil::logging_is_enabled() || \WC_Log_Levels::get_level_severity( LoggingUtil::get_level_threshold() ) > $severity;
 		if ( $dropped ) {
-			\error_log( self::format_record( $this->identity, $level, $message, $context ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Errors must stay visible when WooCommerce drops them.
+			\error_log( $this->format_record( $this->identity, $level, $message, $context ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Errors must stay visible when WooCommerce drops them.
 		}
 	}
 

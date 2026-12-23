@@ -71,10 +71,10 @@ final class Uninstaller {
 	 * @param   array<string, mixed> $args           The consent, the meta types by name and the cleanup.
 	 */
 	protected function __construct(
-		protected readonly PluginIdentity $identity,
-		protected readonly array $footprint,
-		protected readonly array $meta_footprint,
-		protected readonly array $args
+		protected PluginIdentity $identity,
+		protected array $footprint,
+		protected array $meta_footprint,
+		protected array $args
 	) {}
 
 	// endregion
@@ -178,8 +178,8 @@ final class Uninstaller {
 					if ( $uninstaller->run_cleanup( 'network' ) ) {
 						$uninstaller->delete_network_footprint();
 					}
-				} catch ( \Throwable $throwable ) {
-					$uninstaller->failures[] = "network: {$throwable->getMessage()}";
+				} catch ( \Throwable $exception ) {
+					$uninstaller->failures[] = "network: {$exception->getMessage()}";
 				}
 			}
 		}
@@ -217,8 +217,8 @@ final class Uninstaller {
 				$wpdb->flush();
 				try {
 					$result = wp_unschedule_hook( $hook, true );
-				} catch ( \Throwable $throwable ) {
-					$result = $throwable;
+				} catch ( \Throwable $exception ) {
+					$result = $exception;
 				}
 
 				$this->record_failure( "cron hook $hook", $result );
@@ -239,8 +239,8 @@ final class Uninstaller {
 					try {
 						as_unschedule_all_actions( ...$arguments ); // Action Scheduler's hybrid store, which it runs while it migrates its data, throws when it fails to cancel an action.
 						$result = null;
-					} catch ( \Throwable $throwable ) {
-						$result = $throwable;
+					} catch ( \Throwable $exception ) {
+						$result = $exception;
 					}
 
 					$this->record_failure( $subject, $result );
@@ -284,7 +284,7 @@ final class Uninstaller {
 				foreach ( $this->get_matching_ids( $wpdb->posts, 'ID', 'post_type', $post_type ) as $post_id ) {
 					$wpdb->flush();
 					// WordPress removes only the terms of the taxonomies registered for the post's type, which its inactive plugin registered, so the rest go once the post is gone.
-					if ( ! $this->record_failure( "post $post_id of type $post_type", self::confirm_deleted( wp_delete_post( $post_id, true ) ) ) ) {
+					if ( ! $this->record_failure( "post $post_id of type $post_type", $this->confirm_deleted( wp_delete_post( $post_id, true ) ) ) ) {
 						wp_delete_object_term_relationships( $post_id, $taxonomies );
 					}
 				}
@@ -293,7 +293,7 @@ final class Uninstaller {
 			foreach ( $this->footprint['comment_types'] ?? array() as $comment_type ) {
 				foreach ( $this->get_matching_ids( $wpdb->comments, 'comment_ID', 'comment_type', $comment_type ) as $comment_id ) {
 					$wpdb->flush();
-					$this->record_failure( "comment $comment_id of type $comment_type", self::confirm_deleted( wp_delete_comment( $comment_id, true ) ) );
+					$this->record_failure( "comment $comment_id of type $comment_type", $this->confirm_deleted( wp_delete_comment( $comment_id, true ) ) );
 				}
 			}
 
@@ -362,8 +362,8 @@ final class Uninstaller {
 				$wpdb->flush();
 				$this->record_failure( "option {$this->args['consent']['option']}", delete_option( $this->args['consent']['option'] ) );
 			}
-		} catch ( \Throwable $throwable ) {
-			$this->failures[] = 'site ' . get_current_blog_id() . ": {$throwable->getMessage()}";
+		} catch ( \Throwable $exception ) {
+			$this->failures[] = 'site ' . get_current_blog_id() . ": {$exception->getMessage()}";
 		}
 	}
 
@@ -421,7 +421,7 @@ final class Uninstaller {
 		foreach ( $keys as $key ) {
 			foreach ( $this->get_matching_ids( (string) _get_meta_table( $meta_type ), 'user' === $meta_type ? 'umeta_id' : 'meta_id', 'meta_key', $key ) as $meta_id ) {
 				$wpdb->flush();
-				$this->record_failure( "$meta_type meta $meta_id of key $key", self::confirm_deleted( delete_metadata_by_mid( $meta_type, $meta_id ) ) );
+				$this->record_failure( "$meta_type meta $meta_id of key $key", $this->confirm_deleted( delete_metadata_by_mid( $meta_type, $meta_id ) ) );
 			}
 		}
 	}
@@ -457,8 +457,8 @@ final class Uninstaller {
 				)
 			);
 			$result = null;
-		} catch ( \Throwable $throwable ) {
-			$result = $throwable;
+		} catch ( \Throwable $exception ) {
+			$result = $exception;
 		}
 
 		return ! $this->record_failure( 'cleanup', $result );
@@ -574,7 +574,7 @@ final class Uninstaller {
 	 *
 	 * @return  \WP_Post|true|\WP_Error
 	 */
-	protected static function confirm_deleted( mixed $deleted ): mixed {
+	protected function confirm_deleted( mixed $deleted ): mixed {
 		return \is_null( $deleted ) || false === $deleted ? new \WP_Error( 'not_deleted', 'It was not deleted.' ) : $deleted;
 	}
 

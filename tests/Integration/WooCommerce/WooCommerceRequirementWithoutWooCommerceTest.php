@@ -27,7 +27,7 @@ final class WooCommerceRequirementWithoutWooCommerceTest extends TestCase {
 		self::assertFalse( WooCommerceRequirement::check( new PluginIdentity( $plugin_file, 'acme-shop', 'acme' ) ) );
 
 		// On a network, only a super admin can activate plugins unless the network enables the plugins menu.
-		$super_admin = $this->make_user( 'acme_requirement_super_admin', 'administrator' );
+		$super_admin = $this->create_user( 'acme_requirement_super_admin', 'administrator' );
 		grant_super_admin( $super_admin );
 		$html  = $this->render_all_admin_notices( $super_admin );
 		$error = validate_plugin_requirements( plugin_basename( $plugin_file ) );
@@ -43,6 +43,6 @@ final class WooCommerceRequirementWithoutWooCommerceTest extends TestCase {
 			)
 		);
 		self::assertSame( wp_kses_post( $expected ), $html );
-		self::assertSame( '', $this->render_all_admin_notices( $this->make_user( 'acme_requirement_admin', 'administrator' ) ) );
+		self::assertSame( '', $this->render_all_admin_notices( $this->create_user( 'acme_requirement_admin', 'administrator' ) ) );
 	}
 }

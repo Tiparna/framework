@@ -30,6 +30,7 @@ trait RendersAdminScreensTrait {
 			foreach ( $tags->get_attribute_names_with_prefix( '' ) ?? array() as $name ) {
 				$attributes[ $name ] = $tags->get_attribute( $name );
 			}
+
 			$notices[ (string) $tags->get_attribute( 'id' ) ] = $attributes;
 		}
 

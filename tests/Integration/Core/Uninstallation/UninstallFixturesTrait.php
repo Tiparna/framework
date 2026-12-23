@@ -23,7 +23,6 @@ trait UninstallFixturesTrait {
 
 	protected function footprint(): array {
 		$p = $this->prefix;
-
 		return array(
 			'options'                   => array( "{$p}_settings" ),
 			'option_prefixes'           => array( "{$p}_cache_" ),
@@ -59,26 +58,28 @@ trait UninstallFixturesTrait {
 		foreach ( array( "{$p}_settings", "{$p}_cache_a", "{$p}_cache_b", "{$p}_kept", "{$p}_cacheZz", \strtoupper( "{$p}_cache_x" ) ) as $option ) {
 			update_option( $option, 'x' );
 		}
+
 		update_network_option( null, "{$p}_network_settings", 'x' );
 		update_network_option( null, "{$p}_network_kept", 'x' );
 		set_transient( "{$p}_transient", 'x' );
 		update_option( "_transient_{$p}_kept_transient", 'x' ); // A row, because a consenting run flushes every transient a persistent object cache holds.
 
 		foreach ( array( 'publish', 'trash', 'auto-draft' ) as $status ) {
-			$this->ids['type'][] = $this->make_post( "{$p}_type", $status );
+			$this->create_post( "{$p}_type", $status );
 		}
-		$this->ids['foreign_post'] = $this->make_post( "{$p}_other", 'publish' );
+
+		$this->ids['foreign_post'] = $this->create_post( "{$p}_other", 'publish' );
 
 		$term = wp_insert_term( "$p-term", 'category' );
 		self::assertIsArray( $term );
 		$this->ids['term'] = (int) $term['term_id'];
 
-		$this->ids['comment'] = $this->make_comment( 'comment' );
-		$this->ids['note']    = $this->make_comment( "{$p}_note" );
+		$this->ids['comment'] = $this->create_comment( 'comment' );
+		$this->ids['note']    = $this->create_comment( "{$p}_note" );
 
 		// WordPress lowercases a post type on insert, so the post type's letter-case twin is written directly.
-		$this->ids['upper_post']    = $this->make_post( "{$p}_other", 'publish' );
-		$this->ids['upper_comment'] = $this->make_comment( \strtoupper( "{$p}_note" ) );
+		$this->ids['upper_post']    = $this->create_post( "{$p}_other", 'publish' );
+		$this->ids['upper_comment'] = $this->create_comment( \strtoupper( "{$p}_note" ) );
 		$wpdb->update( $wpdb->posts, array( 'post_type' => \strtoupper( "{$p}_type" ) ), array( 'ID' => $this->ids['upper_post'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Writes a row the API would not.
 
 		$meta_objects = array(
@@ -92,7 +93,7 @@ trait UninstallFixturesTrait {
 			}
 		}
 
-		$this->ids['user'] = $this->make_user( 'acme_uninstall_user', 'subscriber' );
+		$this->ids['user'] = $this->create_user( 'acme_uninstall_user', 'subscriber' );
 		foreach ( array( \strtoupper( "{$p}_global_state" ), \strtoupper( "$blog_prefix{$p}_site_a" ), "$blog_prefix{$p}_site_state", "$blog_prefix{$p}_site_a", "{$p}_global_state", "{$p}_global_a", "{$p}_site_state", "{$p}_kept", "$blog_prefix{$p}_kept" ) as $key ) {
 			add_user_meta( $this->ids['user'], $key, 'x' );
 		}
@@ -224,14 +225,12 @@ trait UninstallFixturesTrait {
 
 	protected function option_exists( string $name ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY option_name = %s', $wpdb->options, $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the options cache.
 	}
 
 	// A single site keeps its network options in its options table.
 	protected function network_option_exists( string $name ): bool {
 		global $wpdb;
-
 		return is_multisite()
 			? '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY meta_key = %s', $wpdb->sitemeta, $name ) ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the network options cache.
 			: $this->option_exists( $name );
@@ -258,37 +257,31 @@ trait UninstallFixturesTrait {
 
 	protected function user_meta_exists( string $key ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY meta_key = %s', $wpdb->usermeta, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the meta cache.
 	}
 
 	protected function meta_exists( string $type, string $key ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE BINARY meta_key = %s', _get_meta_table( $type ), $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the meta cache.
 	}
 
 	protected function post_exists( int $id ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ID = %d', $wpdb->posts, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the post cache.
 	}
 
 	protected function comment_exists( int $id ): bool {
 		global $wpdb;
-
 		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE comment_ID = %d', $wpdb->comments, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the comment cache.
 	}
 
 	protected function get_posts_of_type( string $type ): array {
 		global $wpdb;
-
 		return $wpdb->get_col( $wpdb->prepare( 'SELECT ID FROM %i WHERE BINARY post_type = %s', $wpdb->posts, $type ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Counts every status, trash and auto-draft included.
 	}
 
 	protected function table_exists( string $name ): bool {
 		global $wpdb;
-
 		return ! \is_null( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . $name ) ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema read.
 	}
 
@@ -296,11 +289,10 @@ trait UninstallFixturesTrait {
 		global $wpdb;
 
 		$roles = get_option( $wpdb->get_blog_prefix() . 'user_roles' );
-
 		return ! empty( $roles[ $role ]['capabilities'][ $capability ] );
 	}
 
-	protected function make_post( string $type, string $status ): int {
+	protected function create_post( string $type, string $status ): int {
 		$id = wp_insert_post(
 			array(
 				'post_type'   => $type,
@@ -310,11 +302,12 @@ trait UninstallFixturesTrait {
 		);
 		self::assertIsInt( $id );
 		self::assertGreaterThan( 0, $id );
+		$this->ids['posts'][] = $id;
 
 		return $id;
 	}
 
-	protected function make_comment( string $type ): int {
+	protected function create_comment( string $type ): int {
 		$id = wp_insert_comment(
 			array(
 				'comment_post_ID' => $this->ids['foreign_post'],
@@ -332,31 +325,35 @@ trait UninstallFixturesTrait {
 		global $wpdb;
 
 		$p = $this->prefix;
-		foreach ( \array_merge( $this->ids['type'] ?? array(), array( $this->ids['foreign_post'] ?? 0, $this->ids['upper_post'] ?? 0 ) ) as $id ) {
-			if ( 0 < $id ) {
-				wp_delete_post( $id, true );
-			}
+		foreach ( $this->ids['posts'] ?? array() as $id ) {
+			wp_delete_post( $id, true );
 		}
+
 		if ( isset( $this->ids['term'] ) ) {
 			wp_delete_term( $this->ids['term'], 'category' );
 		}
+
 		foreach ( array( 'administrator', 'editor' ) as $role ) {
 			get_role( $role )->remove_cap( "manage_$p" );
 			get_role( $role )->remove_cap( "edit_$p" );
 		}
+
 		foreach ( array( "{$p}_log", "{$p}_kept" ) as $table ) {
 			$wpdb->query( "DROP TABLE IF EXISTS `$wpdb->prefix$table`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Drops the test's own tables.
 		}
+
 		delete_transient( "{$p}_transient" );
 		delete_option( "_transient_{$p}_kept_transient" );
 		foreach ( array( "{$p}_cron", "{$p}_foreign_cron" ) as $hook ) {
 			wp_unschedule_hook( $hook );
 		}
+
 		if ( \function_exists( 'as_unschedule_all_actions' ) ) {
 			foreach ( array( "{$p}_as", "{$p}_grouped", "{$p}_foreign_as" ) as $hook ) {
 				as_unschedule_all_actions( $hook );
 			}
 		}
+
 		$this->ids   = array();
 		$this->calls = array();
 	}

@@ -16,7 +16,7 @@ final class CorePersonaTest extends TestCase {
 
 	public function test_the_plugin_boots_its_components_and_runs_its_migration_without_woocommerce(): void {
 		$plugin  = $this->install_consumer( 'personas/core', 'acme-persona-core' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_pc_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_pc_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
 		self::assertNull( $request['died'] );
 		self::assertFalse( $request['records']['woocommerce_present'] );
@@ -26,7 +26,6 @@ final class CorePersonaTest extends TestCase {
 		self::assertTrue( $request['records']['greeting_shortcode'] );
 		self::assertSame( 'Hello', get_option( 'acme_pc_greeting' ) );
 		self::assertSame( 'no', get_option( 'acme_pc_delete_data' ) );
-		self::assertFalse( get_option( 'acme_pc_settings' ) );
 	}
 
 	public function test_a_consenting_uninstall_removes_the_plugin_s_options(): void {
@@ -34,7 +33,7 @@ final class CorePersonaTest extends TestCase {
 		update_option( 'acme_pc_delete_data', 'yes' );
 		update_option( 'acme_pc_revision', 1 );
 		$plugin  = $this->install_consumer( 'personas/core', 'acme-persona-core' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_pc_admin', 'administrator' ), array( 'uninstall' => $plugin ) );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_pc_admin', 'administrator' ), array( 'uninstall' => $plugin ) );
 
 		self::assertTrue( $request['records']['deleted'] );
 		self::assertFalse( get_option( 'acme_pc_greeting' ) );

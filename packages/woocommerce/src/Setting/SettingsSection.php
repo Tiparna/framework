@@ -41,19 +41,19 @@ final class SettingsSection {
 	 * @version 2.0.0
 	 *
 	 * @param   string                             $id         The section's id, which WooCommerce puts in the section's URL.
-	 * @param   string                             $tab        The id of the tab the section joins.
+	 * @param   string                             $tab_id     The id of the tab the section joins.
 	 * @param   SettingsSectionDefinitionInterface $definition The definition, which the section asks for its label each time WooCommerce lists the tab's sections and for its fields each time WooCommerce asks for them.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the id is not a valid key, or it or the tab's id is not one WooCommerce keeps as it is.
 	 */
 	public function __construct(
 		protected string $id,
-		protected string $tab,
+		protected string $tab_id,
 		protected SettingsSectionDefinitionInterface $definition
 	) {
 		Forms::check_helper_id( $id );
 		Fields::check_id( $id );
-		Fields::check_id( $tab );
+		Fields::check_id( $tab_id );
 		$this->owner = new Fields( array( $id ) );
 	}
 
@@ -72,8 +72,8 @@ final class SettingsSection {
 	 * @return  void
 	 */
 	public function register_hooks(): void {
-		add_filter( "woocommerce_get_sections_$this->tab", array( $this, 'add_section' ), \PHP_INT_MIN );
-		add_filter( "woocommerce_get_settings_$this->tab", array( $this, 'add_fields' ), \PHP_INT_MIN, 2 );
+		add_filter( "woocommerce_get_sections_$this->tab_id", array( $this, 'add_section' ), \PHP_INT_MIN );
+		add_filter( "woocommerce_get_settings_$this->tab_id", array( $this, 'add_fields' ), \PHP_INT_MIN, 2 );
 	}
 
 	// endregion
@@ -92,12 +92,11 @@ final class SettingsSection {
 	 */
 	public function add_section( array $sections ): array {
 		if ( isset( $sections[ $this->id ] ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( "Settings tab '$this->tab' already lists a section with id '$this->id', so the framework's section stays off it." ), '2.0.0' );
+			_doing_it_wrong( __METHOD__, esc_html( "Settings tab '$this->tab_id' already lists a section with id '$this->id', so the framework's section stays off it." ), '2.0.0' );
 			return $sections;
 		}
 
-		$sections[ $this->id ] = $this->definition->get_settings_section( $this->tab, $this->id )['label'];
-
+		$sections[ $this->id ] = $this->definition->get_settings_section( $this->tab_id, $this->id )['label'];
 		return $sections;
 	}
 
@@ -119,8 +118,8 @@ final class SettingsSection {
 			return $settings;
 		}
 
-		$this->owner->register_hooks( $this->tab );
-		return $this->definition->get_section_fields( $this->tab, $this->id );
+		$this->owner->register_hooks( $this->tab_id );
+		return $this->definition->get_section_fields( $this->tab_id, $this->id );
 	}
 
 	// endregion

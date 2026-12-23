@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Tests\Integration\Support;
 use PHPUnit\Framework\Attributes\After;
 
 trait CreatesSitesTrait {
-	protected function make_site( string $slug ): int {
+	protected function create_site( string $slug ): int {
 		$existing = get_sites(
 			array(
 				'path'   => "/$slug/",

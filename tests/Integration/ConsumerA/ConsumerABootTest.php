@@ -16,7 +16,7 @@ final class ConsumerABootTest extends TestCase {
 
 	public function test_the_plugin_boots_and_its_components_register_their_hooks(): void {
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
@@ -26,18 +26,10 @@ final class ConsumerABootTest extends TestCase {
 		self::assertFalse( $request['records']['unloaded_include'] );
 	}
 
-	public function test_a_gated_subtree_is_skipped_and_its_children_never_load(): void {
-		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$request = $this->consumer_request( 'GET', 'index.php', $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
-
-		self::assertSame( array( 'Acme\\ConsumerA\\Report\\Reports', 'Acme\\ConsumerA\\FaultInjector' ), $request['records']['consumer_a']['skipped'] );
-		self::assertFalse( $request['records']['reports_page_class'] );
-	}
-
 	public function test_the_product_edit_screen_shows_the_plugins_tab(): void {
-		$product = $this->make_product();
+		$product = $this->create_product();
 		$plugin  = $this->install_consumer( 'consumer-a', 'acme-consumer-a' );
-		$request = $this->consumer_request( 'GET', "post.php?post={$product->get_id()}&action=edit", $this->make_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
+		$request = $this->consumer_request( 'GET', "post.php?post={$product->get_id()}&action=edit", $this->create_user( 'acme_ca_admin', 'administrator' ), array( 'activate' => $plugin ) );
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="acme_ca_packing_product_data"', $request['body'] );

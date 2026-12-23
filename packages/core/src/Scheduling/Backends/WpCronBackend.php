@@ -57,17 +57,6 @@ final class WpCronBackend implements BackendInterface {
 	 * @version 2.0.0
 	 */
 	#[\Override]
-	public function get_state(): BackendState {
-		return BackendState::Supported;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 */
-	#[\Override]
 	public function census( ScheduledHook $hook ): array {
 		$key       = \md5( \serialize( $hook->args ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WP-Cron keys its events by their serialized arguments.
 		$pending   = 0;
@@ -101,7 +90,7 @@ final class WpCronBackend implements BackendInterface {
 	 */
 	#[\Override]
 	public function enqueue( ScheduledHook $hook, int $priority ): true|\WP_Error {
-		return self::to_result( wp_schedule_single_event( \time(), $hook->hook, $hook->args, true ) );
+		return $this->to_result( wp_schedule_single_event( \time(), $hook->hook, $hook->args, true ) );
 	}
 
 	/**
@@ -112,7 +101,7 @@ final class WpCronBackend implements BackendInterface {
 	 */
 	#[\Override]
 	public function schedule_single( ScheduledHook $hook, int $timestamp, int $priority ): true|\WP_Error {
-		return self::to_result( wp_schedule_single_event( $timestamp, $hook->hook, $hook->args, true ) );
+		return $this->to_result( wp_schedule_single_event( $timestamp, $hook->hook, $hook->args, true ) );
 	}
 
 	/**
@@ -128,7 +117,8 @@ final class WpCronBackend implements BackendInterface {
 		// WP-Cron rejects a schedule name that the cron_schedules filter does not return yet, so the interval is added before the write, whether or not this request registered the filter.
 		$this->register_schedules();
 		$this->intervals[ $schedule ] = $recurrence->interval;
-		return self::to_result( wp_schedule_event( \time(), $schedule, $hook->hook, $hook->args, true ) );
+
+		return $this->to_result( wp_schedule_event( \time(), $schedule, $hook->hook, $hook->args, true ) );
 	}
 
 	/**
@@ -139,7 +129,7 @@ final class WpCronBackend implements BackendInterface {
 	 */
 	#[\Override]
 	public function clear_scheduled_hook( ScheduledHook $hook ): true|\WP_Error {
-		return self::to_result( wp_clear_scheduled_hook( $hook->hook, $hook->args, true ) );
+		return $this->to_result( wp_clear_scheduled_hook( $hook->hook, $hook->args, true ) );
 	}
 
 	/**
@@ -150,7 +140,7 @@ final class WpCronBackend implements BackendInterface {
 	 */
 	#[\Override]
 	public function unschedule_hook( string $hook ): true|\WP_Error {
-		return self::to_result( wp_unschedule_hook( $hook, true ) );
+		return $this->to_result( wp_unschedule_hook( $hook, true ) );
 	}
 
 	// endregion
@@ -238,7 +228,7 @@ final class WpCronBackend implements BackendInterface {
 	 *
 	 * @return  true|\WP_Error
 	 */
-	protected static function to_result( mixed $result ): true|\WP_Error {
+	protected function to_result( mixed $result ): true|\WP_Error {
 		return is_wp_error( $result ) && 'duplicate_event' !== $result->get_error_code() ? $result : true;
 	}
 

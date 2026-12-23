@@ -62,7 +62,6 @@ final class LockTest extends TestCase {
 
 	public static function rows_that_hold_no_lock(): array {
 		$hold = self::hold( 'first', 1800000000 );
-
 		return array(
 			'timestamp'     => array( 1800000000 ),
 			'missing-owner' => array( \array_diff_key( $hold, array( 'owner' => true ) ) ),
@@ -229,16 +228,16 @@ final class LockTest extends TestCase {
 
 	public static function invalid_calls(): array {
 		return array(
-			'zero-ttl'     => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, 'lock', 0 ) ),
-			'negative-ttl' => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, 'lock', -60 ) ),
-			'long-name'    => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, \str_repeat( 'a', 191 - \strlen( $identity->prefix ) ), 60 ) ),
-			'empty-owner'  => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, 'lock', 60 )->acquire( '' ) ),
+			'zero-ttl'    => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, 'lock', 0 ), "Lock TTL '0' is below 1 second." ),
+			'long-name'   => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, \str_repeat( 'a', 191 - \strlen( $identity->prefix ) ), 60 ), 'is empty, surrounded by whitespace or longer than 191 characters.' ),
+			'empty-owner' => array( static fn ( PluginIdentity $identity ): mixed => new Lock( $identity, 'lock', 60 )->acquire( '' ), 'A lock owner cannot be empty.' ),
 		);
 	}
 
 	#[DataProvider( 'invalid_calls' )]
-	public function test_a_ttl_below_1_a_name_too_long_for_an_option_or_an_empty_owner_is_rejected( \Closure $call ): void {
+	public function test_a_ttl_below_1_a_name_too_long_for_an_option_or_an_empty_owner_is_rejected( \Closure $call, string $message ): void {
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( $message );
 
 		$call( $this->identity );
 	}

@@ -31,8 +31,8 @@ final class AdminNoticesBlockEditorTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin       = $this->make_user( 'acme_notices_admin', 'administrator' );
-		$this->other_admin = $this->make_user( 'acme_notices_other_admin', 'administrator' );
+		$this->admin       = $this->create_user( 'acme_notices_admin', 'administrator' );
+		$this->other_admin = $this->create_user( 'acme_notices_other_admin', 'administrator' );
 
 		// A server holding only this plugin's routes keeps every core and WooCommerce controller out of the run's memory.
 		remove_all_actions( 'rest_api_init' );
@@ -151,7 +151,7 @@ final class AdminNoticesBlockEditorTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_network_one_shot_reaches_the_post_editor_of_any_site(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		$this->notices()->add( $this->notice( 'x', NoticeScope::Network, capability: 'read' ) );
 		switch_to_blog( $site_id );

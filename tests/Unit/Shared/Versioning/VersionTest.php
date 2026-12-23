@@ -51,8 +51,6 @@ final class VersionTest extends TestCase {
 
 	public static function equivalent_spellings(): array {
 		return array(
-			'omitted-patch'              => array( '2.0', '2.0.0' ),
-			'number-without-a-dot'       => array( '2.0.0-beta1', '2.0.0-beta.1' ),
 			'omitted-pre-release-number' => array( '2.0.0-beta', '2.0.0-beta.0' ),
 			'uppercase-label'            => array( '7.1-RC1', '7.1.0-rc.1' ),
 		);

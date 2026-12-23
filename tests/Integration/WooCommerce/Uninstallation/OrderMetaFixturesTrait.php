@@ -12,7 +12,6 @@ trait OrderMetaFixturesTrait {
 
 	protected function order_footprint(): array {
 		$p = $this->prefix;
-
 		return array(
 			'meta'          => array(
 				'order'      => array( "_{$p}_flag" ),
@@ -46,6 +45,7 @@ trait OrderMetaFixturesTrait {
 				);
 			}
 		}
+
 		if ( $this->table_exists( 'woocommerce_order_itemmeta' ) ) {
 			foreach ( array( "_{$p}_item", \strtoupper( "_{$p}_item" ), "_{$p}_kept" ) as $key ) {
 				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Seeds the order item meta table WooCommerce would write.
@@ -62,19 +62,16 @@ trait OrderMetaFixturesTrait {
 
 	protected function order_meta_keys(): array {
 		$p = $this->prefix;
-
 		return array( "_{$p}_flag", \strtoupper( "_{$p}_flag" ), "_{$p}_cache_a", "_{$p}_cache_b", "_{$p}_cacheZ", \strtoupper( "_{$p}_cache_c" ), "_{$p}_kept" );
 	}
 
 	protected function kept_order_meta_keys(): array {
 		$p = $this->prefix;
-
 		return array( \strtoupper( "_{$p}_cache_c" ), \strtoupper( "_{$p}_flag" ), "_{$p}_cacheZ", "_{$p}_kept" );
 	}
 
 	protected function kept_order_item_meta_keys(): array {
 		$p = $this->prefix;
-
 		return array( \strtoupper( "_{$p}_item" ), "_{$p}_kept" );
 	}
 
@@ -97,6 +94,7 @@ trait OrderMetaFixturesTrait {
 				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->prefix . $table, '%' . $wpdb->esc_like( $this->prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the rows the test seeded.
 			}
 		}
+
 		if ( 0 !== $this->order_id ) {
 			wp_delete_post( $this->order_id, true );
 		}

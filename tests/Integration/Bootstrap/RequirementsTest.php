@@ -21,11 +21,6 @@ final class RequirementsTest extends TestCase {
 	protected string $slug;
 
 	#[\Override]
-	public static function setUpBeforeClass(): void {
-		require_once \dirname( __DIR__, 3 ) . '/packages/bootstrap/load.php';
-	}
-
-	#[\Override]
 	protected function setUp(): void {
 		$this->slug = 'acme-requirements-' . \bin2hex( \random_bytes( 3 ) );
 		remove_all_actions( 'all_admin_notices' );
@@ -90,7 +85,6 @@ final class RequirementsTest extends TestCase {
 			"gettext_$this->slug",
 			static function ( string $translation ) use ( &$translations ): string {
 				++$translations;
-
 				return $translation;
 			}
 		);
@@ -110,7 +104,6 @@ final class RequirementsTest extends TestCase {
 		\set_error_handler(
 			static function ( int $level, string $message ) use ( &$warnings ): bool {
 				$warnings[] = $message;
-
 				return true;
 			},
 			\E_WARNING
@@ -137,6 +130,6 @@ final class RequirementsTest extends TestCase {
 	}
 
 	protected function render_notices_as( string $role ): string {
-		return $this->render_all_admin_notices( $this->make_user( "acme_requirements_$role", $role ) );
+		return $this->render_all_admin_notices( $this->create_user( "acme_requirements_$role", $role ) );
 	}
 }

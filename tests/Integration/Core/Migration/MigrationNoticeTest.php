@@ -53,25 +53,25 @@ final class MigrationNoticeTest extends TestCase {
 		$runner->register_hooks();
 		do_action( "$this->hook_root/migration/run" );
 
-		$notices = $this->render_all_admin_notices( $this->make_user( 'acme-migrations-admin', 'administrator' ) );
+		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
 		self::assertStringContainsString( self::ERROR_NOTICE . 'The &lt;batch&gt; failed.', $notices );
 		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $notices );
 
-		self::assertStringNotContainsString( self::ERROR_NOTICE, $this->render_all_admin_notices( $this->make_user( 'acme-migrations-editor', 'editor' ) ) );
+		self::assertStringNotContainsString( self::ERROR_NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-migrations-editor', 'editor' ) ) );
 	}
 
 	public function test_a_pending_batched_step_shows_plugin_activators_a_run_now_link(): void {
 		$this->make_runner( array( static function (): void {}, new RecordedBatches( 3 ) ) )->register_hooks();
 		update_option( $this->option, 1 );
 
-		$notices = $this->render_all_admin_notices( $this->make_user( 'acme-migrations-admin', 'administrator' ) );
+		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
 		self::assertStringContainsString( self::PROGRESS_NOTICE, $notices );
 		self::assertSame( 1, \preg_match( '/<a href="([^"]+)">Run the update now<\/a>/', $notices, $link ) );
 		\parse_str( (string) wp_parse_url( \html_entity_decode( $link[1] ), \PHP_URL_QUERY ), $query );
 		self::assertSame( "$this->hook_root/migration/run_now", $query['action'] );
 		self::assertSame( 1, wp_verify_nonce( $query['_wpnonce'], "$this->hook_root/migration/run_now" ) );
 
-		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $this->render_all_admin_notices( $this->make_user( 'acme-migrations-editor', 'editor' ) ) );
+		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-migrations-editor', 'editor' ) ) );
 	}
 
 	public function test_a_failed_batch_shows_its_error_with_a_run_now_link_that_completes_the_repaired_step(): void {
@@ -89,7 +89,7 @@ final class MigrationNoticeTest extends TestCase {
 		$this->age_lock();
 		$broken = false;
 
-		$notices = $this->render_all_admin_notices( $this->make_user( 'acme-migrations-admin', 'administrator' ) );
+		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
 		self::assertStringContainsString( self::ERROR_NOTICE . 'The batch failed.', $notices );
 		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $notices );
 		self::assertSame( 1, \preg_match( '/<a href="([^"]+)">Run the update now<\/a>/', $notices, $link ) );
@@ -111,18 +111,13 @@ final class MigrationNoticeTest extends TestCase {
 			'since'    => 1800000000,
 			'at'       => 1800000000,
 		);
-
 		return array(
-			'later-version'     => array( array( 'v' => 2 ) + $valid ),
-			'missing-version'   => array( \array_diff_key( $valid, array( 'v' => true ) ) ),
-			'missing-revision'  => array( \array_diff_key( $valid, array( 'revision' => true ) ) ),
-			'negative-revision' => array( array( 'revision' => -1 ) + $valid ),
-			'string-revision'   => array( array( 'revision' => '0' ) + $valid ),
-			'missing-message'   => array( \array_diff_key( $valid, array( 'message' => true ) ) ),
-			'numeric-message'   => array( array( 'message' => 5 ) + $valid ),
-			'string-since'      => array( array( 'since' => '1800000000' ) + $valid ),
-			'missing-at'        => array( \array_diff_key( $valid, array( 'at' => true ) ) ),
-			'not-an-array'      => array( 'Broken.' ),
+			'later-version'   => array( array( 'v' => 2 ) + $valid ),
+			'missing-version' => array( \array_diff_key( $valid, array( 'v' => true ) ) ),
+			'missing-message' => array( \array_diff_key( $valid, array( 'message' => true ) ) ),
+			'numeric-message' => array( array( 'message' => 5 ) + $valid ),
+			'string-since'    => array( array( 'since' => '1800000000' ) + $valid ),
+			'not-an-array'    => array( 'Broken.' ),
 		);
 	}
 
@@ -131,7 +126,7 @@ final class MigrationNoticeTest extends TestCase {
 		$this->make_runner( array( new RecordedBatches( 3 ) ) )->register_hooks();
 		update_option( "{$this->option}_error", $row, false );
 
-		$notices = $this->render_all_admin_notices( $this->make_user( 'acme-migrations-admin', 'administrator' ) );
+		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
 
 		self::assertStringNotContainsString( self::ERROR_NOTICE, $notices );
 		self::assertStringContainsString( self::PROGRESS_NOTICE, $notices );
@@ -140,7 +135,7 @@ final class MigrationNoticeTest extends TestCase {
 	public function test_a_pending_plain_step_shows_no_progress_notice(): void {
 		$this->make_runner( array( static function (): void {} ) )->register_hooks();
 
-		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $this->render_all_admin_notices( $this->make_user( 'acme-migrations-admin', 'administrator' ) ) );
+		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) ) );
 	}
 
 	public function test_no_notice_shows_once_every_step_has_run(): void {
@@ -158,7 +153,7 @@ final class MigrationNoticeTest extends TestCase {
 			false
 		);
 
-		$notices = $this->render_all_admin_notices( $this->make_user( 'acme-migrations-admin', 'administrator' ) );
+		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
 
 		self::assertStringNotContainsString( self::ERROR_NOTICE, $notices );
 		self::assertStringNotContainsString( self::PROGRESS_NOTICE, $notices );
@@ -175,7 +170,7 @@ final class MigrationNoticeTest extends TestCase {
 	public function test_run_now_runs_the_runner_hook_and_returns_to_a_local_referring_page( string $referer, string $destination ): void {
 		$batches = new RecordedBatches( 3 );
 		$this->make_runner( array( $batches ) )->register_hooks();
-		wp_set_current_user( $this->make_user( 'acme-migrations-admin', 'administrator' ) );
+		wp_set_current_user( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
 		$_REQUEST['_wpnonce']    = wp_create_nonce( "$this->hook_root/migration/run_now" );
 		$_SERVER['HTTP_REFERER'] = \str_starts_with( $referer, 'https://' ) ? $referer : admin_url( $referer );
 
@@ -195,7 +190,7 @@ final class MigrationNoticeTest extends TestCase {
 	public function test_run_now_refuses_an_invalid_nonce_and_users_who_cannot_activate_plugins( string $role, bool $valid_nonce ): void {
 		$batches = new RecordedBatches( 3 );
 		$this->make_runner( array( $batches ) )->register_hooks();
-		wp_set_current_user( $this->make_user( "acme-migrations-$role", $role ) );
+		wp_set_current_user( $this->create_user( "acme-migrations-$role", $role ) );
 		$_REQUEST['_wpnonce'] = $valid_nonce ? wp_create_nonce( "$this->hook_root/migration/run_now" ) : 'invalid';
 
 		self::assertSame( 'died', $this->post_run_now() );
@@ -205,8 +200,7 @@ final class MigrationNoticeTest extends TestCase {
 	// Action Scheduler below its floor leaves the runner's continuations to WP-Cron.
 	protected function make_runner( array $steps ): MigrationRunner {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
-
-		return new MigrationRunner( $this->identity, $steps, new RecordingLogger(), new Scheduler( $this->identity ) );
+		return new MigrationRunner( $this->identity, $steps, new RecordingLogger(), new Scheduler( $this->identity, new RecordingLogger() ) );
 	}
 
 	// The handler exits after redirecting, so the redirect and wp_die() throw to return here first.

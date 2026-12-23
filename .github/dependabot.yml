@@ -38,6 +38,10 @@ updates:
       timezone: UTC
     cooldown:
       default-days: 7
+    # configs' ESLint base loads typescript-eslint, which refuses TypeScript 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       npm-dev-deps:
         patterns:

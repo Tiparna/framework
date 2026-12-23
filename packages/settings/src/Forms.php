@@ -9,7 +9,7 @@ use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 /**
  * Holds the form contract every settings helper and object form shares: the grammar of a form's id, the controls of its field arrays, the sanitizing of their submissions, the naming of their rejections and the preparation of their rows.
  *
- * A field array is a WooCommerce settings array whose title the host prints as the row label. Keys are added to the shape, never repurposed.
+ * A field array is a WooCommerce settings array whose title the host prints as the row label. Its type is text, number, email, url, textarea, checkbox, select, multiselect, radio or checkboxes, and a field of any other type brings its own render and validate, unless WooCommerce draws it. Keys are added to the shape, never repurposed.
  *
  * @since   2.0.0
  * @version 2.0.0
@@ -71,7 +71,7 @@ final class Forms {
 	/**
 	 * Returns the escaped markup of the field's control, without its row label.
 	 *
-	 * A group, as is_group() tells, renders in a fieldset its title names, or in its host's fieldset when it has no title. Phrasing content, for a host that prints a row's label and control in one paragraph and a group in a fieldset of its own, leaves a group's fieldset to its host whatever the group's title, and puts help in spans. A field with a render callable renders through it, and the callable receives the phrasing flag as its fifth argument, escapes, names and describes its control, prints its id through escape_attribute() as the row label does, and wraps a group the same way. Unless the field is disabled, the callable also prints a hidden empty input before its control, so that a field absent from a submission reads as unrendered or disabled.
+	 * A group, as is_group() tells, renders in a fieldset its title names, or in its host's fieldset when it has no title. Phrasing content, for a host that prints a row's label and control in one paragraph, leaves a group's fieldset to the host and puts help in spans. A render callable takes the same arguments and draws the whole control: it escapes, names and describes it, prints its id through escape_attribute(), wraps a group the same way and, unless the field is disabled, prints a hidden empty input first, so that a field absent from a submission reads as unrendered or disabled.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -135,9 +135,7 @@ final class Forms {
 				$value = self::reject( 'missing_validate' );
 			} else {
 				$value = match ( $field['type'] ) {
-					// The sanitizers encode a lone '<' that every output escapes again, so the stored text turns it back.
-					'text'                      => self::is_text( $raw ) ? \str_replace( '&lt;', '<', sanitize_text_field( (string) $raw ) ) : self::reject( 'invalid_value' ),
-					'textarea'                  => self::is_text( $raw ) ? \str_replace( '&lt;', '<', sanitize_textarea_field( (string) $raw ) ) : self::reject( 'invalid_value' ),
+					'text', 'textarea'          => self::sanitize_text( $field, $raw ),
 					'email'                     => self::sanitize_email( $raw ),
 					'url'                       => self::sanitize_url( $raw ),
 					'number'                    => self::sanitize_number( $field, $raw ),
@@ -189,6 +187,20 @@ final class Forms {
 	}
 
 	/**
+	 * Returns whether a checkbox's value counts as checked, which holds for yes, '1' and true.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   mixed $value The stored or submitted value.
+	 *
+	 * @return  bool
+	 */
+	public static function is_checked( mixed $value ): bool {
+		return \in_array( $value, array( 'yes', '1', true ), true );
+	}
+
+	/**
 	 * Returns the field's title, or its id when the title is empty, so that every row label, legend and rejection names its field.
 	 *
 	 * @since   2.0.0
@@ -227,7 +239,7 @@ final class Forms {
 	/**
 	 * Throws when the id is not valid as the id of a settings helper or an object form.
 	 *
-	 * The pattern accepts every v1 option key, meta key, prefix and slug, so that ports keep their keys.
+	 * The pattern admits a leading underscore and hyphens, so that a plugin's existing option and meta keys stay valid.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -353,7 +365,6 @@ final class Forms {
 			'disabled'         => self::is_disabled( $field ),
 			'aria-describedby' => self::get_described_by( $help ),
 		);
-
 		return '<input' . self::render_attributes( $attributes, $custom ) . ' />' . self::render_help( $help, $phrasing );
 	}
 
@@ -411,7 +422,7 @@ final class Forms {
 			'value'            => 'yes',
 			'class'            => $field['class'] ?? null,
 			'style'            => $field['css'] ?? null,
-			'checked'          => 'yes' === self::sanitize_checkbox( $value ),
+			'checked'          => self::is_checked( $value ),
 			'disabled'         => $disabled,
 			'aria-describedby' => self::get_described_by( $help ),
 		);
@@ -468,7 +479,6 @@ final class Forms {
 			'disabled'         => $disabled,
 			'aria-describedby' => self::get_described_by( $help ),
 		);
-
 		return ( $multiple && ! $disabled ? self::render_hidden_input( $name, '' ) : '' ) . '<select' . self::render_attributes( $attributes, self::get_custom_attributes( $field ) ) . '>' . $options . '</select>' . self::render_help( $help, $phrasing );
 	}
 
@@ -670,6 +680,30 @@ final class Forms {
 	}
 
 	/**
+	 * Returns the submission as plain text without its tags, or a WP_Error when it is not text.
+	 *
+	 * WordPress's sanitizers encode a '<' that no '>' closes, and the quotes and ampersands after it. Every output escapes the stored text, so it holds them as typed, except a '<' that could open a tag, which stays encoded.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   Field $field The field.
+	 * @param   mixed $raw   The unslashed submission.
+	 *
+	 * @return  string|\WP_Error
+	 */
+	protected static function sanitize_text( array $field, mixed $raw ): string|\WP_Error {
+		if ( ! self::is_text( $raw ) ) {
+			return self::reject( 'invalid_value' );
+		}
+
+		$encoded = \str_replace( '&', '&amp;', (string) $raw ); // An entity the user typed then decodes back to itself.
+		$text    = 'textarea' === $field['type'] ? sanitize_textarea_field( $encoded ) : sanitize_text_field( $encoded );
+
+		return wp_specialchars_decode( (string) \preg_replace( '#&lt;(?=[a-z/!?])#i', '&amp;lt;', $text ), \ENT_QUOTES );
+	}
+
+	/**
 	 * Returns the submission as a trimmed email address, or a WP_Error when sanitize_email() would empty or rewrite it, which would erase the stored address or store a different one.
 	 *
 	 * @since   2.0.0
@@ -743,11 +777,11 @@ final class Forms {
 		$attributes = self::get_custom_attributes( $field ) + self::DEFAULT_CUSTOM_ATTRIBUTES['number'];
 		$min        = self::to_canonical_number( $attributes['min'] ?? '' );
 		$max        = self::to_canonical_number( $attributes['max'] ?? '' );
-		if ( ! \is_null( $min ) && self::compare_numbers( $number, $min ) < 0 ) {
+		if ( ! \is_null( $min ) && $number < $min ) { // PHP compares numeric strings as numbers.
 			return self::reject( 'number_below_min', $min );
 		}
 
-		if ( ! \is_null( $max ) && self::compare_numbers( $number, $max ) > 0 ) {
+		if ( ! \is_null( $max ) && $number > $max ) {
 			return self::reject( 'number_above_max', $max );
 		}
 
@@ -821,31 +855,6 @@ final class Forms {
 	}
 
 	/**
-	 * Returns -1, 0 or 1 as the first canonical number is less than, equal to or greater than the second.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   string $first  The first number, as to_canonical_number() writes it.
-	 * @param   string $second The second number, as to_canonical_number() writes it.
-	 *
-	 * @return  int
-	 */
-	protected static function compare_numbers( string $first, string $second ): int {
-		$negative = \str_starts_with( $first, '-' );
-		if ( \str_starts_with( $second, '-' ) !== $negative ) {
-			return $negative ? -1 : 1;
-		}
-
-		list( $first_whole, $first_fraction )   = \explode( '.', \ltrim( $first, '-' ) ) + array( 1 => '' );
-		list( $second_whole, $second_fraction ) = \explode( '.', \ltrim( $second, '-' ) ) + array( 1 => '' );
-		$places                                 = \max( \strlen( $first_fraction ), \strlen( $second_fraction ) );
-		$order                                  = ( \strlen( $first_whole ) <=> \strlen( $second_whole ) ) ?: ( \strcmp( $first_whole . \str_pad( $first_fraction, $places, '0' ), $second_whole . \str_pad( $second_fraction, $places, '0' ) ) <=> 0 );
-
-		return $negative ? -$order : $order;
-	}
-
-	/**
 	 * Returns yes or no for a checkbox submission, or a WP_Error for any other value.
 	 *
 	 * @since   2.0.0
@@ -857,9 +866,9 @@ final class Forms {
 	 */
 	protected static function sanitize_checkbox( mixed $raw ): string|\WP_Error {
 		return match ( true ) {
-			\in_array( $raw, array( 'yes', '1', true ), true ) => 'yes',
-			\in_array( $raw, array( 'no', '', false ), true )  => 'no',
-			default                                            => self::reject( 'invalid_choice' ),
+			self::is_checked( $raw )                          => 'yes',
+			\in_array( $raw, array( 'no', '', false ), true ) => 'no',
+			default                                           => self::reject( 'invalid_choice' ),
 		};
 	}
 
@@ -975,7 +984,6 @@ final class Forms {
 			'unknown_type'     => __( 'This field cannot be saved because its type is not supported.', 'tiparna-framework' ),
 			'missing_validate' => __( 'This field cannot be saved because nothing validates its value.', 'tiparna-framework' ),
 		};
-
 		// Only a message that names values goes through sprintf(), so that a translation's literal percent sign cannot throw.
 		return new \WP_Error( $code, array() === $values ? $message : \sprintf( $message, ...$values ) );
 	}

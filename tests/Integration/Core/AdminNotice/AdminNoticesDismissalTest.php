@@ -38,8 +38,8 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin       = $this->make_user( 'acme_notices_admin', 'administrator' );
-		$this->other_admin = $this->make_user( 'acme_notices_other_admin', 'administrator' );
+		$this->admin       = $this->create_user( 'acme_notices_admin', 'administrator' );
+		$this->other_admin = $this->create_user( 'acme_notices_other_admin', 'administrator' );
 		$this->logger      = new RecordingLogger();
 		$this->notices     = new AdminNotices( $this->identity, $this->logger );
 		add_action(
@@ -150,6 +150,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->other_admin, 'site', 'x' );
 					wp_set_current_user( $test->admin );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -157,6 +158,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					wp_set_current_user( 0 );
+
 					return array( $shown, 401 );
 				},
 			),
@@ -164,6 +166,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->remove( 'x', NoticeScope::Site );
+
 					return array( $shown, 404 );
 				},
 			),
@@ -171,6 +174,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->add( $test->notice( 'x', NoticeScope::Site, capability: 'acme_never_granted', persistent: true ) );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -178,6 +182,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->add( $test->notice( 'x', NoticeScope::Site, dismissible: false, persistent: true ) );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -185,6 +190,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 				static function ( self $test ): array {
 					$shown = $test->shown( $test->admin, 'site', 'x' );
 					$test->notices->add( $test->notice( 'x', NoticeScope::Site, persistent: false ) );
+
 					return array( $shown, 403 );
 				},
 			),
@@ -276,7 +282,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_shared_network_notice_dismissed_on_one_site_is_deleted_for_the_network(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		$this->notices->add( $this->notice( 'x', NoticeScope::Network, capability: 'read', persistent: true ) );
 		switch_to_blog( $site_id );
@@ -291,7 +297,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_per_viewer_network_notice_dismissed_on_one_site_stays_hidden_on_every_site_and_in_the_network_admin(): void {
-		$site_id = $this->make_site( 'acme-notices' );
+		$site_id = $this->create_site( 'acme-notices' );
 		add_user_to_blog( $site_id, $this->admin, 'administrator' );
 		$this->notices->add( $this->notice( 'x', NoticeScope::Network, capability: 'read', per_viewer: true, persistent: true ) );
 		switch_to_blog( $site_id );
@@ -334,7 +340,6 @@ final class AdminNoticesDismissalTest extends TestCase {
 	// What the dismiss script posts for the notice as the user is shown it.
 	protected function shown( int $user_id, string $scope, string $id ): array {
 		$attributes = $this->render( $user_id )[ $this->dom_id( $scope, $id ) ];
-
 		return array(
 			'scope' => $attributes['data-notice-scope'],
 			'id'    => $attributes['data-notice-id'],
@@ -368,6 +373,7 @@ final class AdminNoticesDismissalTest extends TestCase {
 		if ( ! \is_null( $rest_nonce ) ) {
 			$_SERVER['HTTP_X_WP_NONCE'] = $rest_nonce;
 		}
+
 		$_POST = $params;
 
 		\ob_start();

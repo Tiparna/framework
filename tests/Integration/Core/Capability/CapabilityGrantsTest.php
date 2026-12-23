@@ -45,6 +45,7 @@ final class CapabilityGrantsTest extends TestCase {
 				remove_role( $role );
 				continue;
 			}
+
 			foreach ( \array_keys( $data['capabilities'] ) as $cap ) {
 				if ( \str_starts_with( (string) $cap, $this->prefix ) ) {
 					wp_roles()->remove_cap( $role, (string) $cap );
@@ -55,7 +56,6 @@ final class CapabilityGrantsTest extends TestCase {
 
 	public static function invalid_constructions(): array {
 		$cap = array( 'acme_cap' );
-
 		return array(
 			'empty-role'        => array( array( '' => $cap ) ),
 			'numeric-role'      => array( array( 7 => $cap ) ),
@@ -94,7 +94,7 @@ final class CapabilityGrantsTest extends TestCase {
 	public function test_the_first_run_grants_each_declared_pair_to_its_role_and_ledgers_it(): void {
 		$editor   = $this->add_role( 'editor' );
 		$author   = $this->add_role( 'author' );
-		$user     = $this->make_user( 'acme_grants_user', $author );
+		$user     = $this->create_user( 'acme_grants_user', $author );
 		$declared = array(
 			$author => array( $this->cap( 'a' ) ),
 			$editor => array( $this->cap( 'a' ), $this->cap( 'b' ) ),
@@ -370,6 +370,60 @@ final class CapabilityGrantsTest extends TestCase {
 		self::assertSame( $declared, $this->ledger() );
 	}
 
+	public function test_a_run_that_finds_a_stale_cached_ledger_clears_it(): void {
+		$editor   = $this->add_role( 'editor' );
+		$declared = array( $editor => array( $this->cap( 'a' ) ) );
+		$this->grants( array( $editor => array( $this->cap( 'b' ) ) ) )->run();
+		$stale = wp_load_alloptions();
+		$this->grants( $declared )->run();
+		$this->cache_stale_row( "{$this->prefix}_capabilities", $stale );
+
+		$this->grants( $declared )->run();
+
+		self::assertSame( $declared, $this->ledger() );
+	}
+
+	public function test_a_run_grants_where_the_cache_still_holds_an_empty_ledger_that_was_deleted(): void {
+		$editor = $this->add_role( 'editor' );
+		$ledger = array(
+			'v'           => 1,
+			'fingerprint' => '',
+			'grants'      => array(),
+			'pending'     => array(),
+		);
+		$this->cache_stale_row( "{$this->prefix}_capabilities", array( "{$this->prefix}_capabilities" => maybe_serialize( $ledger ) ) );
+
+		$this->grants( array( $editor => array( $this->cap( 'a' ) ) ) )->run();
+
+		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
+	}
+
+	public function test_a_run_stores_changes_that_a_stale_cached_roles_row_already_shows(): void {
+		$editor   = $this->add_role( 'editor' );
+		$declared = array( $editor => array( $this->cap( 'a' ) ) );
+		$this->grants( $declared )->run();
+		$stale = wp_load_alloptions();
+		$this->grants( array() )->run();
+		$this->cache_stale_row( wp_roles()->role_key, $stale );
+
+		$this->grants( $declared )->run();
+
+		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $editor ) );
+	}
+
+	public function test_a_run_that_repeats_a_refused_grant_keeps_the_cached_options(): void {
+		$declared = array( $this->add_role( 'editor' ) => array( $this->cap( 'a' ) ) );
+		$this->keep_roles_row();
+		$this->grants( $declared )->run();
+		$this->next_request();
+		wp_cache_set( 'alloptions', array( "{$this->prefix}_cached" => '1' ) + wp_load_alloptions(), 'options' ); // Only the cached list holds the name, so a list read anew lacks it.
+
+		$this->grants( $declared )->run();
+
+		self::assertArrayHasKey( "{$this->prefix}_cached", wp_load_alloptions() );
+		wp_cache_delete( 'alloptions', 'options' );
+	}
+
 	public function test_a_pending_grant_another_request_made_after_this_one_loaded_its_options_stays_owned(): void {
 		global $wpdb;
 
@@ -587,7 +641,7 @@ final class CapabilityGrantsTest extends TestCase {
 
 	#[Group( 'multisite' )]
 	public function test_a_run_and_a_role_deletion_change_only_their_own_sites_roles_and_ledger(): void {
-		$site_id = $this->make_site( 'acme-grants' );
+		$site_id = $this->create_site( 'acme-grants' );
 		$editor  = $this->role( 'editor' );
 
 		switch_to_blog( $site_id );
@@ -625,7 +679,6 @@ final class CapabilityGrantsTest extends TestCase {
 
 	protected function add_role( string $name, array $capabilities = array() ): string {
 		add_role( $this->role( $name ), \ucfirst( $name ), $capabilities );
-
 		return $this->role( $name );
 	}
 
@@ -640,11 +693,15 @@ final class CapabilityGrantsTest extends TestCase {
 		add_filter( 'pre_update_option_' . wp_roles()->role_key, static fn ( mixed $value, mixed $old_value ): mixed => $old_value, 10, 2 );
 	}
 
+	// Another request writes back the whole list of autoloaded options that it loaded before the row changed.
+	protected function cache_stale_row( string $option, array $stale ): void {
+		wp_cache_set( 'alloptions', array( $option => $stale[ $option ] ) + wp_load_alloptions(), 'options' );
+	}
+
 	protected function stored_roles(): array {
 		global $wpdb;
 
 		$raw = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, wp_roles()->role_key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the options cache.
-
 		return (array) maybe_unserialize( (string) $raw );
 	}
 
@@ -677,8 +734,8 @@ final class CapabilityGrantsTest extends TestCase {
 				}
 			}
 		}
-		\sort( $hooks );
 
+		\sort( $hooks );
 		return $hooks;
 	}
 }

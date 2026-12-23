@@ -1,6 +1,6 @@
 # Summary
 
-<!-- One or two sentences describing what this PR changes and why. -->
+<!-- What changes and why, in one or two sentences. -->
 
 ## Affected packages
 
@@ -12,11 +12,11 @@
 
 ## Checklist
 
-- [ ] Tests added or updated (Unit and/or Integration as appropriate)
-- [ ] `composer quality-check` passes locally
 - [ ] Changelog fragment added (`composer changelog:add`)
+- [ ] Tests added or updated
+- [ ] `composer quality-check` passes locally
 - [ ] Breaking changes are explicitly justified below
 
-## Breaking changes / migration notes
+## Breaking changes
 
-<!-- Required if this PR introduces a breaking change. Otherwise delete this section. -->
+<!-- Required if this pull request breaks the contract in a package README's "Contract and versioning" section. Otherwise delete this section. -->

@@ -2,7 +2,7 @@
 /**
  * Adds the request spec's object form on plugins_loaded.
  *
- * The form's id also prefixes the admin notices that report its rejections. The spec names the form's host (post, user, term or order) with its arguments, and the form's title, capability and fields, and the definition records each evaluation. A field's validate and render may name a behavior RecordedDefinition::with_behaviors() lists, which records what it receives in the request's outcome. With per_object, the definition also records the object id it receives. The spec may also contribute fields through the form's fields filter, keep posts in the classic editor, keep orders in the posts table, record what an order status change sees under a meta key, give the form a recording store and update the saved post again inside save_post.
+ * The spec names the form's host (post, user, term or order) with its arguments, and the form's title, capability and fields, and the definition records each evaluation with the object id it receives. A field's validate and render may name a behavior RecordedDefinition::with_behaviors() lists, which records what it receives in the request's outcome. The spec may also contribute fields through the form's fields filter, keep posts in the classic editor, keep orders in the posts table, record what an order status change sees under a meta key, give the form a recording store and update the saved post again inside save_post.
  *
  * @package Acme
  */
@@ -26,11 +26,7 @@ add_action(
 		$fields     = RecordedDefinition::with_behaviors( $spec['form']['fields'] );
 		$definition = new RecordedDefinition(
 			static function ( string $form_id, int $object_id ) use ( $spec, $fields ): array {
-				$GLOBALS['acme_outcome']['records'][] = array( 'definition' );
-				if ( $spec['per_object'] ?? false ) {
-					$GLOBALS['acme_outcome']['records'][] = array( 'fields', $object_id );
-				}
-
+				$GLOBALS['acme_outcome']['records'][] = array( 'definition', $object_id );
 				return array( 'fields' => $fields ) + $spec['form'];
 			}
 		);
@@ -52,7 +48,6 @@ add_action(
 				#[\Override]
 				public function get_values( int $object_id, array $keys ): array {
 					$GLOBALS['acme_outcome']['records'][] = array( 'get_values', $object_id, $keys );
-
 					return array_intersect_key( get_option( $this->option, array() )[ $object_id ] ?? array(), array_flip( $keys ) );
 				}
 
@@ -67,7 +62,7 @@ add_action(
 			};
 		}
 
-		$identity = new PluginIdentity( __FILE__, $spec['slug'], $spec['id'] );
+		$identity = new PluginIdentity( __FILE__, $spec['slug'], $spec['prefix'] );
 		$notices  = new AdminNotices( $identity, new ErrorLogLogger( $identity ) );
 		$notices->register_hooks();
 		new ObjectForm( $identity, $spec['id'], $definition, $host, $notices, $store )->register_hooks();
@@ -79,7 +74,6 @@ if ( isset( $spec['contributed'] ) ) {
 		str_replace( '-', '_', $spec['slug'] ) . '/object_form/fields',
 		static function ( array $fields, int $object_id, string $form_id ) use ( $spec ): array {
 			$GLOBALS['acme_outcome']['records'][] = array( 'contributed', $object_id, $form_id );
-
 			return array_merge( $fields, RecordedDefinition::with_behaviors( $spec['contributed'] ) );
 		},
 		10,

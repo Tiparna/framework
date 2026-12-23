@@ -9,30 +9,26 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   lint-php:
     name: Lint PHP
-    permissions:
-      contents: read
-    uses: tiparna/configs/.github/workflows/reusable-php-lint.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-lint.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
+      php-version: '8.5'
       scripts: '["lint:php:phpcs", "lint:php:phpcs:tests", "lint:php:phpstan", "changelog:validate"]'
 
   lint-scripts:
     name: Lint scripts
-    permissions:
-      contents: read
-    uses: tiparna/configs/.github/workflows/reusable-scripts-styles-lint.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-scripts-styles-lint.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
-      scripts: '["lint:scripts"]'
+      scripts: '["lint:scripts", "lint:types"]'
 
   php-syntax:
     name: PHP 7.4 syntax (bootstrap)
-    permissions:
-      contents: read
-    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       php-versions: '["7.4"]'
       paths: '["packages/bootstrap"]'
@@ -41,14 +37,12 @@ jobs:
     name: Build consumer-a
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup PHP
+      - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
@@ -74,9 +68,7 @@ jobs:
   consumer-a-plugin-check:
     name: Plugin Check (consumer-a)
     needs: consumer-a-build
-    permissions:
-      contents: read
-    uses: tiparna/configs/.github/workflows/reusable-plugin-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-plugin-check.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       artifact: consumer-a
       plugin-slug: acme-consumer-a
@@ -86,9 +78,7 @@ jobs:
   consumer-a-php-syntax:
     name: PHP 7.4 syntax (consumer-a)
     needs: consumer-a-build
-    permissions:
-      contents: read
-    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-php-syntax-check.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
     with:
       artifact: consumer-a
       php-versions: '["7.4"]'

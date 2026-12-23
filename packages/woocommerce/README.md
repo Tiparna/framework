@@ -101,7 +101,6 @@ add_action(
 					),
 					new Packing()
 				);
-
 				return $pages;
 			}
 		);
@@ -116,7 +115,7 @@ add_action(
 );
 ```
 
-A definition object declares both tabs' fields as data, which WooCommerce renders, validates and saves:
+A definition object declares both tabs' fields as data, which the helpers render, validate and save through WooCommerce's own screens:
 
 ```php
 final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsDefinitionInterface {
@@ -163,26 +162,35 @@ final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsD
 }
 ```
 
-The plugin's `uninstall.php` runs core's `Uninstaller` as core's README shows, and passes `MetaTypes::DEFINITIONS`, so that a footprint can name the `order` and `order_item` meta kinds, whose WooCommerce tables the definitions name, so the uninstall finds them while WooCommerce is inactive:
+The plugin's `uninstall.php` runs core's `Uninstaller` as core's README shows, and passes `MetaTypes::DEFINITIONS`, which name WooCommerce's order and order item meta tables, so the footprint's `order` and `order_item` kinds are deleted even while WooCommerce is inactive:
 
 ```php
-Uninstaller::run(
-	$acme_pw_identity,
-	$acme_pw_footprint,
-	array(
-		'consent'    => array( 'option' => $acme_pw_consent ),
-		'meta_types' => $acme_pw_meta_types,
-	)
-);
+try {
+	Uninstaller::run(
+		$acme_pw_identity,
+		$acme_pw_footprint,
+		array(
+			'consent'    => array( 'option' => $acme_pw_consent ),
+			'meta_types' => $acme_pw_meta_types,
+		)
+	);
+} catch ( RuntimeException $exception ) {
+	if ( defined( 'WP_CLI' ) && true === WP_CLI ) {
+		throw $exception;
+	}
+
+	// wp_die() ends the request before WordPress deletes the files, so the next uninstall retries, and shows the reason where a throw shows only the critical-error page.
+	wp_die( esc_html( $exception->getMessage() ), '', array( 'response' => 500 ) );
+}
 ```
 
 ## Limitations
 
 A plugin built on the package meets these limitations:
 
-1. Over WC REST, `validate` receives WooCommerce's normalized value: unknown multiselect choices are already dropped and text already sanitized. A rejected value is not stored, but the response echoes it. Grouped `option[key]` ids would bypass that call to `validate`, hence flat ids. WC REST lists only WooCommerce's own field types, so custom-type and `checkboxes` fields are not reachable there. WooCommerce's `rest-api-v4` routes, a feature it ships off, store the fields on its own tabs through `update_option()`, so no `validate` or number bound runs there.
+1. Over WC REST, `validate` receives WooCommerce's normalized value: unknown multiselect choices are already dropped and text already sanitized. A rejected value is not stored, but the response echoes it. Field ids are flat, because over WC REST the value of a grouped `option[key]` id never reaches `validate`. WC REST lists only WooCommerce's own field types, so custom-type and `checkboxes` fields are not reachable there. WooCommerce's `rest-api-v4` routes, a feature it ships off, store the fields on its own tabs through `update_option()`, so no `validate` or number bound runs there.
 2. A product field's `validate` runs only on the classic product edit form; WC REST `meta_data`, CSV import and CRUD writes store what they are given.
-3. WC-rendered controls carry WooCommerce's markup, and the row printed around a custom-type or `checkboxes` field on a WooCommerce settings screen or the product data panel imitates it. On a WooCommerce settings screen a field's `render` callable needs a type WooCommerce does not draw: on one of its own types WooCommerce draws its control and the callable never runs.
+3. WC-rendered controls carry WooCommerce's markup, and the row printed around a custom-type or `checkboxes` field on a WooCommerce settings screen or the product data panel imitates it. In the product data panel the row of a single control is a paragraph, which a help text holding a block element ends early. On a WooCommerce settings screen a field's `render` callable needs a type WooCommerce does not draw: on one of its own types WooCommerce draws its control and the callable never runs.
 4. `ProductDataTab` reports a rejected field in the page's notices, not beside the field, which after the redirect shows its stored value rather than the rejected input.
 5. Before WooCommerce 11.5, which removes it, with WooCommerce's beta `settings-ui` feature on, framework tabs and sections stay classic, except a section on the Products tab, which renders in its Settings UI through WooCommerce's adapter for that tab and saves through the same form post. A field the Settings UI's schema refuses, such as a `checkboxes` or custom-type field holding an array or a radio listing disabled choices, renders that section classic, with a `_doing_it_wrong` notice under `WP_DEBUG`; a field it has no control for, such as one of those types holding no array or WooCommerce's `color`, makes the page fail to render and offer WooCommerce's "Use classic settings" link, under which every field saves.
 6. On a WooCommerce settings screen a cleared checkbox or multiselect posts nothing, so one the section does not render at save is stored cleared.

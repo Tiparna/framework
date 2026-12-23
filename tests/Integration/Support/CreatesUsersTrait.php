@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Tests\Integration\Support;
 use PHPUnit\Framework\Attributes\After;
 
 trait CreatesUsersTrait {
-	protected function make_user( string $login, string $role ): int {
+	protected function create_user( string $login, string $role ): int {
 		$existing = get_user_by( 'login', $login );
 		if ( $existing instanceof \WP_User ) {
 			$existing->set_role( $role );

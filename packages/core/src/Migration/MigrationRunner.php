@@ -21,12 +21,10 @@ use Tiparna\Framework\Shared\Exception\RuntimeException;
 /**
  * Brings a plugin's stored data to the revision its code expects, running the pending migration steps in order under a database lock.
  *
- * Plain steps run on wp_loaded of any request, while batched steps run only from the runner's own scheduled hook, in a request where the boot/succeeded action under its identity's hook root has fired, as PluginBoot fires it after a successful composition, so no visitor waits for bulk work. A plugin runs one runner, since the plugin's slug names the scheduled hook.
+ * Plain steps run on wp_loaded of any request. Batched steps run only from the runner's own scheduled hook, so no visitor waits for bulk work, and only once the plugin's boot/succeeded action has fired. A plugin runs one runner, since the plugin's slug names the scheduled hook.
  *
  * @since   2.0.0
  * @version 2.0.0
- *
- * @phpstan-type ErrorRow array{v: 1, revision: int<0, max>|null, message: string, since: int, at: int}
  */
 final class MigrationRunner implements ComponentInterface {
 	// region FIELDS AND CONSTANTS
@@ -221,7 +219,7 @@ final class MigrationRunner implements ComponentInterface {
 				return;
 			}
 
-			// Outside the hook a pending batched step only schedules the hook and takes no lock, and a stale cached revision at worst leaves plain steps to the hook, which runs them too.
+			// Outside the hook a pending batched step only schedules the hook and takes no lock, and where the cached revision is stale, the hook's run clears it and runs whichever steps are pending.
 			if ( ! doing_action( $this->scheduled_hook->hook ) ) {
 				$this->schedule_continuation();
 				return;
@@ -256,6 +254,10 @@ final class MigrationRunner implements ComponentInterface {
 			}
 
 			$revision = $stored;
+			if ( \is_null( $row ) || $revision !== $cached ) { // Another request can write its stale copy of the autoloaded options back to a persistent object cache, where a 0 reads like a missing row, and every later request would then come here again.
+				OptionRows::forget( $this->option );
+			}
+
 			if ( $revision > $target ) {
 				$this->checkpoint( $target ); // A re-upgrade then re-runs the newer, convergent steps over the rollback-era data.
 				$this->logger->warning(
@@ -305,6 +307,7 @@ final class MigrationRunner implements ComponentInterface {
 				if ( $spent || ( $step instanceof BatchedMigrationStepInterface && ! doing_action( $this->scheduled_hook->hook ) ) ) {
 					$this->release_lock(); // The lock goes first, so that the continuation can take it.
 					$this->schedule_continuation();
+
 					return;
 				}
 
@@ -488,33 +491,22 @@ final class MigrationRunner implements ComponentInterface {
 	}
 
 	/**
-	 * Returns the error row, or null when it is missing or is not a valid version 1 row.
+	 * Returns the stored error's message and the time the failure began, or null when no valid version 1 row is stored.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @return  ErrorRow|null
+	 * @return  array{message: string, since: int}|null
 	 */
 	protected function get_error(): ?array {
 		$row = get_option( "{$this->option}_error", null );
-		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) || ! \array_key_exists( 'revision', $row ) ) {
-			return null;
-		}
-
-		$revision = $row['revision'];
-		$message  = $row['message'] ?? null;
-		$since    = $row['since'] ?? null;
-		$at       = $row['at'] ?? null;
-		if ( ! ( \is_null( $revision ) || ( \is_int( $revision ) && 0 <= $revision ) ) || ! \is_string( $message ) || ! \is_int( $since ) || ! \is_int( $at ) ) {
+		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) || ! \is_string( $row['message'] ?? null ) || ! \is_int( $row['since'] ?? null ) ) {
 			return null;
 		}
 
 		return array(
-			'v'        => 1,
-			'revision' => $revision,
-			'message'  => $message,
-			'since'    => $since,
-			'at'       => $at,
+			'message' => $row['message'],
+			'since'   => $row['since'],
 		);
 	}
 

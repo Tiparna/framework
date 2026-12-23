@@ -21,4 +21,6 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: tiparna/configs/.github/workflows/reusable-codeql.yml@34ae261ac683bcbeeda3e1f7735844eedae66e70 # v2.0.0
+    uses: tiparna/configs/.github/workflows/reusable-codeql.yml@84fdbd5e675db208a9a7da9668430bc9eb5f5dac # v2.1.0
+    with:
+      languages: '["actions", "javascript-typescript"]'

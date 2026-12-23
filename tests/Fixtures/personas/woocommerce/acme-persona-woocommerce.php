@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's autoloader and functions once the site meets its floors.
+ * Loads the plugin's autoloader and functions once the site meets its floors, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:          Acme Persona WooCommerce
  * Description:          Adds a WooCommerce settings tab and a product data tab through the woocommerce package, without the plugin kernel.
@@ -35,6 +35,14 @@ define( 'ACME_PW_FILE', __FILE__ );
 
 $acme_pw_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
 if ( ! is_readable( $acme_pw_bootstrap ) ) { // The floor gate lives in the bootstrap package, so nothing built may load without it.
+	add_action(
+		'all_admin_notices',
+		static function (): void {
+			if ( current_user_can( 'activate_plugins' ) ) {
+				printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html__( 'Acme Persona WooCommerce is missing some of its files, so its features stay off until the plugin is reinstalled.', 'acme-persona-woocommerce' ) );
+			}
+		}
+	);
 	return;
 }
 

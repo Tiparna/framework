@@ -5,7 +5,7 @@ namespace Acme\ConsumerA;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Keeps order exports locked unless the booted plugin relaxes the lock, so an incomplete build never opens them.
+ * Holds the plugin's safeguards, the restrictions that hold even when the rest of the plugin fails to load.
  *
  * The entry requires it by path before the floor gate, so it parses on PHP 7.4 and calls only what the oldest WordPress the bootstrap package runs on provides.
  *
@@ -44,7 +44,9 @@ final class Safeguards {
 				}
 
 				/**
-				 * Filters whether order exports stay locked; an explicit false unlocks them once the plugin has booted.
+				 * Filters whether order exports stay locked.
+				 *
+				 * Only an explicit false, once the plugin has booted, unlocks them, so a half-loaded build never relaxes the lock.
 				 *
 				 * @since   1.0.0
 				 * @version 1.0.0

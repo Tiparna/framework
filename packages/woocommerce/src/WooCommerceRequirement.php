@@ -68,7 +68,6 @@ final class WooCommerceRequirement {
 				);
 			}
 		);
-
 		return false;
 	}
 

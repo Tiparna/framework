@@ -2,7 +2,7 @@
 
 namespace Acme\PersonaCore;
 
-use Acme\PersonaCore\Scoped\DI\ContainerBuilder;
+use Acme\PersonaCore\Scoped\DI\Container;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
@@ -25,7 +25,7 @@ final class Plugin {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The plugin's slug, which is also its text domain, its log channel and, in snake case, the root of its hook names.
+	 * The plugin's slug, which is also its text domain, its log source and, in snake case, the root of its hook names.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -35,7 +35,7 @@ final class Plugin {
 	public const string SLUG = 'acme-persona-core';
 
 	/**
-	 * The prefix of the plugin's options and scheduled actions.
+	 * The prefix of the names the plugin stores its data under, and its Action Scheduler group.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -59,7 +59,7 @@ final class Plugin {
 	);
 
 	/**
-	 * The plugin's stored data by kind, which covers every option, user meta key and scheduled job under the plugin's prefix.
+	 * The plugin's stored data by kind, which uninstall and deactivation read.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -67,7 +67,7 @@ final class Plugin {
 	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, cron_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
 	 */
 	public const array FOOTPRINT = array(
-		'option_prefixes'           => array( self::PREFIX . '_' ),
+		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
 		'network_options'           => array( 'acme_pc_network_notices' ),
@@ -148,7 +148,7 @@ final class Plugin {
 	public function __construct() {
 		$this->identity  = new PluginIdentity( ACME_PC_FILE, self::SLUG, self::PREFIX );
 		$this->logger    = new ErrorLogLogger( $this->identity );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 
@@ -168,6 +168,18 @@ final class Plugin {
 		$this->boundary->run( $this->compose( ... ) );
 	}
 
+	/**
+	 * Unschedules the footprint's jobs on the current site, logging each one that could not be unscheduled.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @return  void
+	 */
+	public function deactivate(): void {
+		$this->scheduler->unschedule_footprint( self::FOOTPRINT );
+	}
+
 	// endregion
 
 	// region HELPERS
@@ -184,31 +196,26 @@ final class Plugin {
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
-		$this->kernel = new PluginKernel( new ContainerBuilder()->addDefinitions( $this->get_definitions( $this->identity, $this->logger, $this->scheduler ) )->build() );
+		$this->kernel = new PluginKernel( new Container( $this->get_definitions() ) );
 		$this->kernel->boot( self::COMPONENTS );
 
 		return true;
 	}
 
 	/**
-	 * Returns the container's definitions of the services the root builds, which the kernel's components share.
+	 * Returns the services that the container cannot create itself, keyed by the type its components take.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   PluginIdentity     $identity  The plugin's identity.
-	 * @param   PsrLoggerInterface $logger    The plugin's logger.
-	 * @param   Scheduler          $scheduler The plugin's scheduler.
-	 *
-	 * @return  array<string, \Closure(): object>
+	 * @return  array<class-string, object>
 	 */
-	protected function get_definitions( PluginIdentity $identity, PsrLoggerInterface $logger, Scheduler $scheduler ): array {
+	protected function get_definitions(): array {
 		return array(
-			PluginIdentity::class     => static fn (): PluginIdentity => $identity,
-			PsrLoggerInterface::class => static fn (): PsrLoggerInterface => $logger,
-			Scheduler::class          => static fn (): Scheduler => $scheduler,
-			SchedulerInterface::class => static fn (): Scheduler => $scheduler,
-			AdminNotices::class       => static fn (): AdminNotices => new AdminNotices( $identity, $logger ),
+			PluginIdentity::class     => $this->identity,
+			PsrLoggerInterface::class => $this->logger,
+			Scheduler::class          => $this->scheduler,
+			SchedulerInterface::class => $this->scheduler,
 		);
 	}
 

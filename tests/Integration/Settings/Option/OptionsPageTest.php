@@ -46,8 +46,8 @@ final class OptionsPageTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin   = $this->make_user( 'acme_options_admin', 'administrator' );
-		$this->editor  = $this->make_user( 'acme_options_editor', 'editor' );
+		$this->admin   = $this->create_user( 'acme_options_admin', 'administrator' );
+		$this->editor  = $this->create_user( 'acme_options_editor', 'editor' );
 		$this->id      = "{$this->prefix}_settings";
 		$this->group   = "{$this->id}_general";
 		$this->pagenow = $GLOBALS['pagenow'] ?? null;
@@ -308,7 +308,7 @@ final class OptionsPageTest extends TestCase {
 		self::assertSame( array( 'Email was not saved and keeps its previous value. The other changes were saved. Enter a valid email address, such as name@example.com.' ), self::notices( $this->follow( $spec, $this->admin, $saved )['body'] ) );
 	}
 
-	public function test_titles_and_messages_print_as_text_and_an_untitled_field_is_labelled_and_named_by_its_id(): void {
+	public function test_titles_and_messages_print_as_text_and_an_untitled_field_is_labeled_and_named_by_its_id(): void {
 		$site = "{$this->prefix}_site";
 		$spec = $this->spec(
 			array(
@@ -566,6 +566,7 @@ final class OptionsPageTest extends TestCase {
 		foreach ( $stored as $name => $value ) {
 			update_option( "{$this->prefix}_$name", $value );
 		}
+
 		$spec = $this->spec(
 			array(
 				$this->field( 'text', 'name' ),
@@ -593,8 +594,10 @@ final class OptionsPageTest extends TestCase {
 			if ( \is_string( $for ) ) {
 				self::assertNotNull( $row->querySelector( 'td' )?->querySelector( '[id="' . $for . '"]' ) );
 			}
+
 			$labels[ \trim( (string) $row->querySelector( 'th' )?->textContent ) ] = $for; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		}
+
 		self::assertSame(
 			array(
 				'Name'   => "{$this->prefix}_name",
@@ -643,7 +646,7 @@ final class OptionsPageTest extends TestCase {
 		$this->save( $spec, $this->admin, self::form_data( $general, array( "{$this->prefix}_extra" => 'e' ) ) );
 		$this->save( $spec, $this->admin, self::form_data( $this->open( $spec, $this->admin, 'addon' )['body'], array( "{$this->prefix}_key" => 'k' ) ) );
 
-		self::assertSame( array( 'General', 'Addon' ), self::tab_titles( $general ) );
+		self::assertSame( array( 'General', 'Addon' ), self::texts( self::document( $general ), '.nav-tab' ) );
 		self::assertSame( array( '', 'e!', 'k' ), $this->stored( 'name', 'extra', 'key' ) );
 	}
 
@@ -713,7 +716,6 @@ final class OptionsPageTest extends TestCase {
 
 	protected function follow( array $spec, int $user_id, array $saved ): array {
 		self::assertIsString( $saved['location'] );
-
 		return $this->admin_request( 'GET', \explode( '/wp-admin/', $saved['location'], 2 )[1], $user_id, self::FIXTURE, $spec );
 	}
 
@@ -742,29 +744,10 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	protected static function notices( string $html ): array {
-		$notices = array();
-		foreach ( self::document( $html )->querySelectorAll( '.settings-error' ) as $notice ) {
-			$notices[] = \trim( $notice->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $notices;
+		return self::texts( self::document( $html ), '.settings-error' );
 	}
 
 	protected static function row_titles( string $html ): array {
-		$titles = array();
-		foreach ( self::document( $html )->querySelectorAll( 'form tr th' ) as $title ) {
-			$titles[] = \trim( $title->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $titles;
-	}
-
-	protected static function tab_titles( string $html ): array {
-		$titles = array();
-		foreach ( self::document( $html )->querySelectorAll( '.nav-tab' ) as $tab ) {
-			$titles[] = \trim( $tab->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $titles;
+		return self::texts( self::document( $html ), 'form tr th' );
 	}
 }

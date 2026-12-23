@@ -225,7 +225,6 @@ final class PackageManifestsTest extends TestCase {
 		}
 
 		\sort( $misplaced );
-
 		return $misplaced;
 	}
 
@@ -243,13 +242,11 @@ final class PackageManifestsTest extends TestCase {
 	protected static function referenced_names( string $file ): array {
 		// Names built from strings at runtime and types named only in docblocks are not seen.
 		$nodes = new NodeTraverser( new NameResolver() )->traverse( new ParserFactory()->createForHostVersion()->parse( \file_get_contents( $file ) ) );
-
 		return \array_map( static fn ( Name $name ): string => $name->toString(), new NodeFinder()->findInstanceOf( $nodes, Name::class ) );
 	}
 
 	protected static function is_foreign( string $name, array $allowed ): bool {
 		$owner = self::owner_of( $name );
-
 		return ( ! \is_null( $owner ) || \str_starts_with( $name, 'Psr\\' ) || \str_starts_with( $name, 'Tiparna\\Framework\\' ) ) && ! \in_array( $owner, $allowed, true );
 	}
 
@@ -268,7 +265,6 @@ final class PackageManifestsTest extends TestCase {
 		}
 
 		$path = (string) \realpath( $file );
-
 		return \str_starts_with( $path, "$vendor/" ) ? \implode( '/', \array_slice( \explode( '/', \substr( $path, \strlen( "$vendor/" ) ) ), 0, 2 ) ) : InstalledVersions::getRootPackage()['name'];
 	}
 }

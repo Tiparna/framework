@@ -2,7 +2,7 @@
 
 namespace Acme\ConsumerA;
 
-use Acme\ConsumerA\Scoped\DI\ContainerBuilder;
+use Acme\ConsumerA\Scoped\DI\Container;
 use Acme\ConsumerA\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
@@ -63,7 +63,7 @@ final class Plugin {
 	);
 
 	/**
-	 * The plugin's stored data by kind, which uninstall reads.
+	 * The plugin's stored data by kind, which uninstall and deactivation read.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -152,8 +152,8 @@ final class Plugin {
 	 */
 	public function __construct() {
 		$this->identity  = new PluginIdentity( ACME_CA_FILE, self::SLUG, self::PREFIX );
-		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'ACME_CA_DEBUG' ) && true === \constant( 'ACME_CA_DEBUG' ) ? 'debug' : null );
-		$this->scheduler = new Scheduler( $this->identity );
+		$this->logger    = new WooCommerceLogger( $this->identity, \defined( 'ACME_CA_DEBUG' ) && \filter_var( \constant( 'ACME_CA_DEBUG' ), \FILTER_VALIDATE_BOOL ) ? 'debug' : null );
+		$this->scheduler = new Scheduler( $this->identity, $this->logger );
 		$this->boundary  = new PluginBoot( $this->identity, $this->logger );
 	}
 
@@ -171,6 +171,18 @@ final class Plugin {
 	 */
 	public function boot(): void {
 		$this->boundary->run( $this->compose( ... ) );
+	}
+
+	/**
+	 * Unschedules the footprint's jobs on the current site, logging each one that could not be unscheduled.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @return  void
+	 */
+	public function deactivate(): void {
+		$this->scheduler->unschedule_footprint( self::FOOTPRINT );
 	}
 
 	// endregion
@@ -194,31 +206,26 @@ final class Plugin {
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
-		$this->kernel = new PluginKernel( new ContainerBuilder()->addDefinitions( $this->get_definitions( $this->identity, $this->logger, $this->scheduler ) )->build() );
+		$this->kernel = new PluginKernel( new Container( $this->get_definitions() ) );
 		$this->kernel->boot( self::COMPONENTS );
 
 		return true;
 	}
 
 	/**
-	 * Returns the container's definitions of the services the root builds, which the kernel's components share.
+	 * Returns the services that the container cannot create itself, keyed by the type its components take.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @param   PluginIdentity     $identity  The plugin's identity.
-	 * @param   PsrLoggerInterface $logger    The plugin's logger.
-	 * @param   Scheduler          $scheduler The plugin's scheduler.
-	 *
-	 * @return  array<string, \Closure(): object>
+	 * @return  array<class-string, object>
 	 */
-	protected function get_definitions( PluginIdentity $identity, PsrLoggerInterface $logger, Scheduler $scheduler ): array {
+	protected function get_definitions(): array {
 		return array(
-			PluginIdentity::class     => static fn (): PluginIdentity => $identity,
-			PsrLoggerInterface::class => static fn (): PsrLoggerInterface => $logger,
-			Scheduler::class          => static fn (): Scheduler => $scheduler,
-			SchedulerInterface::class => static fn (): Scheduler => $scheduler,
-			AdminNotices::class       => static fn (): AdminNotices => new AdminNotices( $identity, $logger ),
+			PluginIdentity::class     => $this->identity,
+			PsrLoggerInterface::class => $this->logger,
+			Scheduler::class          => $this->scheduler,
+			SchedulerInterface::class => $this->scheduler,
 		);
 	}
 

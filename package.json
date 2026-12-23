@@ -10,14 +10,15 @@
 	"bugs": "https://github.com/tiparna/framework/issues",
 	"engines": {
 		"node": ">=26",
-		"npm": ">=11"
+		"npm": ">=12"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.66.0",
-		"@tiparna/configs": "git+https://github.com/tiparna/configs.git#v2.0.0",
+		"@tiparna/configs": "git+https://github.com/tiparna/configs.git#v2.1.0",
 		"@wordpress/e2e-test-utils-playwright": "^3.4.0",
 		"@wordpress/env": "^12.3.0",
-		"@wordpress/scripts": "^38.0.1"
+		"@wordpress/scripts": "^38.0.1",
+		"typescript": "^6.0.3"
 	},
 	"overrides": {
 		"@php-wasm/node": {
@@ -27,6 +28,7 @@
 			"ws": "^8.23.0"
 		},
 		"css-what": "^8.1.0",
+		"domutils": "^4.1.0",
 		"express": {
 			"qs": "^6.16.1"
 		},
@@ -45,10 +47,13 @@
 		"packages-update": "npm update",
 		"packages-update:wp": "wp-scripts packages-update",
 
-		"format:all": "( composer format:php || [ $? -eq 1 ] ) && ( composer format:php:tests || [ $? -eq 1 ] )",
+		"format:scripts": "wp-scripts format tests/EndToEnd eslint.config.mjs playwright.config.js",
+		"format:all": "( composer format:php || [ $? -eq 1 ] ) && ( composer format:php:tests || [ $? -eq 1 ] ) && npm run format:scripts",
 
+		"lint": "npm run lint:scripts && npm run lint:types",
 		"lint:scripts": "wp-scripts lint-js tests/EndToEnd eslint.config.mjs playwright.config.js",
-		"lint:all": "composer lint:php && npm run lint:scripts",
+		"lint:types": "tsc",
+		"lint:all": "composer lint:php && npm run lint",
 
 		"wp-env:start": "wp-env start",
 		"wp-env:stop": "wp-env stop",
@@ -93,6 +98,6 @@
 		"test:e2e": "playwright test --config=playwright.config.js",
 		"test:all": "composer test && npm run test:e2e",
 
-		"quality-check:all": "composer quality-check && npm run lint:scripts && npm run test:e2e"
+		"quality-check:all": "composer quality-check && npm run lint && npm run test:e2e"
 	}
 }

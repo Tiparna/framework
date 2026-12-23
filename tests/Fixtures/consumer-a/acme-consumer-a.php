@@ -35,7 +35,7 @@ defined( 'ABSPATH' ) || exit;
  */
 define( 'ACME_CA_FILE', __FILE__ );
 
-require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so its restrictions also hold below the floors and on an incomplete build.
+require_once __DIR__ . '/Safeguards.php'; // Before the floor gate, so the restrictions hold on any runtime that parses the plugin.
 Acme\ConsumerA\Safeguards::register();
 
 $acme_ca_bootstrap = __DIR__ . '/vendor-prefixed/tiparna/framework-bootstrap/load.php';
@@ -44,7 +44,7 @@ if ( ! is_readable( $acme_ca_bootstrap ) ) { // The floor gate lives in the boot
 		'all_admin_notices',
 		static function (): void {
 			if ( current_user_can( 'activate_plugins' ) ) {
-				printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html__( 'Acme Consumer A is missing some of its files, so its features are off. Reinstall the plugin to restore them.', 'acme-consumer-a' ) );
+				printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html__( 'Acme Consumer A is missing some of its files, so its features stay off until the plugin is reinstalled.', 'acme-consumer-a' ) );
 			}
 		}
 	);

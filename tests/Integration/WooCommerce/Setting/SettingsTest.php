@@ -47,7 +47,7 @@ final class SettingsTest extends TestCase {
 
 	#[\Override]
 	protected function setUp(): void {
-		$this->admin = $this->make_user( 'acme_wc_settings_admin', 'administrator' );
+		$this->admin = $this->create_user( 'acme_wc_settings_admin', 'administrator' );
 	}
 
 	#[\Override]
@@ -260,10 +260,10 @@ final class SettingsTest extends TestCase {
 
 	public function test_a_section_whose_id_is_one_of_its_tabs_own_stays_off_it_and_leaves_its_fields_alone(): void {
 		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-products.php';
+		$products   = new \WC_Settings_Products();
+		$own        = $products->get_settings_for_section( 'inventory' );
 		$definition = $this->section_definition( array( $this->field( 'text', 'name' ) ) );
 		new SettingsSection( 'inventory', 'products', $definition )->register_hooks();
-		$products = new \WC_Settings_Products();
-		$own      = \Closure::bind( fn (): array => $this->get_settings_for_inventory_section(), $products, \WC_Settings_Products::class )();
 		$this->record_doing_it_wrong();
 
 		$sections = $products->get_sections();
@@ -479,7 +479,6 @@ final class SettingsTest extends TestCase {
 							array(
 								'validate' => static function ( mixed $raw ) use ( &$received ): mixed {
 									$received[] = $raw;
-
 									return $raw;
 								},
 							)
@@ -726,7 +725,6 @@ final class SettingsTest extends TestCase {
 			'woocommerce_get_settings_pages',
 			static function ( array $pages ) use ( $tab ): array {
 				$pages[] = $tab;
-
 				return $pages;
 			}
 		);
@@ -772,20 +770,10 @@ final class SettingsTest extends TestCase {
 	// WooCommerce enables its save button with script, so the serialized form lacks it.
 	protected function save( array $spec, string $section, array $changes, array $tampered = array(), ?string $tab = null, ?string $fatal = null ): array {
 		$data = \array_replace( self::serialize_form( $this->open( $spec, $section, $tab )['body'], 'form#mainform', $changes ), $tampered ) + array( 'save' => 'Save changes' );
-
 		return $this->admin_request( 'POST', $this->settings_path( $tab ?? $this->prefix, $section ), $this->admin, self::FIXTURE, $spec, $data, $fatal );
 	}
 
 	protected function settings_path( string $tab, string $section ): string {
 		return "admin.php?page=wc-settings&tab=$tab" . ( '' === $section ? '' : "&section=$section" );
-	}
-
-	protected static function texts( \Dom\HTMLDocument $document, string $selector ): array {
-		$texts = array();
-		foreach ( $document->querySelectorAll( $selector ) as $element ) {
-			$texts[] = \trim( $element->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $texts;
 	}
 }

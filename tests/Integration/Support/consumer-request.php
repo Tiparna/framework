@@ -7,10 +7,12 @@
  * @package Acme
  */
 
-$acme_capability = 'acme_ca_export_orders';
-$acme_missing    = $spec['missing'] ?? array();
-$acme_previous   = null;
-$acme_previous   = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- PHP warns before it throws for a removed file.
+// Consumer-a's safeguard maps the capability to do_not_allow while it is attached and locked, and to manage_woocommerce while it is relaxed.
+$acme_get_export_caps = static fn (): array => map_meta_cap( 'acme_ca_export_orders', get_current_user_id() ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- consumer-a's safeguard maps the capability.
+
+$acme_missing  = $spec['missing'] ?? array();
+$acme_previous = null;
+$acme_previous = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- PHP warns before it throws for a removed file.
 	static function ( int $level, string $message, string $file, int $line ) use ( $acme_missing, &$acme_previous ): bool {
 		// PHP 8.6 names no path in a failed include's first warning, and its second warning, or a failed require's error, names the path.
 		$acme_pathless = 1 === preg_match( '/^(?:include|require)(?:_once)?\(\): Failed to open stream/', $message );
@@ -26,7 +28,7 @@ $acme_previous   = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentF
 );
 
 if ( isset( $spec['log'] ) ) {
-	ini_set( 'error_log', $spec['log'] ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- Captures the plugin's log lines.
+	ini_set( 'error_log', $spec['log'] );
 }
 
 if ( '' !== ( $spec['failing_query'] ?? '' ) ) {
@@ -49,19 +51,6 @@ if ( array_key_exists( 'relaxation', $spec ) ) {
 	add_filter( 'acme_consumer_a/exports/should_restrict', static fn (): mixed => $spec['relaxation'] );
 }
 
-// Consumer-a's safeguard is a static closure, so it is found by the class that declares it rather than by name.
-$acme_safeguard_priority = static function (): int|false {
-	foreach ( $GLOBALS['wp_filter']['map_meta_cap']->callbacks ?? array() as $priority => $callbacks ) {
-		foreach ( $callbacks as $callback ) {
-			if ( $callback['function'] instanceof Closure && 'Acme\\ConsumerA\\Safeguards' === ( new ReflectionFunction( $callback['function'] ) )->getClosureScopeClass()?->getName() ) {
-				return $priority;
-			}
-		}
-	}
-
-	return false;
-};
-
 $acme_record_boots = static function (): void {
 	$consumers = array(
 		'consumer_a'   => array( 'acme_ca', 'acme_consumer_a' ),
@@ -74,6 +63,7 @@ $acme_record_boots = static function (): void {
 		} catch ( Error ) { // The composition root's class file may be missing.
 			$plugin = null;
 		}
+
 		$GLOBALS['acme_outcome']['records'][ $key ] = array(
 			'status'           => $plugin?->boundary->status,
 			'skipped'          => $plugin?->kernel?->skipped,
@@ -94,7 +84,6 @@ add_filter(
 				#[\Override]
 				public function handle( $timestamp, $level, $message, $context ) {
 					$GLOBALS['acme_outcome']['records']['logs'][] = array( $level, $message, $context['source'] ?? null );
-
 					return true;
 				}
 			},
@@ -107,15 +96,15 @@ add_filter( 'pre_site_transient_update_plugins', static fn (): object => (object
 
 add_action(
 	'plugins_loaded',
-	static function () use ( $acme_capability ): void {
-		$GLOBALS['acme_outcome']['records']['can_export_before_boot'] = current_user_can( $acme_capability );
+	static function () use ( $acme_get_export_caps ): void {
+		$GLOBALS['acme_outcome']['records']['export_caps_before_boot'] = $acme_get_export_caps();
 	},
 	14
 );
 
 add_action(
 	'admin_init',
-	static function () use ( $spec, $acme_capability, $acme_record_boots, $acme_safeguard_priority ): void {
+	static function () use ( $spec, $acme_get_export_caps, $acme_record_boots ): void {
 		$records = &$GLOBALS['acme_outcome']['records'];
 		if ( isset( $spec['uninstall'] ) ) {
 			$records['deleted'] = delete_plugins( array( $spec['uninstall'] ) );
@@ -129,14 +118,12 @@ add_action(
 		$acme_record_boots();
 		$records += array(
 			'woocommerce_present' => class_exists( 'WooCommerce', false ),
-			'can_export'          => current_user_can( $acme_capability ),
-			'safeguard_attached'  => $acme_safeguard_priority(),
+			'export_caps'         => $acme_get_export_caps(),
 			'export_hooked'       => has_action( 'admin_post_acme_ca_export' ),
 			'reports_page_class'  => class_exists( 'Acme\ConsumerA\Report\ReportsPage', false ),
 			'reports_available'   => function_exists( 'acme_ca_are_reports_available' ) ? acme_ca_are_reports_available() : null,
 			'updater_hooked'      => has_filter( 'update_plugins_github.com' ),
 			'schedules_hooked'    => has_filter( 'cron_schedules' ),
-			'safeguards_loaded'   => class_exists( 'Acme\\ConsumerA\\Safeguards', false ),
 			'unloaded_include'    => function_exists( 'acme_ca_unloaded_include' ),
 			'greeting_shortcode'  => shortcode_exists( 'acme_pc_greeting' ),
 		);
@@ -154,9 +141,8 @@ add_action(
 			} catch ( RuntimeException $exception ) {
 				$records['export_error'] = $exception->getMessage();
 			}
-			$records['can_export_after_throw']         = current_user_can( $acme_capability );
-			$records['relaxation_left']                = has_filter( 'acme_consumer_a/exports/should_restrict', '__return_false' );
-			$records['safeguard_attached_after_throw'] = $acme_safeguard_priority();
+
+			$records['export_caps_after_throw'] = $acme_get_export_caps();
 		}
 	},
 	PHP_INT_MAX

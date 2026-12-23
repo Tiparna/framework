@@ -29,7 +29,7 @@ final class MetadataStoreTest extends TestCase {
 
 	#[DataProvider( 'meta_types' )]
 	public function test_only_the_keys_the_object_has_are_returned_with_their_stored_values( string $meta_type ): void {
-		$object_id = $this->make_object( $meta_type );
+		$object_id = $this->create_object( $meta_type );
 		add_metadata( $meta_type, $object_id, "_{$this->prefix}_text", 'stored' );
 		add_metadata( $meta_type, $object_id, "_{$this->prefix}_empty", '' );
 		add_metadata( $meta_type, $object_id, "_{$this->prefix}_list", array() );
@@ -48,7 +48,7 @@ final class MetadataStoreTest extends TestCase {
 
 	#[DataProvider( 'meta_types' )]
 	public function test_a_null_row_reads_as_absent_with_or_without_a_registered_default( string $meta_type ): void {
-		$object_id = $this->make_object( $meta_type );
+		$object_id = $this->create_object( $meta_type );
 		register_meta( $meta_type, "_{$this->prefix}_registered", array( 'default' => 'Registered default.' ) );
 
 		try {
@@ -63,7 +63,7 @@ final class MetadataStoreTest extends TestCase {
 
 	#[DataProvider( 'meta_types' )]
 	public function test_values_are_stored_as_given_backslashes_included( string $meta_type ): void {
-		$object_id = $this->make_object( $meta_type );
+		$object_id = $this->create_object( $meta_type );
 		add_metadata( $meta_type, $object_id, "_{$this->prefix}_text", 'old' );
 
 		new MetadataStore( $meta_type )->update_values(
@@ -87,7 +87,7 @@ final class MetadataStoreTest extends TestCase {
 
 	#[DataProvider( 'unstorable_values' )]
 	public function test_a_value_holding_anything_but_scalars_null_and_arrays_throws_before_any_key_is_written( mixed $value ): void {
-		$object_id = $this->make_object( 'post' );
+		$object_id = $this->create_object( 'post' );
 
 		try {
 			new MetadataStore( 'post' )->update_values(
@@ -108,7 +108,7 @@ final class MetadataStoreTest extends TestCase {
 
 	#[DataProvider( 'meta_types' )]
 	public function test_a_stored_empty_value_survives_a_round_trip( string $meta_type ): void {
-		$object_id = $this->make_object( $meta_type );
+		$object_id = $this->create_object( $meta_type );
 		$store     = new MetadataStore( $meta_type );
 
 		$store->update_values(
@@ -128,7 +128,7 @@ final class MetadataStoreTest extends TestCase {
 		);
 	}
 
-	protected function make_object( string $meta_type ): int {
+	protected function create_object( string $meta_type ): int {
 		return match ( $meta_type ) {
 			'post' => $this->post_ids[] = wp_insert_post(
 				array(
@@ -136,7 +136,7 @@ final class MetadataStoreTest extends TestCase {
 					'post_status' => 'draft',
 				)
 			),
-			'user' => $this->make_user( "{$this->prefix}_user", 'subscriber' ),
+			'user' => $this->create_user( "{$this->prefix}_user", 'subscriber' ),
 			'term' => $this->term_ids[] = (int) wp_insert_term( "$this->prefix term", 'category' )['term_id'],
 		};
 	}
@@ -146,9 +146,11 @@ final class MetadataStoreTest extends TestCase {
 		foreach ( $this->post_ids as $post_id ) {
 			wp_delete_post( $post_id, true );
 		}
+
 		foreach ( $this->term_ids as $term_id ) {
 			wp_delete_term( $term_id, 'category' );
 		}
+
 		$user = get_user_by( 'login', "{$this->prefix}_user" );
 		if ( $user instanceof \WP_User ) {
 			require_once ABSPATH . 'wp-admin/includes/user.php';

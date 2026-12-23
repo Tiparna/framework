@@ -30,6 +30,7 @@ try {
 	}
 
 	require_once __DIR__ . '/vendor/autoload.php';
+	// Read here, so a class whose file is missing keeps the data through this block's catch.
 	$acme_ca_footprint  = Plugin::FOOTPRINT;
 	$acme_ca_consent    = Options::DELETE_DATA;
 	$acme_ca_meta_types = MetaTypes::DEFINITIONS;

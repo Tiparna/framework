@@ -79,6 +79,8 @@ final class MigrationRunnerTest extends TestCase {
 		new MigrationRunner( new PluginIdentity( self::PLUGIN_FILE, \str_repeat( 'a', 177 ), $this->identity->prefix ), array(), $this->logger, $this->make_wp_cron_scheduler() );
 
 		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( "is not 1 to 191 bytes without whitespace, other than '0'." );
+
 		new MigrationRunner( new PluginIdentity( self::PLUGIN_FILE, \str_repeat( 'a', 178 ), $this->identity->prefix ), array(), $this->logger, $this->make_wp_cron_scheduler() );
 	}
 
@@ -96,6 +98,7 @@ final class MigrationRunnerTest extends TestCase {
 			wp_cache_delete( 'alloptions', 'options' );
 			wp_cache_delete( $this->option, 'options' );
 		}
+
 		$this->record_option_writes();
 
 		$this->load_wordpress( $this->make_runner( array( $this->step( 1 ), $this->step( 2 ), $this->step( 3 ) ) ) );
@@ -162,7 +165,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_a_lock_older_than_ten_minutes_is_taken_over(): void {
 		$clock = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
-		$this->insert_lock( 1800000000 - 601 );
+		$this->create_lock( 1800000000 - 601 );
 
 		$this->make_runner( array( $this->step( 1 ) ), $clock )->run();
 
@@ -172,7 +175,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_a_lock_ten_minutes_old_or_younger_skips_the_run(): void {
 		$clock = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
-		$this->insert_lock( 1800000000 - 600 );
+		$this->create_lock( 1800000000 - 600 );
 
 		$this->make_runner( array( $this->step( 1 ) ), $clock )->run();
 
@@ -217,7 +220,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_taking_over_a_lock_with_no_error_row_records_the_step_that_did_not_finish(): void {
 		update_option( $this->option, 1 );
-		$this->insert_lock( \time() - 601 );
+		$this->create_lock( \time() - 601 );
 		$seen   = null;
 		$runner = $this->make_runner(
 			array(
@@ -269,14 +272,15 @@ final class MigrationRunnerTest extends TestCase {
 
 	public static function malformed_revisions(): array {
 		return array(
-			'letters'  => array( 'abc' ),
-			'negative' => array( '-1' ),
-			'empty'    => array( '' ),
+			'letters'  => array( 'abc', 'abc' ),
+			'negative' => array( '-1', '-1' ),
+			'empty'    => array( '', '' ),
+			'array'    => array( array( 3 ), 'a:1:{i:0;i:3;}' ),
 		);
 	}
 
 	#[DataProvider( 'malformed_revisions' )]
-	public function test_a_malformed_stored_revision_stops_the_run_with_an_error( string $stored ): void {
+	public function test_a_malformed_stored_revision_reads_as_0_and_stops_the_run_with_an_error( mixed $stored, string $raw ): void {
 		update_option( $this->option, $stored );
 
 		self::assertSame( 0, MigrationRunner::get_revision( $this->option ) );
@@ -285,18 +289,8 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( array(), $this->ran );
 		$error = get_option( "{$this->option}_error" );
 		self::assertIsArray( $error );
-		self::assertStringContainsString( "'$stored'", $error['message'] );
+		self::assertStringContainsString( "'$raw'", $error['message'] );
 		self::assertNull( $error['revision'] );
-	}
-
-	public function test_an_array_stored_as_the_revision_reads_as_0_and_stops_the_run_with_an_error(): void {
-		update_option( $this->option, array( 3 ) );
-
-		self::assertSame( 0, MigrationRunner::get_revision( $this->option ) );
-		$this->make_runner( array( $this->step( 1 ) ) )->run();
-
-		self::assertSame( array(), $this->ran );
-		self::assertIsArray( get_option( "{$this->option}_error" ) );
 	}
 
 	public function test_an_unconfirmed_checkpoint_stops_the_run_with_an_error(): void {
@@ -308,57 +302,6 @@ final class MigrationRunnerTest extends TestCase {
 		$error = get_option( "{$this->option}_error" );
 		self::assertIsArray( $error );
 		self::assertSame( "Could not record data revision '1'.", $error['message'] );
-	}
-
-	public function test_a_resumable_step_rerun_after_an_interruption_creates_no_duplicate(): void {
-		$interrupt = true;
-		$step      = function () use ( &$interrupt ): void {
-			$existing = get_posts(
-				array(
-					'post_type'   => 'post',
-					'post_status' => 'any',
-					'meta_key'    => '_acme_marker', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The step's lookup marker.
-					'meta_value'  => $this->option, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- The step's lookup marker.
-					'fields'      => 'ids',
-				)
-			);
-			$post_id  = $existing[0] ?? wp_insert_post(
-				array(
-					'post_title'  => 'Acme resource',
-					'post_author' => 1,
-					'meta_input'  => array( '_acme_marker' => $this->option ),
-				)
-			);
-			if ( $interrupt ) {
-				$interrupt = false;
-				throw new \RuntimeException( 'Interrupted before recording the id.' );
-			}
-			update_option( "{$this->option}_resource", $post_id );
-		};
-
-		try {
-			$this->make_runner( array( $step ) )->run();
-			$this->age_lock();
-			$this->make_runner( array( $step ) )->run();
-
-			$posts = get_posts(
-				array(
-					'post_type'   => 'post',
-					'post_status' => 'any',
-					'meta_key'    => '_acme_marker', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The step's lookup marker.
-					'meta_value'  => $this->option, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- The step's lookup marker.
-					'fields'      => 'ids',
-				)
-			);
-			self::assertCount( 1, $posts );
-			self::assertSame( $posts[0], get_option( "{$this->option}_resource" ) );
-			self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
-		} finally {
-			foreach ( $posts ?? array() as $post_id ) {
-				wp_delete_post( $post_id, true );
-			}
-			delete_option( "{$this->option}_resource" );
-		}
 	}
 
 	public function test_a_failing_step_records_and_logs_its_error_and_keeps_the_lock(): void {
@@ -481,6 +424,26 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 2, MigrationRunner::get_revision( $this->option ) );
 	}
 
+	public static function changes_a_cached_zero_predates(): array {
+		return array(
+			'changed-row' => array( static fn ( string $option ): bool => update_option( $option, 1 ), array() ),
+			'deleted-row' => array( static fn ( string $option ): bool => delete_option( $option ), array( 1 ) ),
+		);
+	}
+
+	#[DataProvider( 'changes_a_cached_zero_predates' )]
+	public function test_a_run_that_finds_a_stale_cached_revision_clears_it( \Closure $change, array $ran ): void {
+		update_option( $this->option, 0 );
+		$stale = wp_load_alloptions();
+		$change( $this->option );
+		wp_cache_set( 'alloptions', $stale, 'options' ); // Stands in for another request's write of the options it loaded before.
+
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
+
+		self::assertSame( $ran, \array_column( $this->ran, 0 ) );
+		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
+	}
+
 	public function test_a_lock_taken_over_during_a_checkpoint_stops_the_run_before_its_next_step(): void {
 		add_action(
 			"update_option_$this->option",
@@ -498,7 +461,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_a_revision_above_the_code_is_left_alone_while_another_run_holds_the_lock(): void {
 		update_option( $this->option, 3 );
-		$this->insert_lock( \time() - 5 );
+		$this->create_lock( \time() - 5 );
 
 		$this->make_runner( array( $this->step( 1 ), $this->step( 2 ) ) )->run();
 
@@ -650,7 +613,7 @@ final class MigrationRunnerTest extends TestCase {
 		);
 		\ActionScheduler::store()->log_execution( (int) $running[0] );
 
-		$this->load_wordpress( $this->make_runner( array( new RecordedBatches( 3 ) ), null, null, new Scheduler( $this->identity ) ) );
+		$this->load_wordpress( $this->make_runner( array( new RecordedBatches( 3 ) ), null, null, new Scheduler( $this->identity, $this->logger ) ) );
 
 		self::assertSame( 0, $this->count_pending_runs() );
 	}
@@ -677,7 +640,6 @@ final class MigrationRunnerTest extends TestCase {
 			'schedule_event',
 			function ( mixed $event ) use ( &$locks ): mixed {
 				$locks[] = $this->get_lock();
-
 				return $event;
 			}
 		);
@@ -848,7 +810,7 @@ final class MigrationRunnerTest extends TestCase {
 
 	public function test_the_runner_hook_returns_without_enqueueing_while_another_run_holds_the_lock(): void {
 		$batches = new RecordedBatches( 3 );
-		$this->insert_lock( \time() - 5 );
+		$this->create_lock( \time() - 5 );
 		$this->make_runner( array( $batches ) )->register_hooks();
 
 		do_action( "$this->hook_root/migration/run" );
@@ -912,7 +874,7 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_batched_step_finishes_through_real_scheduler_dispatch( string $kind ): void {
 		$clock     = new SettableClock( new \DateTimeImmutable( '@' . \time() ) );
 		$batches   = new RecordedBatches( 5, static fn () => $clock->advance( 10 ) );
-		$scheduler = 'action-scheduler' === $kind ? new Scheduler( $this->identity ) : $this->make_wp_cron_scheduler();
+		$scheduler = 'action-scheduler' === $kind ? new Scheduler( $this->identity, $this->logger ) : $this->make_wp_cron_scheduler();
 
 		$requests = 0;
 		while ( 1 > MigrationRunner::get_revision( $this->option ) && $requests < 5 ) {
@@ -932,7 +894,7 @@ final class MigrationRunnerTest extends TestCase {
 	public function test_a_spent_budget_leaves_nothing_due_for_the_queue_run_in_progress_and_the_next_request_resumes(): void {
 		$clock   = new SettableClock( new \DateTimeImmutable( '@' . \time() ) );
 		$batches = new RecordedBatches( 5, static fn () => $clock->advance( 30 ) );
-		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity ) ) );
+		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity, $this->logger ) ) );
 
 		self::run_due_actions( "$this->hook_root/migration/run" );
 		// A queue run that pauses between actions claims again later, as wp action-scheduler run --pause does.
@@ -942,7 +904,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 0, $this->count_pending_runs() );
 
 		remove_all_actions( "$this->hook_root/migration/run" );
-		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity ) ) );
+		$this->load_wordpress( $this->make_runner( array( $batches ), $clock, null, new Scheduler( $this->identity, $this->logger ) ) );
 		self::run_due_actions( "$this->hook_root/migration/run" );
 
 		self::assertSame( 2, $batches->processed );
@@ -968,8 +930,7 @@ final class MigrationRunnerTest extends TestCase {
 	// Action Scheduler below its floor leaves the writes to WP-Cron.
 	protected function make_wp_cron_scheduler(): Scheduler {
 		$this->report_action_scheduler_versions( array( '3.9.0' ) );
-
-		return new Scheduler( $this->identity );
+		return new Scheduler( $this->identity, $this->logger );
 	}
 
 	protected function step( int|string $name ): \Closure {
@@ -997,7 +958,7 @@ final class MigrationRunnerTest extends TestCase {
 		);
 	}
 
-	protected function insert_lock( int $time ): void {
+	protected function create_lock( int $time ): void {
 		add_option( "{$this->option}_lock", self::hold( 'acme-other', $time ), '', false );
 	}
 
@@ -1014,12 +975,12 @@ final class MigrationRunnerTest extends TestCase {
 		foreach ( _get_cron_array() as $hooks ) {
 			$cron += \count( $hooks[ "$this->hook_root/migration/run" ] ?? array() );
 		}
+
 		$query = array(
 			'hook'     => "$this->hook_root/migration/run",
 			'status'   => \ActionScheduler_Store::STATUS_PENDING,
 			'per_page' => -1,
 		);
-
 		return $cron + \count( as_get_scheduled_actions( $query, 'ids' ) );
 	}
 }

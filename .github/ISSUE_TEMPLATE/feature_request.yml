@@ -12,8 +12,8 @@ body:
         - framework-core
         - framework-settings
         - framework-woocommerce
-        - new package
-        - cross-cutting / unsure
+        - New package
+        - Cross-cutting or unsure
     validations:
       required: true
 
@@ -21,7 +21,7 @@ body:
     id: problem
     attributes:
       label: Problem
-      description: What is the user-facing problem this would solve?
+      description: What problem would this solve, and for whom?
     validations:
       required: true
 
@@ -29,7 +29,7 @@ body:
     id: proposal
     attributes:
       label: Proposed solution
-      description: How would you imagine this looking? Code samples welcome.
+      description: How would it work? Code samples are welcome.
     validations:
       required: true
 
@@ -37,7 +37,7 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered
-      description: What other approaches did you weigh? Why this one?
+      description: What other approaches did you weigh, and why this one?
 
   - type: dropdown
     id: significance

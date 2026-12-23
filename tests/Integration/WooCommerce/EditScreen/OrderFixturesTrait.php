@@ -14,18 +14,19 @@ trait OrderFixturesTrait {
 		);
 	}
 
-	// The environment stores orders in WooCommerce's order tables; the filter moves this process to the posts table without update_option()'s sync guard.
+	// The environment stores orders in WooCommerce's order tables. The filter moves this process to the posts table without update_option()'s sync guard.
 	protected function use_order_storage( string $storage ): void {
 		if ( 'posts' === $storage ) {
 			add_filter( 'pre_option_woocommerce_custom_orders_table_enabled', static fn (): string => 'no' );
 		}
 	}
 
-	protected function make_order( array $meta = array() ): \WC_Order {
+	protected function create_order( array $meta = array() ): \WC_Order {
 		$order = new \WC_Order();
 		foreach ( $meta as $key => $value ) {
 			$order->update_meta_data( $key, $value );
 		}
+
 		$order->save();
 		$this->orders[] = $order;
 
@@ -46,6 +47,7 @@ trait OrderFixturesTrait {
 		foreach ( $this->orders as $order ) {
 			$order->delete( true );
 		}
+
 		wp_cache_flush_runtime();
 	}
 }

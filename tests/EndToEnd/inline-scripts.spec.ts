@@ -1,4 +1,10 @@
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+import { expect, test } from '@wordpress/e2e-test-utils-playwright';
+
+declare global {
+	interface Window {
+		acmeSpoken: string[];
+	}
+}
 
 test.describe( 'Inline scripts', () => {
 	test.beforeAll( async ( { requestUtils } ) => {
@@ -40,6 +46,7 @@ test.describe( 'Inline scripts', () => {
 		const post = await requestUtils.createPost( {
 			title: 'Acme',
 			status: 'draft',
+			date_gmt: new Date().toISOString(),
 		} );
 		await admin.editPost( post.id );
 		await expect(

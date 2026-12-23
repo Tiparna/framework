@@ -89,7 +89,7 @@ final class Fields {
 	// region HOOKS
 
 	/**
-	 * Takes ownership of the fields of one of the helper's sections, as WooCommerce's settings filter leaves them, gives each one WooCommerce draws the attributes Forms renders its type with unless it sets them, and hooks the row printer to each type among them that WooCommerce does not draw and Forms does.
+	 * Takes ownership of the fields of one of the helper's sections, as WooCommerce's settings filter leaves them, and prepares each for WooCommerce to draw.
 	 *
 	 * WooCommerce prints only a field's own attributes, so a number field without a step would take the browser's step of 1 while its save accepts any.
 	 *
@@ -107,17 +107,17 @@ final class Fields {
 		}
 
 		foreach ( $settings as $index => $setting ) {
-			if ( ! self::is_field( $setting ) ) {
+			if ( ! $this->is_field( $setting ) ) {
 				continue;
 			}
 
-			if ( self::is_drawn_by_forms( $setting ) ) {
+			if ( $this->is_drawn_by_forms( $setting ) ) {
 				add_action( "woocommerce_admin_field_{$setting['type']}", array( $this, 'render_row' ) );
 			} elseif ( isset( Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $setting['type'] ] ) ) {
 				$setting['custom_attributes'] = ( $setting['custom_attributes'] ?? array() ) + Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $setting['type'] ];
 				$settings[ $index ]           = $setting;
 			} elseif ( 'checkbox' === $setting['type'] && \array_key_exists( 'default', $setting ) ) {
-				$setting['default'] = \in_array( $setting['default'], array( 'yes', '1', true ), true ) ? 'yes' : 'no'; // Forms reads all three as checked, where WooCommerce checks only 'yes'.
+				$setting['default'] = Forms::is_checked( $setting['default'] ) ? 'yes' : 'no'; // WooCommerce checks the box only for 'yes'.
 				$settings[ $index ] = $setting;
 			}
 
@@ -155,7 +155,7 @@ final class Fields {
 			'multiselect', 'multi_select_countries' => array(),
 			default                                 => null,
 		};
-		if ( ! isset( $field['validate'] ) && ! self::is_drawn_by_forms( $field ) && 'number' !== $field['type'] ) {
+		if ( ! isset( $field['validate'] ) && ! $this->is_drawn_by_forms( $field ) && 'number' !== $field['type'] ) {
 			$field['validate'] = static fn (): mixed => StoredData::is_storable_data( $value ) ? $value : null;
 		}
 
@@ -229,7 +229,7 @@ final class Fields {
 	 *
 	 * @return  bool
 	 */
-	protected static function is_field( mixed $setting ): bool {
+	protected function is_field( mixed $setting ): bool {
 		return \is_array( $setting ) && \is_string( $setting['id'] ?? null ) && \is_string( $setting['type'] ?? null );
 	}
 
@@ -243,7 +243,7 @@ final class Fields {
 	 *
 	 * @return  bool
 	 */
-	protected static function is_drawn_by_forms( array $field ): bool {
+	protected function is_drawn_by_forms( array $field ): bool {
 		return isset( $field['render'] ) || 'checkboxes' === $field['type'];
 	}
 

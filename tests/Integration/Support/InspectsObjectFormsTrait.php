@@ -29,7 +29,6 @@ trait InspectsObjectFormsTrait {
 
 	protected function follow( array $spec, array $saved ): array {
 		self::assertIsString( $saved['location'] );
-
 		return $this->admin_request( 'GET', \explode( '/wp-admin/', $saved['location'], 2 )[1], $this->admin, self::FIXTURE, $spec );
 	}
 
@@ -38,12 +37,7 @@ trait InspectsObjectFormsTrait {
 	}
 
 	protected static function rejections( string $html ): array {
-		$messages = array();
-		foreach ( self::document( $html )->querySelectorAll( 'div.notice-error.is-dismissible > p' ) as $message ) {
-			$messages[] = \trim( $message->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
-		}
-
-		return $messages;
+		return self::texts( self::document( $html ), 'div.notice-error.is-dismissible > p' );
 	}
 
 	protected function box( \Dom\HTMLDocument $screen ): \Dom\Element {

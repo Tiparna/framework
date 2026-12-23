@@ -4,7 +4,6 @@ namespace Tiparna\Framework\WooCommerce\EditScreen\Stores;
 
 use Tiparna\Framework\Core\Storage\StoredData;
 use Tiparna\Framework\Settings\EditScreen\ObjectStoreInterface;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -47,8 +46,6 @@ final class OrderMetaStore implements ObjectStoreInterface {
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
-	 *
-	 * @throws  InvalidArgumentException Thrown when a value holds anything but scalars, null and arrays, before any value is stored.
 	 */
 	#[\Override]
 	public function update_values( int $object_id, array $values ): void {

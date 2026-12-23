@@ -67,7 +67,7 @@ final class ObjectFormTest extends TestCase {
 	#[\Override]
 	protected function setUp(): void {
 		$this->post_backup = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Backs up the request that tearDown() restores.
-		$this->author_id   = $this->make_user( 'acme-object-form-author', 'author' );
+		$this->author_id   = $this->create_user( 'acme-object-form-author', 'author' );
 		$this->post_id     = (int) wp_insert_post(
 			array(
 				'post_title'  => 'Acme',
@@ -122,7 +122,7 @@ final class ObjectFormTest extends TestCase {
 	}
 
 	public function test_a_user_editing_their_own_profile_with_the_forms_capability_stores_the_fields(): void {
-		$subscriber_id = $this->make_user( 'acme-object-form-subscriber', 'subscriber' );
+		$subscriber_id = $this->create_user( 'acme-object-form-subscriber', 'subscriber' );
 		wp_set_current_user( $subscriber_id );
 		$this->post_form( $subscriber_id );
 
@@ -132,7 +132,7 @@ final class ObjectFormTest extends TestCase {
 	}
 
 	public function test_a_user_without_the_object_capability_stores_nothing_on_another_authors_post(): void {
-		wp_set_current_user( $this->make_user( 'acme-object-form-other-author', 'author' ) );
+		wp_set_current_user( $this->create_user( 'acme-object-form-other-author', 'author' ) );
 		$this->post_form( $this->post_id );
 
 		$this->form( new PostMetaBox( array( 'post' ) ) )->save( $this->post_id );
@@ -141,7 +141,7 @@ final class ObjectFormTest extends TestCase {
 	}
 
 	public function test_a_user_without_the_object_capability_stores_nothing_on_another_users_profile(): void {
-		wp_set_current_user( $this->make_user( 'acme-object-form-subscriber', 'subscriber' ) );
+		wp_set_current_user( $this->create_user( 'acme-object-form-subscriber', 'subscriber' ) );
 		$this->post_form( $this->author_id );
 
 		$this->form( new UserProfile(), 'read' )->save( $this->author_id );
@@ -150,7 +150,7 @@ final class ObjectFormTest extends TestCase {
 	}
 
 	public function test_a_user_editing_their_own_profile_without_the_forms_capability_stores_nothing(): void {
-		$subscriber_id = $this->make_user( 'acme-object-form-subscriber', 'subscriber' );
+		$subscriber_id = $this->create_user( 'acme-object-form-subscriber', 'subscriber' );
 		wp_set_current_user( $subscriber_id );
 		$this->post_form( $subscriber_id );
 
@@ -326,7 +326,6 @@ final class ObjectFormTest extends TestCase {
 				),
 			)
 		);
-
 		return new ObjectForm(
 			$this->identity,
 			"{$this->prefix}_details",
@@ -338,7 +337,6 @@ final class ObjectFormTest extends TestCase {
 
 	protected function rejecting_form( AdminNotices $notices, string $title = 'Note & more' ): ObjectForm {
 		$_POST[ "{$this->prefix}_details" ][ "_{$this->prefix}_note" ] = 'Too long.';
-
 		return new ObjectForm(
 			$this->identity,
 			"{$this->prefix}_details",

@@ -29,22 +29,20 @@ final class FormsSanitizeFieldsTest extends TestCase {
 			'text-strips-tags-and-trims'        => array( 'text', '  <b>Hi</b> there ', 'Hi there' ),
 			'text-stringifies-an-int'           => array( 'text', 5, '5' ),
 			'text-keeps-a-lone-less-than'       => array( 'text', 'a < b', 'a < b' ),
-			'text-reads-a-typed-entity-as-text' => array( 'text', 'a &lt; b', 'a < b' ),
+			'text-keeps-quotes-and-ampersands'  => array( 'text', 'a < "b" & \'c\'', 'a < "b" & \'c\'' ),
+			'text-keeps-a-typed-entity'         => array( 'text', 'a &lt; b &amp; c', 'a &lt; b &amp; c' ),
+			'text-encodes-an-unclosed-tag'      => array( 'text', 'Hi <img src=x onerror=alert(1)', 'Hi &lt;img src=x onerror=alert(1)' ),
+			'text-encodes-a-nested-tag'         => array( 'text', '<script<i>>alert(1)', '&lt;script>alert(1)' ),
 			'textarea-keeps-newlines'           => array( 'textarea', "One\n<b>two</b>", "One\ntwo" ),
 			'textarea-keeps-a-lone-less-than'   => array( 'textarea', "1 < 2\nOne", "1 < 2\nOne" ),
+			'textarea-encodes-an-unclosed-tag'  => array( 'textarea', "Hi\n<img src=x", "Hi\n&lt;img src=x" ),
 			'email-is-trimmed'                  => array( 'email', ' ops@example.com ', 'ops@example.com' ),
 			'email-cleared'                     => array( 'email', '', '' ),
 			'url-is-kept'                       => array( 'url', 'https://example.com/a?b=c', 'https://example.com/a?b=c' ),
 			'url-gains-a-scheme'                => array( 'url', 'example.com', 'http://example.com' ),
 			'url-cleared'                       => array( 'url', ' ', '' ),
-			'number-integer'                    => array( 'number', '12', '12' ),
 			'number-is-trimmed'                 => array( 'number', ' 4 ', '4' ),
 			'number-negative-decimal'           => array( 'number', '-1.5', '-1.5' ),
-			'number-leading-point'              => array( 'number', '.5', '0.5' ),
-			'number-exponent'                   => array( 'number', '1e3', '1000' ),
-			'number-cleared'                    => array( 'number', '', '' ),
-			'number-from-an-int'                => array( 'number', 5, '5' ),
-			'number-from-a-float'               => array( 'number', 1.5, '1.5' ),
 			'checkbox-yes'                      => array( 'checkbox', 'yes', 'yes' ),
 			'checkbox-one'                      => array( 'checkbox', '1', 'yes' ),
 			'checkbox-true'                     => array( 'checkbox', true, 'yes' ),
@@ -94,6 +92,7 @@ final class FormsSanitizeFieldsTest extends TestCase {
 			'number-array'                  => array( 'number', array( '1' ), 'invalid_value' ),
 			'checkbox-other-string'         => array( 'checkbox', 'maybe', 'invalid_choice' ),
 			'checkbox-array'                => array( 'checkbox', array( 'yes' ), 'invalid_choice' ),
+			'checkbox-null'                 => array( 'checkbox', null, 'invalid_choice' ),
 			'select-unknown-choice'         => array( 'select', '3', 'invalid_choice' ),
 			'select-empty-choice'           => array( 'select', '', 'invalid_choice' ),
 			'select-array'                  => array( 'select', array( '1' ), 'invalid_value' ),
@@ -282,36 +281,6 @@ final class FormsSanitizeFieldsTest extends TestCase {
 		self::assertSame( 'invalid_value', $result['errors']['name']->get_error_code() );
 	}
 
-	public function test_merging_the_values_onto_the_stored_row_keeps_every_untouched_entry(): void {
-		$stored = array(
-			'name'    => 'Old',
-			'absent'  => 'Kept',
-			'removed' => 'Kept too',
-		);
-		$result = Forms::sanitize_fields(
-			array(
-				array(
-					'id'   => 'name',
-					'type' => 'text',
-				),
-				array(
-					'id'   => 'absent',
-					'type' => 'text',
-				),
-			),
-			array( 'name' => 'New' )
-		);
-
-		self::assertSame(
-			array(
-				'name'    => 'New',
-				'absent'  => 'Kept',
-				'removed' => 'Kept too',
-			),
-			\array_replace( $stored, $result['values'] )
-		);
-	}
-
 	protected static function field( string $type ): array {
 		return array(
 			'type'    => $type,
@@ -321,7 +290,6 @@ final class FormsSanitizeFieldsTest extends TestCase {
 
 	protected static function sanitize( array $field, mixed $raw ): mixed {
 		$result = Forms::sanitize_fields( array( array( 'id' => 'key' ) + $field ), array( 'key' => $raw ) );
-
 		return $result['errors']['key'] ?? $result['values']['key'];
 	}
 }

@@ -525,7 +525,7 @@ final class FormsRenderControlTest extends TestCase {
 		self::assertSame( array( 'aria-label', 'class', 'id', 'name', 'type', 'value' ), $names );
 	}
 
-	public function test_placeholder_class_and_css_are_honoured(): void {
+	public function test_placeholder_class_and_css_are_honored(): void {
 		$input = self::render(
 			'email',
 			array(

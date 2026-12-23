@@ -22,16 +22,6 @@ final class NoticeStore {
 	// region FIELDS AND CONSTANTS
 
 	/**
-	 * The segments a prefix may not contain, because the storage keys put them after a prefix, so such a prefix could name another plugin's keys.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     list<string>
-	 */
-	protected const array RESERVED_SEGMENTS = array( 'network', 'hidden' );
-
-	/**
 	 * The rows of the request notices, by id.
 	 *
 	 * @since   2.0.0
@@ -51,17 +41,11 @@ final class NoticeStore {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   PluginIdentity $identity The plugin's identity, whose prefix has no network or hidden segment.
-	 *
-	 * @throws  InvalidArgumentException Thrown when the prefix has a network or hidden segment.
+	 * @param   PluginIdentity $identity The plugin's identity.
 	 */
 	public function __construct(
 		protected PluginIdentity $identity
-	) {
-		if ( array() !== \array_intersect( \explode( '_', $identity->prefix ), self::RESERVED_SEGMENTS ) ) {
-			throw new InvalidArgumentException( "Notices prefix '$identity->prefix' has a 'network' or 'hidden' segment." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
-		}
-	}
+	) {}
 
 	// endregion
 
@@ -150,7 +134,7 @@ final class NoticeStore {
 			return false;
 		}
 
-		$state = $this->get_hidden( $notice->scope, $user_id )[ self::get_hidden_key( $notice->scope, $notice->id ) ]['state'] ?? null;
+		$state = $this->get_hidden( $notice->scope, $user_id )[ $this->get_hidden_key( $notice->scope, $notice->id ) ]['state'] ?? null;
 		return 'dismissed' === $state || ( 'delivered' === $state && ! $notice->persistent );
 	}
 
@@ -202,6 +186,7 @@ final class NoticeStore {
 
 		unset( $notices[ $id ] );
 		$this->write( $scope, $owner, $notices );
+
 		return true;
 	}
 
@@ -220,7 +205,7 @@ final class NoticeStore {
 	 */
 	public function hide( NoticeScope $scope, string $id, int $user_id, string $state ): bool {
 		$hidden = $this->get_hidden( $scope, $user_id );
-		$key    = self::get_hidden_key( $scope, $id );
+		$key    = $this->get_hidden_key( $scope, $id );
 		if ( ( $hidden[ $key ]['state'] ?? null ) === $state ) {
 			return false;
 		}
@@ -282,7 +267,7 @@ final class NoticeStore {
 	 *
 	 * @return  string
 	 */
-	protected static function get_hidden_key( NoticeScope $scope, string $id ): string {
+	protected function get_hidden_key( NoticeScope $scope, string $id ): string {
 		return NoticeScope::Network === $scope ? 'network:' . get_current_network_id() . ":$id" : "$scope->value:$id";
 	}
 

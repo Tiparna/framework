@@ -36,7 +36,6 @@ add_action(
 					}
 
 					$GLOBALS['acme_outcome']['asked'][] = $tab_slug;
-
 					return RecordedDefinition::with_behaviors( $spec['fields'][ $tab_slug ] ?? array() );
 				}
 			)
@@ -54,6 +53,7 @@ if ( isset( $spec['contributed']['tabs'] ) ) {
 		2
 	);
 }
+
 if ( isset( $spec['contributed']['fields'] ) ) {
 	add_filter(
 		"$acme_hook_root/options_page/fields",

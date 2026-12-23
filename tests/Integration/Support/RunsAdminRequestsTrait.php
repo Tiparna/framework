@@ -11,7 +11,7 @@ trait RunsAdminRequestsTrait {
 	protected array $session_cookies = array();
 	protected array $session_tokens  = array();
 
-	// Each request runs in its own PHP process, which loads WordPress and then the fixture with the spec in $spec; the processes share the run's opcache file cache, so WordPress and WooCommerce compile once rather than in every request. A request either records no error or, given $fatal, the one fatal error whose message holds it.
+	// Each request runs in its own PHP process, and the processes share an opcache file cache, so WordPress and WooCommerce compile once per run. A request records no error or, given $fatal, the one fatal error whose message holds it.
 	protected function admin_request( string $method, string $path, int $user_id, string $fixture, mixed $spec, array $post = array(), ?string $fatal = null ): array {
 		$file  = (string) \strtok( $path, '?' );
 		$query = array();
@@ -57,8 +57,8 @@ trait RunsAdminRequestsTrait {
 			self::assertCount( 1, $outcome['errors'], $stderr );
 			self::assertStringContainsString( $fatal, $outcome['errors'][0] );
 		}
-		wp_cache_flush_runtime(); // The request wrote through WordPress, so only this process's copies are stale, and a persistent store keeps what the next request reads.
 
+		wp_cache_flush_runtime(); // The request wrote through WordPress, so only this process's copies are stale, and a persistent store keeps what the next request reads.
 		return $outcome + array( 'body' => $body );
 	}
 

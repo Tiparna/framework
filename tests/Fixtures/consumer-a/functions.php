@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the files in includes/, defines the plugin's accessor, boots the plugin on plugins_loaded and declares its WooCommerce feature compatibility.
+ * Loads the files in includes/, defines the plugin's accessor, boots the plugin on plugins_loaded, declares its WooCommerce feature compatibility and unschedules its jobs on deactivation.
  *
  * @since   1.0.0
  * @version 1.0.0
@@ -38,6 +38,12 @@ add_action(
 		if ( class_exists( FeaturesUtil::class ) ) { // WooCommerce fires the hook in releases older than the class, below the floor the boot checks later.
 			FeaturesUtil::declare_compatibility( 'custom_order_tables', ACME_CA_FILE, true );
 		}
+	}
+);
+register_deactivation_hook(
+	ACME_CA_FILE,
+	static function (): void {
+		acme_ca_plugin()->deactivate();
 	}
 );
 

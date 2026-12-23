@@ -21,6 +21,7 @@ register_shutdown_function(
 		if ( ! is_null( $fatal ) && 0 !== ( $fatal['type'] & ( E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR ) ) ) {
 			$acme_outcome['errors'][] = "{$fatal['message']} in {$fatal['file']}:{$fatal['line']}";
 		}
+
 		file_put_contents( $acme_request['result'], serialize( $acme_outcome ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WordPress may not have loaded.
 	}
 );
@@ -29,8 +30,8 @@ set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_
 		if ( 0 === ( error_reporting() & $level ) ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting, WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Respects the @ operator.
 			return false;
 		}
-		$acme_outcome['errors'][] = "$message in $file:$line";
 
+		$acme_outcome['errors'][] = "$message in $file:$line";
 		return true;
 	}
 );
@@ -72,7 +73,6 @@ $wp_filter = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibi
 			array(
 				'function'      => static function ( string $location ) use ( &$acme_outcome ): string {
 					$acme_outcome['location'] = $location;
-
 					return $location;
 				},
 				'accepted_args' => 1,

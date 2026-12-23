@@ -1,5 +1,5 @@
 #!/bin/sh
-# Locks a fixture's runtime dependencies at the lowest versions its constraints allow, so its rows prove those minimums.
+# Locks a fixture's runtime dependencies at the lowest versions its constraints allow, so its tests prove those minimums.
 # Usage: tests/bin/prefer-lowest.sh consumer-a | persona-core | persona-settings | persona-woocommerce
 set -eu
 
