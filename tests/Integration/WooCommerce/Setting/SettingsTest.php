@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\DeclaresFieldsTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use Tiparna\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
@@ -23,6 +24,7 @@ use Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 #[CoversClass( Fields::class )]
 final class SettingsTest extends TestCase {
 	use CreatesUsersTrait;
+	use DeclaresFieldsTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
 	use ProvidesHelperIdsTrait;
@@ -658,14 +660,6 @@ final class SettingsTest extends TestCase {
 		return array(
 			'label'  => $label,
 			'fields' => $fields,
-		);
-	}
-
-	protected function field( string $type, string $name, array $keys = array() ): array {
-		return $keys + array(
-			'type'  => $type,
-			'id'    => "{$this->prefix}_$name",
-			'title' => \ucfirst( $name ),
 		);
 	}
 

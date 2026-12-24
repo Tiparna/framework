@@ -94,7 +94,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 					add_user_meta( $this->user, $wpdb->get_blog_prefix() . "{$p}_site_a", 'x' );
 					$wpdb->query( $wpdb->prepare( 'CREATE TABLE %i ( id INT )', "$wpdb->prefix{$p}_log" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Creates the test's own table.
 					$wpdb->query( $wpdb->prepare( 'CREATE TABLE %i ( meta_id INT, meta_key VARCHAR(255) )', "$wpdb->prefix{$p}_itemmeta" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Creates the test's own table.
-					$wpdb->insert( "$wpdb->prefix{$p}_itemmeta", array( 'meta_key' => "{$p}_flag" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Seeds the test's own table.
+					$wpdb->insert( "$wpdb->prefix{$p}_itemmeta", array( 'meta_key' => "{$p}_flag" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Seeds the test's own table.
 				}
 			);
 		}
@@ -181,8 +181,8 @@ final class UninstallerOnNetworkTest extends TestCase {
 			$wpdb->sitemeta,
 			array(
 				'site_id'    => get_current_network_id(),
-				'meta_key'   => $twin, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- A test row.
-				'meta_value' => 'x', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- A test row.
+				'meta_key'   => $twin,
+				'meta_value' => 'x',
 			)
 		);
 

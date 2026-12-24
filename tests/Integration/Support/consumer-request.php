@@ -12,7 +12,7 @@ $acme_get_export_caps = static fn (): array => map_meta_cap( 'acme_ca_export_ord
 
 $acme_missing  = $spec['missing'] ?? array();
 $acme_previous = null;
-$acme_previous = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- PHP warns before it throws for a removed file.
+$acme_previous = set_error_handler( // PHP warns before it throws for a removed file.
 	static function ( int $level, string $message, string $file, int $line ) use ( $acme_missing, &$acme_previous ): bool {
 		// PHP 8.6 names no path in a failed include's first warning, and its second warning, or a failed require's error, names the path.
 		$acme_pathless = 1 === preg_match( '/^(?:include|require)(?:_once)?\(\): Failed to open stream/', $message );

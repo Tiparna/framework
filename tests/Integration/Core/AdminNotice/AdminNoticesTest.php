@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Tiparna\Framework\Core\AdminNotice\NoticeScope;
 use Tiparna\Framework\Core\AdminNotice\NoticeType;
-use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Shared\Exception\LogicException;
 use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;

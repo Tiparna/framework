@@ -98,7 +98,7 @@ final class ConsumerAUninstallTest extends TestCase {
 	#[After]
 	protected function delete_request_log(): void {
 		if ( '' !== $this->log && \is_file( $this->log ) ) {
-			\unlink( $this->log ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes the request's log.
+			\unlink( $this->log );
 		}
 	}
 

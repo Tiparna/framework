@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Settings\Option\OptionsPage;
 use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\DeclaresFieldsTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
@@ -18,6 +19,7 @@ use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
 #[CoversClass( OptionsPage::class )]
 final class OptionsPageTest extends TestCase {
 	use CreatesUsersTrait;
+	use DeclaresFieldsTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
 	use RecordsDoingItWrongTrait;
@@ -56,7 +58,7 @@ final class OptionsPageTest extends TestCase {
 	#[\Override]
 	protected function tearDown(): void {
 		delete_transient( 'settings_errors' );
-		$GLOBALS['pagenow'] = $this->pagenow; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores what an in-process row replaced.
+		$GLOBALS['pagenow'] = $this->pagenow;
 		unset( $_REQUEST['option_page'] );
 		foreach ( \array_keys( get_registered_settings() ) as $name ) {
 			if ( \str_starts_with( $name, $this->prefix ) ) {
@@ -158,7 +160,7 @@ final class OptionsPageTest extends TestCase {
 			$this->id,
 			new RecordedDefinition( fn ( string $page_id, ?string $tab_slug = null ): array => \is_null( $tab_slug ) ? $this->spec( array() )['page'] : $fields )
 		);
-		$GLOBALS['pagenow']      = 'options.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Runs the registration as options.php does.
+		$GLOBALS['pagenow']      = 'options.php';
 		$_REQUEST['option_page'] = $this->group;
 
 		$page->register_settings();
@@ -193,7 +195,7 @@ final class OptionsPageTest extends TestCase {
 			$this->id,
 			new RecordedDefinition( fn ( string $page_id, ?string $tab_slug = null ): array => \is_null( $tab_slug ) ? $this->spec( array(), array( 'capability' => 'edit_pages' ) )['page'] : $fields )
 		);
-		$GLOBALS['pagenow']      = 'options.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Runs the registration as options.php does.
+		$GLOBALS['pagenow']      = 'options.php';
 		$_REQUEST['option_page'] = $this->group;
 
 		$page->register_settings();
@@ -213,7 +215,7 @@ final class OptionsPageTest extends TestCase {
 
 	public function test_a_request_outside_options_php_registers_no_setting(): void {
 		$page                    = new OptionsPage( $this->identity, $this->id, new RecordedDefinition( fn ( string $page_id, ?string $tab_slug = null ): array => \is_null( $tab_slug ) ? $this->spec( array() )['page'] : array( $this->field( 'text', 'name' ) ) ) );
-		$GLOBALS['pagenow']      = 'admin-post.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Runs the registration as another admin screen does.
+		$GLOBALS['pagenow']      = 'admin-post.php';
 		$_REQUEST['option_page'] = $this->group;
 
 		$page->register_settings();
@@ -728,14 +730,6 @@ final class OptionsPageTest extends TestCase {
 		return array(
 			'slug'  => $slug,
 			'title' => \ucfirst( $slug ),
-		);
-	}
-
-	protected function field( string $type, string $name, array $keys = array() ): array {
-		return $keys + array(
-			'type'  => $type,
-			'id'    => "{$this->prefix}_$name",
-			'title' => \ucfirst( $name ),
 		);
 	}
 

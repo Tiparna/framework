@@ -15,6 +15,19 @@ trait InspectsObjectFormsTrait {
 		'teal' => 'Teal',
 	);
 
+	public static function group_fields(): array {
+		return array(
+			'radio'              => array( array( 'type' => 'radio' ) ),
+			'checkboxes'         => array( array( 'type' => 'checkboxes' ) ),
+			'checkbox-with-desc' => array(
+				array(
+					'type' => 'checkbox',
+					'desc' => 'Enable it',
+				),
+			),
+		);
+	}
+
 	protected function field( string $type, string $name, array $keys = array() ): array {
 		return $keys + array(
 			'type'  => $type,

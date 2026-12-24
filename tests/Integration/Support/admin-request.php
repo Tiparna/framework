@@ -22,12 +22,12 @@ register_shutdown_function(
 			$acme_outcome['errors'][] = "{$fatal['message']} in {$fatal['file']}:{$fatal['line']}";
 		}
 
-		file_put_contents( $acme_request['result'], serialize( $acme_outcome ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WordPress may not have loaded.
+		file_put_contents( $acme_request['result'], serialize( $acme_outcome ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- WordPress may not have loaded.
 	}
 );
-set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Reports the request's warnings to the test.
+set_error_handler(
 	static function ( int $level, string $message, string $file, int $line ) use ( &$acme_outcome ): bool {
-		if ( 0 === ( error_reporting() & $level ) ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting, WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Respects the @ operator.
+		if ( 0 === ( error_reporting() & $level ) ) { // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- Respects the @ operator.
 			return false;
 		}
 
@@ -56,7 +56,7 @@ $_COOKIE  = $acme_request['cookies'];
 $_REQUEST = array_merge( $_GET, $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended -- Sets the request's input.
 
 // WordPress turns hooks set before it loads into WP_Hook objects.
-$wp_filter = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Hooks the request before WordPress loads.
+$wp_filter = array(
 	'muplugins_loaded' => array(
 		10 => array(
 			array(
@@ -98,13 +98,13 @@ $wp_filter = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibi
 );
 
 // WooCommerce sends the first admin request within 30 seconds of its install to its setup wizard, as in CI's fresh environment.
-$wp_filter['woocommerce_prevent_automatic_wizard_redirect'][10][] = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Hooks the request before WordPress loads.
+$wp_filter['woocommerce_prevent_automatic_wizard_redirect'][10][] = array(
 	'function'      => '__return_true',
 	'accepted_args' => 0,
 );
 
 // WordPress's update checks give WordPress.org a few seconds and warn when it answers late, which would fail the request's test, so they read an answer listing no updates, with every key wp_update_themes() reads unguarded.
-$wp_filter['pre_http_request'][10][] = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Hooks the request before WordPress loads.
+$wp_filter['pre_http_request'][10][] = array(
 	'function'      => static fn ( mixed $response, array $args, string $url ): mixed => 1 === preg_match( '#^https?://api\.wordpress\.org/(core/version-check|plugins/update-check|themes/update-check)/#', $url ) ? array(
 		'headers'  => array(),
 		'body'     => '{"plugins":[],"themes":[],"no_update":[],"translations":[]}',
