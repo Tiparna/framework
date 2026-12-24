@@ -1,13 +1,10 @@
 <?php declare( strict_types=1 );
 
-namespace Tiparna\Framework\Tests\Integration\WooCommerce;
+namespace Tiparna\Framework\Tests\Integration\Support;
 
 use PHPUnit\Framework\Attributes\Before;
-use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
-use Tiparna\Framework\Tests\Integration\Support\RendersAdminScreensTrait;
-use Tiparna\Framework\Tests\Integration\Support\WritesPluginFilesTrait;
 
-trait RequirementFixturesTrait {
+trait ProvidesRequirementFixturesTrait {
 	use IsolatesHooksTrait;
 	use RendersAdminScreensTrait;
 	use WritesPluginFilesTrait;

@@ -12,6 +12,7 @@ use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginRequirements;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -185,7 +186,7 @@ final class Plugin {
 	// region HELPERS
 
 	/**
-	 * Registers the migrations, then builds the kernel and boots the plugin's components, the scheduler first.
+	 * Checks what the plugin needs beyond its floors, registers the migrations, then builds the kernel and boots the plugin's components, the scheduler first.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -193,6 +194,10 @@ final class Plugin {
 	 * @return  bool
 	 */
 	protected function compose(): bool {
+		if ( ! PluginRequirements::check( $this->identity, array( 'PHP extension mbstring' => \extension_loaded( 'mbstring' ) ) ) ) {
+			return false;
+		}
+
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
