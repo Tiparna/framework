@@ -583,7 +583,7 @@ final class Forms {
 	 * @version 2.0.0
 	 *
 	 * @param   array<string, string|bool|null> $own    The framework's attributes, where true prints a bare attribute and false or null prints none.
-	 * @param   array<string, string>           $custom The field's custom attributes.
+	 * @param   array<string, string>           $custom Optional. The field's custom attributes. Default is none.
 	 *
 	 * @return  string
 	 */
