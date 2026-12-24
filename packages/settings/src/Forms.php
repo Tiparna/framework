@@ -252,7 +252,7 @@ final class Forms {
 	 */
 	public static function check_helper_id( string $id ): void {
 		if ( 1 !== \preg_match( '/\A_?[a-z][a-z0-9_-]*\z/', $id ) ) {
-			throw new InvalidArgumentException( "Helper id '$id' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new InvalidArgumentException( "Helper id '$id' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 	}
 

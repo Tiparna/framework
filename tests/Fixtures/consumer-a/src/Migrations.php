@@ -59,7 +59,7 @@ final class Migrations {
 		wp_prime_option_caches( \array_keys( Options::DEFAULTS ) );
 		foreach ( Options::DEFAULTS as $key => $value ) {
 			if ( false === get_option( $key ) && ! add_option( $key, $value, '', true ) ) {
-				throw new \RuntimeException( "The option $key could not be stored." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new \RuntimeException( "The option $key could not be stored." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 		}
 	}

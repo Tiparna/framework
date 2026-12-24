@@ -25,8 +25,6 @@ final class PluginBootTest extends TestCase {
 
 	protected const string PLUGIN_FILE = __DIR__ . '/../../Fixtures/Core/acme-boot.php';
 
-	protected const string NOTICE = 'Acme Boot could not finish starting, so its features may be unavailable. The error has been logged.';
-
 	protected RecordingLogger $logger;
 
 	protected array $fired = array();
@@ -101,7 +99,8 @@ final class PluginBootTest extends TestCase {
 	}
 
 	public function test_a_failing_composition_fails_and_tells_only_plugin_activators(): void {
-		$failure = new \RuntimeException( 'composition failed' );
+		$failure = new \RuntimeException( 'The <b>composition</b> failed.' );
+		$notice  = 'Acme Boot could not finish starting, so its features may be unavailable. Error: The &lt;b&gt;composition&lt;/b&gt; failed. The error has been logged.';
 		$boot    = $this->make_boot();
 
 		$boot->run( static fn (): bool => throw $failure );
@@ -109,8 +108,8 @@ final class PluginBootTest extends TestCase {
 		self::assertSame( 'failed', $boot->status );
 		self::assertSame( array( 'failed' ), $this->fired );
 		self::assertSame( array( $failure ), $this->failures );
-		self::assertStringContainsString( self::NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-boot-admin', 'administrator' ) ) );
-		self::assertStringNotContainsString( self::NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-boot-editor', 'editor' ) ) );
+		self::assertStringContainsString( $notice, $this->render_all_admin_notices( $this->create_user( 'acme-boot-admin', 'administrator' ) ) );
+		self::assertStringNotContainsString( $notice, $this->render_all_admin_notices( $this->create_user( 'acme-boot-editor', 'editor' ) ) );
 	}
 
 	#[Group( 'options-table' )]
@@ -155,7 +154,7 @@ final class PluginBootTest extends TestCase {
 		self::assertStringContainsString( "[$this->slug.error] Boot failed; the plugin did not finish starting: {message} {\"message\":\"composition failed\"}", $log );
 		self::assertStringContainsString( 'RuntimeException: composition failed in ' . __FILE__ . ':' . $failure->getLine(), $log );
 		self::assertStringContainsString( $logging_failure::class . ': ' . $logging_failure->getMessage(), $log );
-		self::assertStringContainsString( self::NOTICE, $this->render_all_admin_notices( $this->create_user( 'acme-boot-admin', 'administrator' ) ) );
+		self::assertStringContainsString( 'Acme Boot could not finish starting, so its features may be unavailable. Error: composition failed. The error has been logged.', $this->render_all_admin_notices( $this->create_user( 'acme-boot-admin', 'administrator' ) ) );
 	}
 
 	protected function make_boot(): PluginBoot {
