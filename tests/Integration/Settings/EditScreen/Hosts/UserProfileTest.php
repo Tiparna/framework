@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\Framework\Settings\EditScreen\Hosts\UserProfile;
 use Tiparna\Framework\Settings\EditScreen\ObjectForm;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;

@@ -2,7 +2,7 @@
 
 namespace Tiparna\Framework\WooCommerce\EditScreen\Stores;
 
-use Tiparna\Framework\Core\Storage\StoredData;
+use Tiparna\Framework\Core\Infrastructure\Storage\StoredData;
 use Tiparna\Framework\Settings\EditScreen\ObjectStoreInterface;
 
 \defined( 'ABSPATH' ) || exit;

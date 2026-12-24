@@ -2,9 +2,9 @@
 
 namespace Tiparna\Framework\WooCommerce\ProductData;
 
+use Tiparna\Framework\Core\Infrastructure\Storage\StoredData;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
-use Tiparna\Framework\Core\Storage\StoredData;
 use Tiparna\Framework\Settings\Forms;
 
 \defined( 'ABSPATH' ) || exit;

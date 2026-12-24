@@ -5,13 +5,13 @@ namespace Acme\PersonaCore;
 use Acme\PersonaCore\Scoped\DI\Container;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Scheduler;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
-use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\Scheduler;
-use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Scheduling\SchedulerInterface;
 
 \defined( 'ABSPATH' ) || exit;
 

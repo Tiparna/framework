@@ -95,6 +95,30 @@ final class PackageManifestsTest extends TestCase {
 		self::assertSame( array(), $violations );
 	}
 
+	public function test_a_folder_of_core_references_only_the_layers_below_it(): void {
+		$violations = array();
+		foreach ( \glob( self::packages_directory() . '/core/src/*', \GLOB_ONLYDIR ) as $directory ) {
+			$folder  = \basename( $directory );
+			$allowed = match ( $folder ) {
+				'Shared'         => array( 'Shared' ),
+				'Infrastructure' => array( '', 'Infrastructure', 'Shared' ),
+				default          => array( '', 'Infrastructure', 'Shared', $folder ),
+			};
+
+			$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $directory, \FilesystemIterator::SKIP_DOTS ) );
+			foreach ( new \RegexIterator( $files, '/\.php$/' ) as $file ) {
+				foreach ( self::referenced_names( $file->getPathname() ) as $name ) {
+					// The first group is empty for a type of core's root.
+					if ( 1 === \preg_match( '/^Tiparna\\\\Framework\\\\Core\\\\(?:(\w+)\\\\)?\w/', $name, $matches ) && ! \in_array( $matches[1] ?? '', $allowed, true ) ) {
+						$violations[] = $file->getPathname() . ": $name";
+					}
+				}
+			}
+		}
+
+		self::assertSame( array(), $violations );
+	}
+
 	public function test_a_name_a_development_package_owns_is_foreign_and_a_native_or_host_name_is_not(): void {
 		$allowed = self::closure( 'core' );
 

@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Tiparna\Framework\Settings\EditScreen\ObjectForm;

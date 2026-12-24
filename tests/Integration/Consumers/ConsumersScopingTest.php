@@ -59,7 +59,7 @@ final class ConsumersScopingTest extends TestCase {
 			}
 		}
 
-		$logger = 'Tiparna\\Framework\\Core\\Logging\\ErrorLogLogger';
+		$logger = 'Tiparna\\Framework\\Core\\Infrastructure\\Logging\\ErrorLogLogger';
 		self::assertTrue( \is_subclass_of( 'Acme\\ConsumerA\\Scoped\\' . $logger, 'Acme\\ConsumerA\\Scoped\\Psr\\Log\\LoggerInterface' ) );
 		self::assertFalse( \is_subclass_of( 'Acme\\ConsumerA\\Scoped\\' . $logger, 'Acme\\ConsumerB\\Scoped\\Psr\\Log\\LoggerInterface' ) );
 		self::assertTrue( \is_subclass_of( 'Acme\\ConsumerB\\Scoped\\' . $logger, 'Acme\\ConsumerB\\Scoped\\Psr\\Log\\LoggerInterface' ) );

@@ -68,7 +68,7 @@ The helpers need no kernel. On `plugins_loaded` at priority 15 the plugin builds
 ```php
 use Acme\PersonaSettings\Details;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
