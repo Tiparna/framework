@@ -21,24 +21,24 @@ final class AssetsTest extends TestCase {
 		wp_deregister_style( self::STYLE );
 	}
 
-	public function test_a_script_registers_with_its_build_s_script_dependencies_version_and_translations(): void {
-		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_script( self::SCRIPT, 'assets/build/editor.js', array( 'in_footer' => true ) ) );
+	public function test_a_script_registers_with_the_given_and_its_build_s_script_dependencies_and_its_build_s_version_and_translations(): void {
+		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_script( self::SCRIPT, 'assets/build/editor.js', array( 'jquery', 'wp-blocks' ), array( 'in_footer' => true ) ) );
 
 		$script = wp_scripts()->registered[ self::SCRIPT ];
 		self::assertSame( plugin_dir_url( self::PLUGIN_FILE ) . 'assets/build/editor.js', $script->src );
-		self::assertSame( array( 'wp-blocks', 'wp-i18n' ), $script->deps );
+		self::assertSame( array( 'jquery', 'wp-blocks', 'wp-i18n' ), $script->deps );
 		self::assertSame( 'a1b2c3', $script->ver );
 		self::assertSame( 1, $script->extra['group'] ?? null );
 		self::assertSame( 'acme-plugin', $script->textdomain );
 		self::assertSame( plugin_dir_path( self::PLUGIN_FILE ) . 'languages', $script->translations_path );
 	}
 
-	public function test_a_style_registers_with_its_build_s_version_and_a_right_to_left_variant(): void {
-		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_style( self::STYLE, 'assets/build/editor.css' ) );
+	public function test_a_style_registers_with_the_given_dependencies_its_build_s_version_and_a_right_to_left_variant(): void {
+		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_style( self::STYLE, 'assets/build/editor.css', array( 'wp-components' ) ) );
 
 		$style = wp_styles()->registered[ self::STYLE ];
 		self::assertSame( plugin_dir_url( self::PLUGIN_FILE ) . 'assets/build/editor.css', $style->src );
-		self::assertSame( array(), $style->deps );
+		self::assertSame( array( 'wp-components' ), $style->deps );
 		self::assertSame( 'a1b2c3', $style->ver );
 		self::assertSame( 'replace', $style->extra['rtl'] ?? null );
 	}
