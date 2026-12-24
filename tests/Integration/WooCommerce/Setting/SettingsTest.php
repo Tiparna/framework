@@ -16,9 +16,11 @@ use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 use Tiparna\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
 use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
 use Tiparna\Framework\WooCommerce\Setting\Fields;
+use Tiparna\Framework\WooCommerce\Setting\SettingsPage;
 use Tiparna\Framework\WooCommerce\Setting\SettingsSection;
 use Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 
+#[CoversClass( SettingsPage::class )]
 #[CoversClass( SettingsTab::class )]
 #[CoversClass( SettingsSection::class )]
 #[CoversClass( Fields::class )]
@@ -62,7 +64,7 @@ final class SettingsTest extends TestCase {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );
 
-		new SettingsTab( 'Acme', $this->tab( array() ), $this->fields_definition() );
+		new SettingsTab( 'Acme', $this->tab_definition( array() ) );
 	}
 
 	public function test_an_invalid_section_id_is_rejected(): void {
@@ -83,8 +85,8 @@ final class SettingsTest extends TestCase {
 	#[DataProvider( 'ids_woocommerce_rewrites' )]
 	public function test_an_id_woocommerce_would_rewrite_is_rejected_as_a_tab_id_a_section_key_a_section_id_and_a_sections_tab( string $id ): void {
 		$builds = array(
-			'tab-id'      => fn (): SettingsTab => new SettingsTab( $id, $this->tab( array() ), $this->fields_definition() ),
-			'section-key' => fn (): SettingsTab => new SettingsTab( $this->prefix, $this->tab( array( $id => 'Acme' ) ), $this->fields_definition() ),
+			'tab-id'      => fn (): SettingsTab => new SettingsTab( $id, $this->tab_definition( array() ) ),
+			'section-key' => fn (): array => new SettingsTab( $this->prefix, $this->tab_definition( array( $id => $this->in_process_section( array() ) ) ) )->add_page( array() ),
 			'section-id'  => fn (): SettingsSection => new SettingsSection( $id, 'products', $this->section_definition() ),
 			'section-tab' => fn (): SettingsSection => new SettingsSection( $this->prefix, $id, $this->section_definition() ),
 		);
@@ -103,23 +105,20 @@ final class SettingsTest extends TestCase {
 
 	#[DataProvider( 'v1_helper_ids' )]
 	public function test_every_v1_key_is_a_valid_tab_and_section_id( string $id ): void {
-		self::assertSame( $id, new SettingsTab( $id, $this->tab( array() ), $this->fields_definition() )->get_id() );
+		self::assertSame( $id, new SettingsTab( $id, $this->tab_definition( array() ) )->add_page( array() )[0]->get_id() );
 		self::assertSame( array( $id => 'Acme' ), new SettingsSection( $id, 'products', $this->section_definition() )->add_section( array() ) );
 	}
 
 	public function test_a_section_builds_its_fields_only_and_each_time_woocommerce_asks_for_them(): void {
-		$definition = $this->fields_definition();
-		$tab        = new SettingsTab(
-			$this->prefix,
-			$this->tab(
-				array(
-					''         => 'General',
-					'advanced' => 'Advanced',
-				)
-			),
-			$definition
+		$definition = $this->tab_definition(
+			array(
+				''         => self::section( 'General', array() ),
+				'advanced' => self::section( 'Advanced', array() ),
+			)
 		);
-		self::assertSame( array(), $definition->calls );
+		$tab        = new SettingsTab( $this->prefix, $definition )->add_page( array() )[0];
+		self::assertSame( array( array( $this->prefix, '', 'tab' ) ), $definition->calls );
+		$definition->calls = array();
 
 		$tab->get_settings_for_section( 'advanced' );
 		$tab->get_settings_for_section( 'advanced' );
@@ -681,10 +680,15 @@ final class SettingsTest extends TestCase {
 		return $this->field( "{$this->prefix}_widget", 'widget', $keys + array( 'render' => 'acme:render' ) );
 	}
 
-	protected function tab( array $labels ): array {
-		return array(
-			'label'    => 'Acme',
-			'sections' => $labels,
+	protected function tab_definition( array $sections ): RecordedDefinition {
+		return new RecordedDefinition(
+			static fn ( string $tab_id, string $section_id, string $part = 'fields' ): array => match ( $part ) {
+				'tab'   => array(
+					'label'    => 'Acme',
+					'sections' => \array_map( static fn ( array $section ): string => $section['label'], $sections ),
+				),
+				default => $sections[ $section_id ]['fields'],
+			}
 		);
 	}
 
@@ -697,10 +701,6 @@ final class SettingsTest extends TestCase {
 		);
 	}
 
-	protected function fields_definition( array $fields = array() ): RecordedDefinition {
-		return new RecordedDefinition( static fn (): array => $fields );
-	}
-
 	protected function in_process_section( array $fields ): array {
 		return array(
 			'label'  => 'General',
@@ -709,13 +709,9 @@ final class SettingsTest extends TestCase {
 	}
 
 	// WooCommerce builds its settings pages once per request, so the test's tab joins a fresh build.
-	protected function add_tab_in_process( array $sections ): SettingsTab {
+	protected function add_tab_in_process( array $sections ): SettingsPage {
 		$this->reset_settings_pages();
-		$tab = new SettingsTab(
-			$this->prefix,
-			$this->tab( \array_map( static fn ( array $section ): string => $section['label'], $sections ) ),
-			new RecordedDefinition( static fn ( string $tab_id, string $section_id ): array => $sections[ $section_id ]['fields'] )
-		);
+		$tab = new SettingsTab( $this->prefix, $this->tab_definition( $sections ) )->add_page( array() )[0];
 		add_filter(
 			'woocommerce_get_settings_pages',
 			static function ( array $pages ) use ( $tab ): array {

@@ -7,8 +7,9 @@ use Tiparna\Framework\Settings\Forms;
 use Tiparna\Framework\Settings\Option\OptionsPageDefinitionInterface;
 use Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
 use Tiparna\Framework\WooCommerce\Setting\SettingsSectionDefinitionInterface;
+use Tiparna\Framework\WooCommerce\Setting\SettingsTabDefinitionInterface;
 
-final class RecordedDefinition implements OptionsPageDefinitionInterface, ObjectFormDefinitionInterface, SettingsSectionDefinitionInterface, ProductDataTabDefinitionInterface {
+final class RecordedDefinition implements OptionsPageDefinitionInterface, ObjectFormDefinitionInterface, SettingsSectionDefinitionInterface, SettingsTabDefinitionInterface, ProductDataTabDefinitionInterface {
 	public array $calls = array();
 
 	public function __construct(
@@ -38,6 +39,11 @@ final class RecordedDefinition implements OptionsPageDefinitionInterface, Object
 	#[\Override]
 	public function get_settings_section( string $tab_id, string $section_id ): array {
 		return $this->record( $tab_id, $section_id, 'section' );
+	}
+
+	#[\Override]
+	public function get_settings_tab( string $tab_id ): array {
+		return $this->record( $tab_id, '', 'tab' );
 	}
 
 	#[\Override]

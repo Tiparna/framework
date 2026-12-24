@@ -26,21 +26,7 @@ add_action(
 		}
 
 		new ProductDataTab( $identity, Packing::PREFIX, new Packing() )->register_hooks();
-		add_filter(
-			'woocommerce_get_settings_pages',
-			static function ( array $pages ): array {
-				// WooCommerce's settings page class, which the tab extends, exists only once this filter runs.
-				$pages[] = new SettingsTab(
-					Packing::PREFIX,
-					array(
-						'label'    => __( 'Packing', 'acme-persona-woocommerce' ),
-						'sections' => array( '' => __( 'General', 'acme-persona-woocommerce' ) ),
-					),
-					new Packing()
-				);
-				return $pages;
-			}
-		);
+		new SettingsTab( Packing::PREFIX, new Packing() )->register_hooks();
 		add_action(
 			'woocommerce_update_options_' . Packing::PREFIX,
 			static function () use ( $identity ): void {

@@ -67,11 +67,11 @@ final class ConsumersScopingTest extends TestCase {
 	}
 
 	#[RunInSeparateProcess]
-	public function test_the_scoped_woocommerce_settings_tab_extends_woocommerce_s_own(): void {
+	public function test_the_scoped_woocommerce_settings_page_extends_woocommerce_s_own(): void {
 		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
 		require_once self::FIXTURES . '/consumer-a/vendor/autoload.php';
 
-		self::assertSame( 'WC_Settings_Page', \get_parent_class( 'Acme\\ConsumerA\\Scoped\\Tiparna\\Framework\\WooCommerce\\Setting\\SettingsTab' ) );
+		self::assertSame( 'WC_Settings_Page', \get_parent_class( 'Acme\\ConsumerA\\Scoped\\Tiparna\\Framework\\WooCommerce\\Setting\\SettingsPage' ) );
 	}
 
 	protected static function list_entries( string $path ): array {

@@ -3,7 +3,7 @@
 namespace Acme\PersonaWooCommerce;
 
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
-use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SectionFieldsDefinitionInterface;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTabDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -13,7 +13,7 @@ use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\Section
  * @since   1.0.0
  * @version 1.0.0
  */
-final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsDefinitionInterface {
+final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {
 	// region FIELDS AND CONSTANTS
 
 	/**
@@ -62,6 +62,20 @@ final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsD
 	// endregion
 
 	// region INHERITED METHODS
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 */
+	#[\Override]
+	public function get_settings_tab( string $tab_id ): array {
+		return array(
+			'label'    => __( 'Packing', 'acme-persona-woocommerce' ),
+			'sections' => array( '' => __( 'General', 'acme-persona-woocommerce' ) ),
+		);
+	}
 
 	/**
 	 * {@inheritDoc}
