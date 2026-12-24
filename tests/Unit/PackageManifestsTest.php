@@ -106,7 +106,7 @@ final class PackageManifestsTest extends TestCase {
 			self::assertTrue( self::is_foreign( $name, $allowed ), $name );
 		}
 
-		foreach ( array( 'Psr\\Log\\LoggerInterface', \Throwable::class, 'WP_Error', 'add_action', 'ActionScheduler_Store', 'as_schedule_single_action', 'Automattic\\WooCommerce\\Utilities\\OrderUtil' ) as $name ) {
+		foreach ( array( 'Psr\\Log\\LoggerInterface', \Stringable::class, 'WP_Error', 'add_action', 'ActionScheduler_Store', 'as_schedule_single_action', 'Automattic\\WooCommerce\\Utilities\\OrderUtil' ) as $name ) {
 			self::assertFalse( self::is_foreign( $name, $allowed ), $name );
 		}
 	}
@@ -256,6 +256,11 @@ final class PackageManifestsTest extends TestCase {
 			if ( \str_starts_with( $name . '\\', $prefix ) ) {
 				return $owner;
 			}
+		}
+
+		// A development package can map a stand-in for a class that PHP itself defines.
+		if ( ( \class_exists( $name, false ) || \interface_exists( $name, false ) ) && new \ReflectionClass( $name )->isInternal() ) {
+			return null;
 		}
 
 		$vendor = \dirname( __DIR__, 2 ) . '/vendor';

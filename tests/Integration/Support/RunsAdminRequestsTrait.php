@@ -2,6 +2,7 @@
 
 namespace Tiparna\Framework\Tests\Integration\Support;
 
+use Infection\StreamWrapper\IncludeInterceptor;
 use PHPUnit\Framework\Attributes\After;
 use Tiparna\Framework\Tests\Support\RunsProcessesTrait;
 
@@ -44,6 +45,7 @@ trait RunsAdminRequestsTrait {
 					'fixture' => $fixture,
 					'spec'    => $spec,
 					'result'  => $result,
+					'mutant'  => \class_exists( IncludeInterceptor::class, false ) ? \array_map( new \ReflectionClass( IncludeInterceptor::class )->getStaticPropertyValue( ... ), array( 'intercept', 'replacement' ) ) : array(), // The source file that Infection swaps in this process, and its replacement.
 				)
 			)
 		);

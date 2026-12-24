@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For the mutation run alone, because Infection drops the bootstrap a test suite names in the root configuration. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:noNamespaceSchemaLocation="../../vendor/phpunit/phpunit/phpunit.xsd"
+		 bootstrap="bootstrap.php"
+		 cacheDirectory="../.cache/phpunit"
+		 beStrictAboutOutputDuringTests="true"
+		 failOnDeprecation="true"
+		 failOnNotice="true"
+		 failOnRisky="true"
+		 failOnWarning="true">
+	<testsuites>
+		<testsuite name="Unit">
+			<directory>.</directory>
+		</testsuite>
+	</testsuites>
+
+	<php>
+		<env name="WP_ENVIRONMENT_TYPE" value="production"/>
+	</php>
+
+	<source>
+		<include>
+			<directory>../../packages</directory>
+		</include>
+	</source>
+</phpunit>
