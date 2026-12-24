@@ -126,12 +126,19 @@ final class WooCommerceLoggerTest extends TestCase {
 	public function test_an_exception_in_the_context_reaches_woocommerce_as_a_string_with_its_class_location_and_trace(): void {
 		$exception = new \RuntimeException( 'Cache is cold.' );
 
-		$this->logger()->error( 'Warm-up failed.', array( 'exception' => $exception ) );
+		$this->logger()->error(
+			'Warm-up failed.',
+			array(
+				'exception' => $exception,
+				'amount'    => \NAN,
+			)
+		);
 
 		$logged = $this->handler->records[0][2]['exception'];
 		self::assertIsString( $logged );
 		self::assertStringContainsString( 'RuntimeException: Cache is cold. in ' . __FILE__ . ':' . $exception->getLine(), $logged );
 		self::assertStringContainsString( 'Stack trace:', $logged );
+		self::assertSame( 'float', $this->handler->records[0][2]['amount'] );
 	}
 
 	public function test_an_exception_context_value_that_is_not_a_throwable_reaches_woocommerce_unchanged_and_the_error_log_without_a_trace(): void {

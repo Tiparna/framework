@@ -55,6 +55,7 @@ final class FormsSanitizeFieldsTest extends TestCase {
 			'multiselect-post-strings'          => array( 'multiselect', array( '1', '2' ), array( '1', '2' ) ),
 			'multiselect-ints-as-strings'       => array( 'multiselect', array( 2, 1 ), array( '2', '1' ) ),
 			'multiselect-deduplicated'          => array( 'multiselect', array( '2', '1', '2' ), array( '2', '1' ) ),
+			'multiselect-deduplicated-in-front' => array( 'multiselect', array( '2', '2', '1' ), array( '2', '1' ) ),
 			'multiselect-reindexed'             => array( 'multiselect', array( 3 => '2' ), array( '2' ) ),
 			'multiselect-cleared'               => array( 'multiselect', '', array() ),
 			'checkboxes-post-strings'           => array( 'checkboxes', array( '1', '2' ), array( '1', '2' ) ),
@@ -202,10 +203,6 @@ final class FormsSanitizeFieldsTest extends TestCase {
 		$result = Forms::sanitize_fields(
 			array(
 				array(
-					'id'   => 'name',
-					'type' => 'text',
-				),
-				array(
 					'id'       => 'locked',
 					'type'     => 'checkbox',
 					'disabled' => true,
@@ -217,6 +214,10 @@ final class FormsSanitizeFieldsTest extends TestCase {
 				array(
 					'type'  => 'title',
 					'title' => 'Section',
+				),
+				array(
+					'id'   => 'name',
+					'type' => 'text',
 				),
 			),
 			array(

@@ -241,7 +241,8 @@ final class SettingsTest extends TestCase {
 		new SettingsSection( 'extra', $this->prefix, $this->section_definition( array( $this->field( 'text', 'name' ) ) ) )->register_hooks();
 		apply_filters( "woocommerce_get_settings_$this->prefix", array(), 'extra' ); // Hooks the section's owner, as WooCommerce's settings registrar does on every admin request.
 
-		self::assertSame( array( $this->field( 'text', 'own' ) ), apply_filters( "woocommerce_get_settings_$this->prefix", array( $this->field( 'text', 'own' ) ) ) );
+		$own = array( $this->field( 'text', 'own' ), $this->field( 'checkbox', 'flag' ) );
+		self::assertSame( $own, apply_filters( "woocommerce_get_settings_$this->prefix", $own ) );
 	}
 
 	public function test_of_two_sections_sharing_an_id_on_a_tab_the_first_keeps_it_and_the_second_stays_off_it(): void {

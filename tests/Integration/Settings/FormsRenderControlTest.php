@@ -199,6 +199,7 @@ final class FormsRenderControlTest extends TestCase {
 		self::assertCount( 1, $document->querySelectorAll( 'label' ) );
 		self::assertSame( 'acme.key', $document->querySelector( 'label' )->getAttribute( 'for' ) );
 		self::assertSame( 'Log every request.', \trim( self::text( $document->querySelector( 'label' ) ) ) );
+		self::assertSame( array( array( 'hidden', 'acme_key', 'no' ), array( 'checkbox', 'acme_key', 'yes' ) ), \array_map( self::post_pair( ... ), \iterator_to_array( $document->querySelectorAll( 'input' ) ) ) );
 		self::assertSame( array( 'Logs grow fast.' ), self::descriptions( $document, $document->getElementById( 'acme.key' ) ) );
 	}
 
@@ -282,7 +283,7 @@ final class FormsRenderControlTest extends TestCase {
 					3 => 'Three',
 				),
 			),
-			array( '1', '3' ),
+			array( '1', 3 ),
 			'acme_ids'
 		);
 		$select   = $document->getElementById( 'acme.key' );
@@ -525,17 +526,25 @@ final class FormsRenderControlTest extends TestCase {
 		self::assertSame( array( 'aria-label', 'class', 'id', 'name', 'type', 'value' ), $names );
 	}
 
-	public function test_placeholder_class_and_css_are_honored(): void {
-		$input = self::render(
-			'email',
+	public static function text_like_elements(): array {
+		return array(
+			'input'    => array( 'email' ),
+			'textarea' => array( 'textarea' ),
+		);
+	}
+
+	#[DataProvider( 'text_like_elements' )]
+	public function test_placeholder_class_and_css_are_honored( string $type ): void {
+		$control = self::render(
+			$type,
 			array(
 				'placeholder' => 'you@example.com',
 				'class'       => 'acme-wide',
 				'css'         => 'width: 50%;',
 			)
-		)->querySelector( 'input' );
+		)->getElementById( 'acme.key' );
 
-		self::assertSame( array( 'you@example.com', 'acme-wide', 'width: 50%;' ), \array_map( $input->getAttribute( ... ), array( 'placeholder', 'class', 'style' ) ) );
+		self::assertSame( array( 'you@example.com', 'acme-wide', 'width: 50%;' ), \array_map( $control->getAttribute( ... ), array( 'placeholder', 'class', 'style' ) ) );
 	}
 
 	public static function placeholder_types(): array {

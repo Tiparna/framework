@@ -70,12 +70,7 @@ final class OrderMetaBoxTest extends TestCase {
 		$spec  = $this->spec(
 			array( $this->field( 'text', 'name' ) ),
 			array(),
-			array(
-				'host_args' => array(
-					'order_types' => array( 'shop_order' ),
-					'context'     => 'side',
-				),
-			)
+			array( 'host_args' => array( 'context' => 'side' ) )
 		);
 
 		$screen = self::document( $this->edit_screen( $spec, $order->get_id() )['body'] );

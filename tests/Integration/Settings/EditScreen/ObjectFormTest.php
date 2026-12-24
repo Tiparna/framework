@@ -121,6 +121,24 @@ final class ObjectFormTest extends TestCase {
 		self::assertSame( array( array( "{$this->prefix}_details", $this->post_id ), array( "{$this->prefix}_details", $other_id ) ), $this->definition->calls );
 	}
 
+	public function test_a_form_without_a_field_to_fill_in_does_not_show(): void {
+		wp_set_current_user( $this->author_id );
+		$definition = new RecordedDefinition(
+			static fn (): array => array(
+				'title'      => 'Details',
+				'capability' => 'edit_posts',
+				'fields'     => array(
+					array(
+						'type'  => 'title',
+						'title' => 'Section',
+					),
+				),
+			)
+		);
+
+		self::assertFalse( new ObjectForm( $this->identity, "{$this->prefix}_details", $definition, new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) )->can_render( $this->post_id ) );
+	}
+
 	public function test_a_user_editing_their_own_profile_with_the_forms_capability_stores_the_fields(): void {
 		$subscriber_id = $this->create_user( 'acme-object-form-subscriber', 'subscriber' );
 		wp_set_current_user( $subscriber_id );
