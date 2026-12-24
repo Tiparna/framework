@@ -213,7 +213,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Returns the services that the container cannot create itself, keyed by the type its components take.
+	 * Returns the objects the container hands out instead of building, keyed by the type a component asks for.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
