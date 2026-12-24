@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Tests\Unit\Core\Scheduling;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\Scheduling\Recurrence;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 #[CoversClass( Recurrence::class )]
 final class RecurrenceTest extends TestCase {

@@ -1,6 +1,6 @@
 {
 	"name": "acme/consumer-a",
-	"description": "A WooCommerce plugin built on all five framework packages, which the framework's tests build, scope and run as a WordPress plugin.",
+	"description": "A WooCommerce plugin built on all four framework packages, which the framework's tests build, scope and run as a WordPress plugin.",
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0-or-later",
 
@@ -24,7 +24,6 @@
 		"tiparna/framework-bootstrap": "^2.0",
 		"tiparna/framework-core": "^2.0",
 		"tiparna/framework-settings": "^2.0",
-		"tiparna/framework-shared": "^2.0",
 		"tiparna/framework-woocommerce": "^2.0"
 	},
 

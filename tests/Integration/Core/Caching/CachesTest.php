@@ -12,7 +12,7 @@ use Tiparna\Framework\Core\Caching\CacheEntries;
 use Tiparna\Framework\Core\Caching\Exceptions\InvalidCacheKeyException;
 use Tiparna\Framework\Core\Caching\ObjectCache;
 use Tiparna\Framework\Core\Caching\TransientCache;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 

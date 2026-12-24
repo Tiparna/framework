@@ -5,7 +5,6 @@
 ## Affected packages
 
 - [ ] `framework-bootstrap`
-- [ ] `framework-shared`
 - [ ] `framework-core`
 - [ ] `framework-settings`
 - [ ] `framework-woocommerce`

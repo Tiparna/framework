@@ -6,8 +6,8 @@ use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Settings\EditScreen\Stores\MetadataStore;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 

@@ -1,6 +1,6 @@
 {
 	"name": "tiparna/framework",
-	"description": "A modular framework for WordPress plugins that read as hand-written WordPress code: five packages, each building only on the one below it, with each plugin shipping its own scoped copy.",
+	"description": "A modular framework for WordPress plugins that read as hand-written WordPress code: four packages, each building only on the one below it, with each plugin shipping its own scoped copy.",
 	"type": "project",
 	"license": "GPL-3.0-or-later",
 	"homepage": "https://github.com/tiparna/framework",
@@ -29,7 +29,6 @@
 		"tiparna/framework-bootstrap": "^2.0",
 		"tiparna/framework-core": "^2.0",
 		"tiparna/framework-settings": "^2.0",
-		"tiparna/framework-shared": "^2.0",
 		"tiparna/framework-woocommerce": "^2.0"
 	},
 	"require-dev": {
@@ -75,7 +74,6 @@
 			"@fixtures:build:consumer-a",
 			"@fixtures:build:consumer-b",
 			"@fixtures:build:persona-bootstrap",
-			"@fixtures:build:persona-shared",
 			"@fixtures:build:persona-core",
 			"@fixtures:build:persona-settings",
 			"@fixtures:build:persona-woocommerce"
@@ -91,10 +89,6 @@
 		"fixtures:build:persona-bootstrap": [
 			"Composer\\Config::disableProcessTimeout",
 			"tests/bin/build-fixture.sh tests/Fixtures/personas/bootstrap"
-		],
-		"fixtures:build:persona-shared": [
-			"Composer\\Config::disableProcessTimeout",
-			"tests/bin/build-fixture.sh tests/Fixtures/personas/shared"
 		],
 		"fixtures:build:persona-core": [
 			"Composer\\Config::disableProcessTimeout",

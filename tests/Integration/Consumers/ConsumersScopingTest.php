@@ -15,13 +15,12 @@ final class ConsumersScopingTest extends TestCase {
 	public static function builds(): array {
 		$psr = array( 'clock', 'container', 'log', 'simple-cache' );
 		return array(
-			'consumer-a'          => array( 'consumer-a', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared', 'framework-woocommerce' ), $psr ),
-			'consumer-b'          => array( 'consumer-b', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared' ), $psr ),
+			'consumer-a'          => array( 'consumer-a', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-woocommerce' ), $psr ),
+			'consumer-b'          => array( 'consumer-b', null, array( 'framework-bootstrap', 'framework-core', 'framework-settings' ), $psr ),
 			'persona-bootstrap'   => array( 'personas/bootstrap', array( 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap' ), array() ),
-			'persona-shared'      => array( 'personas/shared', array( 'scoper-autoload.php', 'tiparna' ), array( 'framework-shared' ), array() ),
-			'persona-core'        => array( 'personas/core', null, array( 'framework-bootstrap', 'framework-core', 'framework-shared' ), $psr ),
-			'persona-settings'    => array( 'personas/settings', array( 'psr', 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared' ), $psr ),
-			'persona-woocommerce' => array( 'personas/woocommerce', array( 'psr', 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-shared', 'framework-woocommerce' ), $psr ),
+			'persona-core'        => array( 'personas/core', null, array( 'framework-bootstrap', 'framework-core' ), $psr ),
+			'persona-settings'    => array( 'personas/settings', array( 'psr', 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap', 'framework-core', 'framework-settings' ), $psr ),
+			'persona-woocommerce' => array( 'personas/woocommerce', array( 'psr', 'scoper-autoload.php', 'tiparna' ), array( 'framework-bootstrap', 'framework-core', 'framework-settings', 'framework-woocommerce' ), $psr ),
 		);
 	}
 
@@ -50,8 +49,8 @@ final class ConsumersScopingTest extends TestCase {
 		require_once self::FIXTURES . '/consumer-b/vendor/autoload.php';
 
 		$builds = array(
-			'Acme\\ConsumerA\\Scoped\\' => array( 'Shared\\Result\\Success', 'Core\\PluginKernel', 'Settings\\Forms', 'WooCommerce\\WooCommerceRequirement' ),
-			'Acme\\ConsumerB\\Scoped\\' => array( 'Shared\\Result\\Success', 'Core\\PluginKernel', 'Settings\\Forms' ),
+			'Acme\\ConsumerA\\Scoped\\' => array( 'Core\\PluginKernel', 'Settings\\Forms', 'WooCommerce\\WooCommerceRequirement' ),
+			'Acme\\ConsumerB\\Scoped\\' => array( 'Core\\PluginKernel', 'Settings\\Forms' ),
 		);
 		foreach ( $builds as $prefix => $classes ) {
 			self::assertTrue( \interface_exists( $prefix . 'Psr\\Log\\LoggerInterface' ) );

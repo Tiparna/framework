@@ -22,8 +22,7 @@
 		"tiparna/configs": "^2.0",
 		"tiparna/framework-bootstrap": "^2.0",
 		"tiparna/framework-core": "^2.0",
-		"tiparna/framework-settings": "^2.0",
-		"tiparna/framework-shared": "^2.0"
+		"tiparna/framework-settings": "^2.0"
 	},
 
 	"minimum-stability": "dev",

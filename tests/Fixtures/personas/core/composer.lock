@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "834d299125952f6b23743ef55f93287c",
+    "content-hash": "9605b0b9abb261147724010771b3309a",
     "packages": [],
     "packages-dev": [
         {
@@ -4766,7 +4766,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "8b71f61d9e0632a5d74fb88c68fbe711b479efa3"
+                "reference": "f791e6504b253c90119b4877f7f526c929380df8"
             },
             "require": {
                 "ext-filter": "*",
@@ -4775,8 +4775,7 @@
                 "psr/container": "^2.0.2",
                 "psr/log": "^3.0.2",
                 "psr/simple-cache": "^3",
-                "tiparna/framework-bootstrap": "^2.0",
-                "tiparna/framework-shared": "^2.0"
+                "tiparna/framework-bootstrap": "^2.0"
             },
             "type": "library",
             "extra": {
@@ -4795,38 +4794,6 @@
                 "GPL-3.0-or-later"
             ],
             "description": "The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild.",
-            "homepage": "https://github.com/tiparna/framework",
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "tiparna/framework-shared",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "../../../../packages/shared",
-                "reference": "b67ba5cbb2e27b8184565e525ab0f53a87d4e7e4"
-            },
-            "require": {
-                "php": ">=8.5"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Tiparna\\Framework\\Shared\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
             "homepage": "https://github.com/tiparna/framework",
             "transport-options": {
                 "symlink": false,

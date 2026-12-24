@@ -5,8 +5,8 @@ namespace Tiparna\Framework\Tests\Integration\Settings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Settings\Forms;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\ProvidesHelperIdsTrait;
 
 #[CoversClass( Forms::class )]

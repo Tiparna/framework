@@ -5,7 +5,6 @@
 			"packages/bootstrap/src",
 			"packages/core/src",
 			"packages/settings/src",
-			"packages/shared/src",
 			"packages/woocommerce/src"
 		]
 	},

@@ -8,7 +8,6 @@ body:
       label: Target package
       options:
         - framework-bootstrap
-        - framework-shared
         - framework-core
         - framework-settings
         - framework-woocommerce

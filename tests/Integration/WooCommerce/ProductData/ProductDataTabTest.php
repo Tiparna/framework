@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Tests\Integration\WooCommerce\ProductData;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\CreatesProductsTrait;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;

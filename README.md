@@ -1,20 +1,19 @@
 # framework
 
-A modular framework for WordPress plugins that read as hand-written WordPress code: five packages, each building only on the one below it, with each plugin shipping its own scoped copy.
+A modular framework for WordPress plugins that read as hand-written WordPress code: four packages, each building only on the one below it, with each plugin shipping its own scoped copy.
 
 ## Architecture
 
-Monorepo publishing five Composer packages:
+Monorepo publishing four Composer packages:
 
 | Package | Purpose |
 | --- | --- |
 | `tiparna/framework-bootstrap` | The code a WordPress plugin runs before its autoloader. It parses on PHP 7.4, so a site below the plugin's floors gets a notice instead of a fatal error and still receives the release that fixes it. |
-| `tiparna/framework-shared` | The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project. |
 | `tiparna/framework-core` | The plugin kernel. A plugin is composed of small components that load only where they apply, on WordPress's own APIs, with the infrastructure WordPress leaves every plugin to rebuild. |
 | `tiparna/framework-settings` | Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling. |
 | `tiparna/framework-woocommerce` | The framework's settings, edit-screen and logging helpers carried onto WooCommerce's own screens and APIs, for plugins that extend WooCommerce. |
 
-The packages form a stack: core builds on bootstrap and shared, settings on core, and woocommerce on settings, and shared also installs alone. Each package's README covers installing, prefixing and using it.
+The packages form a stack: core builds on bootstrap, settings on core, and woocommerce on settings. Each package's README covers installing, prefixing and using it.
 
 ## Requirements
 

@@ -11,7 +11,7 @@ use Tiparna\Framework\Core\Scheduling\Backends\WpCronBackend;
 use Tiparna\Framework\Core\Scheduling\Recurrence;
 use Tiparna\Framework\Core\Scheduling\ScheduledHook;
 use Tiparna\Framework\Core\Scheduling\Scheduler;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\DispatchesScheduledHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;

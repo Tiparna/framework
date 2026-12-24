@@ -11,7 +11,7 @@ use Tiparna\Framework\Core\ComponentInterface;
 use Tiparna\Framework\Core\CompositeComponentInterface;
 use Tiparna\Framework\Core\ConditionalComponentInterface;
 use Tiparna\Framework\Core\PluginKernel;
-use Tiparna\Framework\Shared\Exception\LogicException;
+use Tiparna\Framework\Core\Shared\Exception\LogicException;
 use Tiparna\Framework\Tests\Fixtures\Core\GatedOutComposite;
 use Tiparna\Framework\Tests\Fixtures\Core\UnloadableComponent;
 
