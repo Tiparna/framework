@@ -28,6 +28,15 @@ final class CorePersonaTest extends TestCase {
 		self::assertSame( 'no', get_option( 'acme_pc_delete_data' ) );
 	}
 
+	// A plugin that wordpress.org updates ships without the updater.
+	public function test_a_build_without_the_updater_boots(): void {
+		$plugin  = $this->install_consumer( 'personas/core', 'acme-persona-core', array( 'vendor-prefixed/tiparna/framework-bootstrap/src/Updater.php' ) );
+		$request = $this->consumer_request( 'GET', 'index.php', $this->create_user( 'acme_pc_admin', 'administrator' ), array( 'activate' => $plugin ) );
+
+		self::assertNull( $request['died'] );
+		self::assertSame( 'succeeded', $request['records']['persona_core']['status'] );
+	}
+
 	public function test_a_consenting_uninstall_removes_the_plugin_s_options(): void {
 		update_option( 'acme_pc_greeting', 'Hello' );
 		update_option( 'acme_pc_delete_data', 'yes' );

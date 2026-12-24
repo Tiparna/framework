@@ -83,6 +83,8 @@ require_once __DIR__ . '/functions.php';
 
 The updater offers the plugin's GitHub releases through WordPress's own update screens while the plugin's `Update URI` header points at its github.com repository. It installs the release asset named after the plugin's text domain, such as `acme-persona-bootstrap.zip`. The `{text_domain}/github_updater/config` filter, named after the text domain with underscores for its dashes, such as `acme_persona_bootstrap/github_updater/config`, adjusts the updater's configuration, which its docblock in `src/Updater.php` describes. It offers only tags such as `v2.1.0` or `v2.1.0-rc.1`, whose optional suffix is `-dev`, `-alpha`, `-beta` or `-rc` in lowercase, optionally numbered, because PHP's `version_compare()` misorders other suffixes, such as `-pre`, `-patch` or `-Beta`.
 
+A plugin that wordpress.org updates ships without the updater, because the directory's rules forbid a plugin an updater of its own. Its main file leaves out the `Updater::register()` line, and its `scoper.inc.php` calls `notPath( 'src/Updater.php' )` on each finder under the `finders` key of the config before it returns the config. `load.php` then loads the other classes alone.
+
 `AdminNotice::print()` prints a notice to users who can activate plugins, as `wp_admin_notice()` prints it, so a plugin can report a problem before it boots:
 
 ```php
@@ -100,7 +102,7 @@ add_action(
 
 A plugin built on the package meets these limitations:
 
-1. If `load.php` exists but a file it requires is missing, an entry that requires it outside a `try`, as the one above does, fatals at include, while one that requires it inside a `try` can catch the failure and show a notice instead. An `uninstall.php` that requires it inside a `try` can likewise keep the plugin's data on a web request and rethrow under WP-CLI, which then keeps the files. On PHP 7.4 a failed `require` is fatal at include either way. Without `vendor-prefixed/` the updater never registers, so such an install gets no update offers.
+1. If `load.php` exists but `src/AdminNotice.php` or `src/Requirements.php` is missing, an entry that requires it outside a `try`, as the one above does, fatals at include, while one that requires it inside a `try` can catch the failure and show a notice instead. An `uninstall.php` that requires it inside a `try` can likewise keep the plugin's data on a web request and rethrow under WP-CLI, which then keeps the files. On PHP 7.4 a failed `require` is fatal at include either way. A missing `src/Updater.php` fails only where the entry calls `Updater::register()`, since `load.php` skips it. Without `vendor-prefixed/` the updater never registers, so such an install gets no update offers.
 2. Core prints its boot, requirement and migration notices, and woocommerce its notice of an unmet WooCommerce requirement, through `AdminNotice`, so a plugin that uses either without requiring `load.php` fatals when one of those notices renders.
 3. Update offers come only from WordPress's own plugin update check. The updater caches each channel's release for an hour, or for five minutes when it found none, so a new release reaches the update check, Check again included, only once that cache expires. While its wordpress.org request fails, the check offers no Update URI release, so a new release waits for a later check that succeeds. A plugin active only on sites other than the main one is never offered a release, because WordPress checks only on the main site and in the network admin.
 
