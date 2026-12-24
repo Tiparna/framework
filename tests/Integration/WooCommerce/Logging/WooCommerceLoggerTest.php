@@ -201,6 +201,19 @@ final class WooCommerceLoggerTest extends TestCase {
 		}
 	}
 
+	public function test_a_record_whose_log_handler_throws_reaches_the_error_log_with_the_failure(): void {
+		$this->handler = new class() implements \WC_Log_Handler_Interface {
+			#[\Override]
+			public function handle( $timestamp, $level, $message, $context ) {
+				throw new \UnexpectedValueException( 'The log is not writable.' );
+			}
+		};
+
+		$this->logger()->warning( 'Cache {name} is cold.', array( 'name' => 'acme' ) );
+
+		self::assertStringContainsString( '[acme.warning] Cache acme is cold.' . "\n" . 'The logger failed: UnexpectedValueException: The log is not writable. in ' . __FILE__, $this->read_error_log() );
+	}
+
 	public function test_a_record_below_error_never_reaches_the_error_log(): void {
 		update_option( 'woocommerce_logs_logging_enabled', 'no' );
 

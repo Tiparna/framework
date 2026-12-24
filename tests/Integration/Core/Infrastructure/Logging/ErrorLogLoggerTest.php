@@ -68,6 +68,16 @@ final class ErrorLogLoggerTest extends TestCase {
 		self::assertSame( array( array( 'Cache {name} is cold.', array( 'name' => 'acme' ) ) ), $received );
 	}
 
+	public function test_a_query_monitor_action_that_throws_is_logged_after_the_record(): void {
+		add_action( 'qm/warning', static fn () => throw new \UnexpectedValueException( 'The panel is broken.' ) );
+
+		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ) )->warning( 'Cache is cold.' );
+
+		$log = $this->read_error_log();
+		self::assertStringContainsString( '[acme.warning] Cache is cold.', $log );
+		self::assertStringContainsString( '[acme.warning] The logger failed: UnexpectedValueException: The panel is broken. in ' . __FILE__, $log );
+	}
+
 	#[DataProvider( 'log_messages' )]
 	public function test_a_record_interpolates_only_printable_context_values( string $message, array $context, string $expected ): void {
 		new ErrorLogLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ) )->error( $message, $context );

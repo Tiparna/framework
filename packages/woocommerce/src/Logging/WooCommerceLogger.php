@@ -11,7 +11,7 @@ use Tiparna\Framework\Core\PluginIdentity;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Writes log records to WooCommerce's log under the plugin's source, and errors that WooCommerce drops to the PHP error log.
+ * Writes log records to WooCommerce's log under the plugin's source, and to the PHP error log the errors WooCommerce drops and every record its log cannot take.
  *
  * @since   2.0.0
  * @version 2.0.0
@@ -42,7 +42,7 @@ final class WooCommerceLogger extends AbstractLogger {
 	// region INHERITED METHODS
 
 	/**
-	 * Writes a record to WooCommerce's log, and an error that WooCommerce drops to the PHP error log.
+	 * Writes a record to WooCommerce's log, or to the PHP error log when WooCommerce is absent, its logger throws or it drops an error.
 	 *
 	 * Records below the threshold are dropped, and without one, records below warning are dropped unless WP_DEBUG is on. WooCommerce then applies its own logging switch and threshold.
 	 *
@@ -64,38 +64,20 @@ final class WooCommerceLogger extends AbstractLogger {
 			return;
 		}
 
-		// WooCommerce's file handler encodes the context as JSON, which turns a Throwable into an empty object and lets a throwing jsonSerialize() escape the logger.
-		$encoded = $context;
-		foreach ( $context as $key => $value ) {
-			if ( 'exception' === $key && $value instanceof \Throwable ) {
-				$encoded[ $key ] = (string) $value;
-				continue;
-			}
-
-			try {
-				$json = wp_json_encode( $value );
-			} catch ( \Throwable ) {
-				$json = false;
-			}
-
-			if ( false === $json ) {
-				$encoded[ $key ] = \get_debug_type( $value );
-			}
-		}
-
 		$message = $this->interpolate( (string) $message, $context );
+		$failure = '';
 		if ( \function_exists( 'wc_get_logger' ) ) { // Resolved on each record, so constructing the logger never needs WooCommerce.
-			wc_get_logger()->log( $level, $message, array( 'source' => $this->identity->slug ) + $encoded );
+			try {
+				wc_get_logger()->log( $level, $message, array( 'source' => $this->identity->slug ) + $this->get_encodable_context( $context ) ); // WooCommerce's file handler encodes the context as JSON.
+				if ( $severity < self::SEVERITIES[ PsrLogLevel::ERROR ] || ( LoggingUtil::logging_is_enabled() && \WC_Log_Levels::get_level_severity( LoggingUtil::get_level_threshold() ) <= $severity ) ) {
+					return;
+				}
+			} catch ( \Throwable $exception ) { // WooCommerce runs other plugins' filters and log handlers without catching what they throw.
+				$failure = "\nThe logger failed: $exception";
+			}
 		}
 
-		if ( $severity < self::SEVERITIES[ PsrLogLevel::ERROR ] ) {
-			return;
-		}
-
-		$dropped = ! \class_exists( LoggingUtil::class ) || ! LoggingUtil::logging_is_enabled() || \WC_Log_Levels::get_level_severity( LoggingUtil::get_level_threshold() ) > $severity;
-		if ( $dropped ) {
-			\error_log( $this->format_record( $this->identity, $level, $message, $context ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Errors must stay visible when WooCommerce drops them.
-		}
+		\error_log( $this->format_record( $this->identity, $level, $message, $context ) . $failure ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- A record that WooCommerce does not take must stay visible.
 	}
 
 	// endregion
