@@ -375,6 +375,15 @@ final class SchedulerTest extends TestCase {
 		self::assertCount( 1, $this->pending_action_ids() );
 	}
 
+	public function test_ensuring_with_two_chains_on_action_scheduler_leaves_one(): void {
+		as_schedule_recurring_action( \time(), 3600, $this->hook, array(), self::GROUP );
+		as_schedule_recurring_action( \time(), 3600, $this->hook, array(), self::GROUP );
+
+		self::assertTrue( $this->make_scheduler( 'action-scheduler' )->ensure_recurring( new ScheduledHook( $this->hook ), Recurrence::from_interval( 3600 ) ) );
+
+		self::assertCount( 1, $this->pending_action_ids() );
+	}
+
 	public function test_ensuring_while_a_recurring_occurrence_runs_creates_and_clears_nothing(): void {
 		$hook = new ScheduledHook( $this->hook );
 		$this->make_scheduler( 'wp-cron' )->ensure_recurring( $hook, Recurrence::from_interval( 3600 ) );
@@ -619,6 +628,7 @@ final class SchedulerTest extends TestCase {
 		self::assertTrue( $scheduler->is_scheduled( $on_cron ) );
 		self::assertTrue( $scheduler->is_scheduled( $on_queue ) );
 		self::assertFalse( $scheduler->is_scheduled( new ScheduledHook( $this->hook ) ) );
+		self::assertFalse( $scheduler->is_scheduled( new ScheduledHook( "{$this->hook}_other", array( 'queue' ) ) ) );
 	}
 
 	public function test_is_scheduled_is_false_with_a_notice_before_action_scheduler_initializes(): void {

@@ -129,23 +129,23 @@ final class CapabilityGrantsTest extends TestCase {
 	}
 
 	public function test_a_missing_role_is_skipped_until_a_later_request_adds_it(): void {
-		$later    = $this->role( 'later' );
+		$added    = $this->role( 'added' );
 		$editor   = $this->add_role( 'editor' );
 		$declared = array(
+			$added  => array( $this->cap( 'a' ) ),
 			$editor => array( $this->cap( 'a' ) ),
-			$later  => array( $this->cap( 'a' ) ),
 		);
 
 		$this->grants( $declared )->run();
 
-		self::assertArrayNotHasKey( $later, $this->stored_roles() );
+		self::assertArrayNotHasKey( $added, $this->stored_roles() );
 		self::assertSame( array( $editor => array( $this->cap( 'a' ) ) ), $this->ledger() );
 
-		add_role( $later, 'Later' );
+		add_role( $added, 'Added' );
 		$this->next_request();
 		$this->grants( $declared )->run();
 
-		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $later ) );
+		self::assertSame( array( $this->cap( 'a' ) => true ), $this->stored_caps( $added ) );
 		self::assertSame( $declared, $this->ledger() );
 	}
 
@@ -180,8 +180,8 @@ final class CapabilityGrantsTest extends TestCase {
 		$editor   = $this->add_role( 'editor' );
 		$author   = $this->add_role( 'author' );
 		$declared = array(
-			$editor => array( $this->cap( 'a' ) ),
 			$author => array( $this->cap( 'a' ) ),
+			$editor => array( $this->cap( 'a' ) ),
 		);
 		$this->grants( $declared )->run();
 		remove_role( $author );

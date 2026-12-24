@@ -183,15 +183,29 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( self::hold( 'acme-other', 1800000000 - 600 ), $this->get_lock() );
 	}
 
-	public function test_a_failed_lock_read_stops_the_run_with_a_warning_and_nothing_escapes(): void {
+	public static function failed_lock_reads(): array {
+		return array(
+			'while-taking'     => array( true, 'Could not take the data migration lock: ' ),
+			'while-refreshing' => array( false, 'Could not refresh the data migration lock, ' ),
+		);
+	}
+
+	#[DataProvider( 'failed_lock_reads' )]
+	public function test_a_failed_lock_read_stops_the_run_with_a_warning_and_nothing_escapes( bool $held, string $warning ): void {
 		global $wpdb;
+
+		if ( $held ) {
+			$this->create_lock( \time() );
+		}
 
 		$this->fail_queries( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = '{$this->option}_lock'" );
 		$this->make_runner( array( $this->step( 1 ) ) )->run();
 
 		self::assertSame( array(), $this->ran );
 		self::assertSame( array( 'warning' ), \array_column( $this->logger->records, 0 ) );
+		self::assertStringStartsWith( $warning, $this->logger->records[0][1] );
 		self::assertInstanceOf( RuntimeException::class, $this->logger->records[0][2]['exception'] ?? null );
+		self::assertSame( $this->logger->records[0][2]['exception']->getMessage(), $this->logger->records[0][2]['error'] ?? null );
 	}
 
 	public function test_a_failed_unlock_logs_a_warning_and_leaves_the_lock_to_expire(): void {
@@ -442,6 +456,7 @@ final class MigrationRunnerTest extends TestCase {
 
 		self::assertSame( $ran, \array_column( $this->ran, 0 ) );
 		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
+		self::assertSame( array(), $this->logger->records );
 	}
 
 	public function test_a_lock_taken_over_during_a_checkpoint_stops_the_run_before_its_next_step(): void {
@@ -513,6 +528,18 @@ final class MigrationRunnerTest extends TestCase {
 			),
 			get_option( "{$this->option}_first_run" )
 		);
+	}
+
+	public function test_of_the_rows_a_run_stores_only_the_revision_is_autoloaded(): void {
+		$this->make_runner( array( $this->step( 1 ), static fn (): never => throw new \RuntimeException( 'Step two failed.' ) ) )->run();
+
+		$autoloaded = wp_load_alloptions( true );
+		foreach ( array( '_first_run', '_high_water', '_error' ) as $suffix ) {
+			self::assertNotFalse( get_option( $this->option . $suffix ) );
+			self::assertArrayNotHasKey( $this->option . $suffix, $autoloaded );
+		}
+
+		self::assertArrayHasKey( $this->option, $autoloaded );
 	}
 
 	public function test_no_first_run_is_recorded_when_a_revision_is_stored(): void {
@@ -787,17 +814,18 @@ final class MigrationRunnerTest extends TestCase {
 
 	public static function memory_limits(): array {
 		return array(
-			'past-90-percent' => array( true, 1 ),
-			'unlimited'       => array( false, 3 ),
+			'past-90-percent' => array( 0.93, 1 ),
+			'half-used'       => array( 0.5, 3 ),
+			'unlimited'       => array( null, 3 ),
 		);
 	}
 
 	#[DataProvider( 'memory_limits' )]
-	public function test_memory_past_90_percent_of_the_limit_stops_the_loop( bool $tight, int $processed ): void {
+	public function test_memory_past_90_percent_of_the_limit_stops_the_loop( ?float $used, int $processed ): void {
 		$batches = new RecordedBatches( 3 );
 		$this->make_runner( array( $batches ) )->register_hooks();
 		$previous = (string) \ini_get( 'memory_limit' );
-		\ini_set( 'memory_limit', $tight ? (string) (int) ( \memory_get_usage( true ) / 0.93 ) : '-1' );
+		\ini_set( 'memory_limit', \is_null( $used ) ? '-1' : (string) (int) ( \memory_get_usage( true ) / $used ) );
 
 		try {
 			do_action( "$this->hook_root/migration/run" );

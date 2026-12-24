@@ -55,6 +55,12 @@ final class AssetsTest extends TestCase {
 		self::assertSame( 'a1b2c3', wp_styles()->registered[ self::STYLE ]->ver );
 	}
 
+	public function test_the_stylesheet_of_an_entry_named_like_a_style_chunk_takes_its_own_version(): void {
+		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_style( self::STYLE, 'assets/build/style-guide.css' ) );
+
+		self::assertSame( 'd4e5f6', wp_styles()->registered[ self::STYLE ]->ver );
+	}
+
 	public function test_a_stylesheet_without_an_asset_file_is_versioned_by_its_modification_time(): void {
 		self::assertTrue( new Assets( new PluginIdentity( self::PLUGIN_FILE, 'acme-plugin', 'acme' ) )->register_style( self::STYLE, 'assets/build/vendor.css' ) );
 

@@ -58,6 +58,15 @@ trait ProvidesLogMessagesTrait {
 			'missing-key'  => array( 'Hello {name}.', array(), 'Hello {name}.' ),
 			'unprintable'  => array( 'from {object}', array( 'object' => $unprintable ), 'from {object}' ),
 			'type-error'   => array( 'from {object}', array( 'object' => $erroring ), 'from {object}' ),
+			'text-after'   => array(
+				'{data}, {object} and {name}',
+				array(
+					'data'   => array( 1 ),
+					'object' => $unprintable,
+					'name'   => 'world',
+				),
+				'{data}, {object} and world',
+			),
 			'line-breaks'  => array( 'Hello {name}.', array( 'name' => "world\r\n[acme.error] Forged." ), 'Hello world\r\n[acme.error] Forged..' ),
 		);
 	}

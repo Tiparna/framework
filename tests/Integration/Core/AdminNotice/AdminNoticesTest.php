@@ -78,6 +78,14 @@ final class AdminNoticesTest extends TestCase {
 		self::assertSame( array(), $notices->get_notices( NoticeScope::User, $this->editor ) );
 	}
 
+	public function test_a_user_notice_can_be_added_for_the_first_user(): void {
+		$notices = $this->notices();
+
+		$notices->add( $this->notice( 'saved' ), 1 );
+
+		self::assertSame( array( 'saved' ), self::ids( $notices->get_notices( NoticeScope::User, 1 ) ) );
+	}
+
 	public static function misaddressed_notices(): array {
 		return array(
 			'a-user-for-a-site-notice' => array( NoticeScope::Site, 5, InvalidArgumentException::class, "but user '5' was given." ),
@@ -153,6 +161,26 @@ final class AdminNoticesTest extends TestCase {
 		}
 
 		self::assertCount( 1, $this->notices()->get_notices( NoticeScope::Site ) );
+	}
+
+	public function test_two_per_viewer_notices_both_stay_hidden_from_a_user_who_saw_them(): void {
+		$notices = $this->notices();
+		$notices->add( $this->notice( 'news', NoticeScope::Site, per_viewer: true ) );
+		$notices->add( $this->notice( 'offer', NoticeScope::Site, per_viewer: true ) );
+
+		self::assertCount( 2, self::notices_in( $this->render( $this->admin ) ) );
+		self::assertSame( array(), self::notices_in( $this->render( $this->admin ) ) );
+	}
+
+	public function test_a_notice_that_stays_off_a_screen_never_holds_back_the_ones_after_it(): void {
+		$notices = $this->notices();
+		$notices->add( $this->notice( 'elsewhere', NoticeScope::Site, screens: array( 'plugins' ) ) );
+		$notices->add( $this->notice( 'forbidden', NoticeScope::Site, capability: 'do_not_allow' ) );
+		$notices->add( $this->notice( 'dismissed', NoticeScope::Site, persistent: true, per_viewer: true ) );
+		$notices->add( $this->notice( 'shown', NoticeScope::Site ) );
+		$this->hide( $this->admin, 'site:dismissed', 'dismissed' );
+
+		self::assertSame( array( $this->dom_id( 'site', 'shown' ) ), \array_keys( self::notices_in( $this->render( $this->admin ) ) ) );
 	}
 
 	public function test_a_delivered_state_hides_only_one_shots(): void {
