@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\OrderFixturesTrait;
@@ -13,6 +14,7 @@ use Tiparna\Framework\WooCommerce\EditScreen\Stores\OrderMetaStore;
 
 #[CoversClass( OrderMetaStore::class )]
 final class OrderMetaStoreTest extends TestCase {
+	use InterceptsQueriesTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
 	use OrderFixturesTrait;
@@ -118,6 +120,35 @@ final class OrderMetaStoreTest extends TestCase {
 			),
 			$store->get_values( $order->get_id(), array( "_{$this->prefix}_empty", "_{$this->prefix}_list" ) )
 		);
+	}
+
+	#[DataProvider( 'order_storages' )]
+	public function test_an_unchanged_value_counts_as_stored_and_a_failed_write_returns_an_error( string $storage ): void {
+		$this->use_order_storage( $storage );
+		$order  = $this->create_order();
+		$store  = new OrderMetaStore();
+		$values = array(
+			'123'                   => 5,
+			"_{$this->prefix}_off"  => false,
+			"_{$this->prefix}_none" => null,
+			"_{$this->prefix}_list" => array( 'red', 5 ),
+		);
+
+		self::assertTrue( $store->update_values( $order->get_id(), $values ) );
+		self::assertTrue( $store->update_values( $order->get_id(), $values ) );
+
+		$this->fail_queries( 'teal' );
+		$failed = $store->update_values( $order->get_id(), array( "_{$this->prefix}_list" => array( 'teal' ) ) );
+
+		self::assertInstanceOf( \WP_Error::class, $failed );
+		self::assertSame( 'Some of the values could not be saved. Try again.', $failed->get_error_message() );
+	}
+
+	public function test_a_deleted_order_returns_an_error(): void {
+		$stored = new OrderMetaStore()->update_values( \PHP_INT_MAX, array( "_{$this->prefix}_text" => 'new' ) );
+
+		self::assertInstanceOf( \WP_Error::class, $stored );
+		self::assertSame( 'The values were not saved, because the order no longer exists.', $stored->get_error_message() );
 	}
 
 	#[DataProvider( 'order_storages' )]

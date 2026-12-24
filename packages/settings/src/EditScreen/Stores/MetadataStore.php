@@ -58,11 +58,19 @@ final class MetadataStore implements ObjectStoreInterface {
 	 * @version 2.0.0
 	 */
 	#[\Override]
-	public function update_values( int $object_id, array $values ): void {
+	public function update_values( int $object_id, array $values ): true|\WP_Error {
 		StoredData::check_values( $values ); // The metadata API rewrites an object's public properties as it unslashes them.
+		$stored = true;
 		foreach ( $values as $key => $value ) {
-			update_metadata( $this->meta_type, $object_id, $key, wp_slash( $value ) ); // The metadata API unslashes what it is given, which would strip a value's own backslashes.
+			// The metadata API unslashes what it is given, which would strip a value's own backslashes.
+			if ( false === update_metadata( $this->meta_type, $object_id, $key, wp_slash( $value ) ) ) {
+				// It returns false for an unchanged value as well as for a failed write, and what it stores passes the key's registered sanitization.
+				$expected = sanitize_meta( $key, $value, $this->meta_type, get_object_subtype( $this->meta_type, $object_id ) );
+				$stored   = $stored && ( \is_scalar( $expected ) ? (string) $expected : $expected ) === get_metadata_raw( $this->meta_type, $object_id, $key, true );
+			}
 		}
+
+		return $stored ? true : new \WP_Error( 'not_saved', __( 'Some of the values could not be saved. Try again.', 'tiparna-framework' ) );
 	}
 
 	// endregion

@@ -9,11 +9,15 @@ use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Settings\EditScreen\Stores\MetadataStore;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\InterceptsQueriesTrait;
+use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 
 #[CoversClass( MetadataStore::class )]
 final class MetadataStoreTest extends TestCase {
 	use CreatesUsersTrait;
+	use InterceptsQueriesTrait;
+	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
 
 	protected array $post_ids = array();
@@ -126,6 +130,49 @@ final class MetadataStoreTest extends TestCase {
 			),
 			$store->get_values( $object_id, array( "_{$this->prefix}_empty", "_{$this->prefix}_list" ) )
 		);
+	}
+
+	#[DataProvider( 'meta_types' )]
+	public function test_an_unchanged_value_counts_as_stored_and_a_failed_write_returns_an_error( string $meta_type ): void {
+		$object_id = $this->create_object( $meta_type );
+		$store     = new MetadataStore( $meta_type );
+		$values    = array(
+			"_{$this->prefix}_count" => 5,
+			"_{$this->prefix}_off"   => false,
+			"_{$this->prefix}_none"  => null,
+			"_{$this->prefix}_list"  => array( 'red', 5 ),
+		);
+
+		self::assertTrue( $store->update_values( $object_id, $values ) );
+		self::assertTrue( $store->update_values( $object_id, $values ) );
+
+		$this->fail_queries( "_{$this->prefix}_list" );
+		$failed = $store->update_values(
+			$object_id,
+			array(
+				"_{$this->prefix}_list"  => array( 'teal' ),
+				"_{$this->prefix}_count" => 6,
+			)
+		);
+
+		self::assertInstanceOf( \WP_Error::class, $failed );
+		self::assertSame( 'Some of the values could not be saved. Try again.', $failed->get_error_message() );
+		self::assertSame( '6', get_metadata( $meta_type, $object_id, "_{$this->prefix}_count", true ) );
+	}
+
+	public function test_an_unchanged_value_that_its_key_s_registered_sanitization_alters_counts_as_stored(): void {
+		$object_id = $this->create_object( 'post' );
+		register_post_meta( 'post', "_{$this->prefix}_code", array( 'sanitize_callback' => static fn ( string $value ): string => \strtoupper( $value ) ) );
+
+		try {
+			$store = new MetadataStore( 'post' );
+			$store->update_values( $object_id, array( "_{$this->prefix}_code" => 'red' ) );
+
+			self::assertTrue( $store->update_values( $object_id, array( "_{$this->prefix}_code" => 'red' ) ) );
+			self::assertSame( 'RED', get_post_meta( $object_id, "_{$this->prefix}_code", true ) );
+		} finally {
+			unregister_post_meta( 'post', "_{$this->prefix}_code" );
+		}
 	}
 
 	protected function create_object( string $meta_type ): int {

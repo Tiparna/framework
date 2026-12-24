@@ -52,12 +52,14 @@ add_action(
 				}
 
 				#[\Override]
-				public function update_values( int $object_id, array $values ): void {
+				public function update_values( int $object_id, array $values ): true|\WP_Error {
 					$GLOBALS['acme_outcome']['records'][] = array( 'update_values', $object_id, $values );
 
 					$stored               = get_option( $this->option, array() );
 					$stored[ $object_id ] = array_replace( $stored[ $object_id ] ?? array(), $values );
 					update_option( $this->option, $stored );
+
+					return true;
 				}
 			};
 		}
