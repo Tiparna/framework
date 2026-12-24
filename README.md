@@ -31,16 +31,23 @@ Install the PHP and Node dependencies and start the development site on <http://
 npm run setup
 ```
 
+wp-env publishes the development site on every network interface, with fixed development credentials, so other devices on the local network can reach it.
+
 Run the manifest and changelog checks, PHPCS, PHPStan, and the Unit and Integration suites, starting the tests environment as needed:
 
 ```sh
 composer quality-check
 ```
 
-Install the browser the end-to-end suite runs in, initially and after a Playwright update that needs a new browser revision, then run the suite:
+Install the browser the end-to-end suite runs in, initially and after a Playwright update that needs a new browser revision:
 
 ```sh
 npx playwright install chromium
+```
+
+Run the end-to-end suite:
+
+```sh
 npm run test:e2e
 ```
 

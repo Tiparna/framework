@@ -15,22 +15,22 @@ trait CopiesFixturesTrait {
 		$entry = \basename( (string) $entries[0] );
 
 		self::remove_tree( $target );
-		\mkdir( $target, 0777, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Builds the copy directly.
+		\mkdir( $target, 0777, true );
 		$items = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $build, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::SELF_FIRST );
 		foreach ( $items as $item ) {
 			$path = $target . '/' . $items->getSubPathname();
-			$item->isDir() ? \mkdir( $path, 0777, true ) : \copy( $item->getPathname(), $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Builds the copy directly.
+			$item->isDir() ? \mkdir( $path, 0777, true ) : \copy( $item->getPathname(), $path );
 		}
 
 		foreach ( $remove as $relative ) {
 			self::assertFileExists( "$target/$relative" );
-			\unlink( "$target/$relative" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes a file the deploy lost.
+			\unlink( "$target/$relative" );
 		}
 
 		foreach ( $headers as $name => $value ) {
 			$contents = (string) \preg_replace( '/^( \* ' . \preg_quote( $name, '/' ) . ':\s+).*$/m', '${1}' . $value, (string) \file_get_contents( "$target/$entry" ), 1, $count );
 			self::assertSame( 1, $count, "$fixture declares no '$name' header." );
-			\file_put_contents( "$target/$entry", $contents ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Edits the copy directly.
+			\file_put_contents( "$target/$entry", $contents );
 		}
 
 		return $entry;
@@ -43,9 +43,9 @@ trait CopiesFixturesTrait {
 
 		$items = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $path, \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::CHILD_FIRST );
 		foreach ( $items as $item ) {
-			$item->isDir() ? \rmdir( $item->getPathname() ) : \unlink( $item->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes the copy directly.
+			$item->isDir() ? \rmdir( $item->getPathname() ) : \unlink( $item->getPathname() );
 		}
 
-		\rmdir( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes the copy directly.
+		\rmdir( $path );
 	}
 }

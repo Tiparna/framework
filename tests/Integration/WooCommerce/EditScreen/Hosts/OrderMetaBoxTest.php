@@ -33,19 +33,6 @@ final class OrderMetaBoxTest extends TestCase {
 		$this->id    = "{$this->prefix}_details";
 	}
 
-	public static function group_fields(): array {
-		return array(
-			'radio'              => array( array( 'type' => 'radio' ) ),
-			'checkboxes'         => array( array( 'type' => 'checkboxes' ) ),
-			'checkbox-with-desc' => array(
-				array(
-					'type' => 'checkbox',
-					'desc' => 'Enable it',
-				),
-			),
-		);
-	}
-
 	public function test_the_box_is_added_on_add_meta_boxes(): void {
 		$host = new OrderMetaBox();
 		new ObjectForm( $this->identity, $this->id, new RecordedDefinition( static fn (): array => array() ), $host, new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) )->register_hooks();

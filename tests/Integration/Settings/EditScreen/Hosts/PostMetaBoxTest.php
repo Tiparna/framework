@@ -36,19 +36,6 @@ final class PostMetaBoxTest extends TestCase {
 		$this->id     = "{$this->prefix}_details";
 	}
 
-	public static function group_fields(): array {
-		return array(
-			'radio'              => array( array( 'type' => 'radio' ) ),
-			'checkboxes'         => array( array( 'type' => 'checkboxes' ) ),
-			'checkbox-with-desc' => array(
-				array(
-					'type' => 'checkbox',
-					'desc' => 'Enable it',
-				),
-			),
-		);
-	}
-
 	public function test_an_invalid_form_id_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
 		$this->expectExceptionMessage( "Helper id 'Acme' is not a lowercase letter, after an optional underscore, followed by lowercase letters, digits, underscores and hyphens." );

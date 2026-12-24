@@ -50,6 +50,10 @@ git push origin v<version>
 
 A floor raise, of `require.php`, `extra.requires-wp` or `extra.requires-wc`, lands in one commit with every constraint, header, README block, test and lock that names the version. A WooCommerce floor raise also moves `ActionSchedulerBackend::MINIMUM_VERSION` to the Action Scheduler version WooCommerce bundles.
 
+## npm overrides
+
+Dependabot does not maintain the npm `overrides` in `package.json`. Each lifts a package past a parent whose range keeps out a security fix, and `NpmOverridesTest` fails naming one that is no longer needed.
+
 ## Filing changes
 
 - Keep one concern per pull request.

@@ -39,8 +39,8 @@ trait OrderMetaFixturesTrait {
 					"{$wpdb->prefix}wc_orders_meta",
 					array(
 						'order_id'   => $this->order_id,
-						'meta_key'   => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- A seeded row.
-						'meta_value' => 'x', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- A seeded row.
+						'meta_key'   => $key,
+						'meta_value' => 'x',
 					)
 				);
 			}
@@ -52,8 +52,8 @@ trait OrderMetaFixturesTrait {
 					"{$wpdb->prefix}woocommerce_order_itemmeta",
 					array(
 						'order_item_id' => $this->order_id,
-						'meta_key'      => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- A seeded row.
-						'meta_value'    => 'x', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- A seeded row.
+						'meta_key'      => $key,
+						'meta_value'    => 'x',
 					)
 				);
 			}

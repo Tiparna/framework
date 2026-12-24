@@ -16,6 +16,7 @@ test.describe( 'Inline scripts', () => {
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
+		await requestUtils.deleteAllPosts();
 		await requestUtils.deactivatePlugin( 'acme-end-to-end' );
 	} );
 
