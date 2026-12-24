@@ -75,7 +75,7 @@ final class ProductData implements ComponentInterface, ProductDataTabDefinitionI
 						array(
 							'type'  => 'text',
 							'id'    => self::NOTE_KEY,
-							'label' => __( 'Packing note', 'acme-consumer-a' ),
+							'title' => __( 'Packing note', 'acme-consumer-a' ),
 						),
 					),
 				),

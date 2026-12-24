@@ -145,7 +145,7 @@ final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDef
 						array(
 							'type'  => 'text',
 							'id'    => self::META_BOX,
-							'label' => __( 'Box', 'acme-persona-woocommerce' ),
+							'title' => __( 'Box', 'acme-persona-woocommerce' ),
 						),
 					),
 				),

@@ -238,8 +238,8 @@ final class ProductDataTabTest extends TestCase {
 							'checkboxes',
 							'colors',
 							array(
-								'options'     => self::COLORS,
-								'description' => 'Pick any.',
+								'options' => self::COLORS,
+								'desc'    => 'Pick any.',
 							)
 						),
 					)
@@ -268,8 +268,8 @@ final class ProductDataTabTest extends TestCase {
 							'radio',
 							'tone',
 							array(
-								'options'     => self::COLORS,
-								'description' => 'Pick one.',
+								'options' => self::COLORS,
+								'desc'    => 'Pick one.',
 							)
 						),
 					)
@@ -407,10 +407,39 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( array(), $this->errors( $spec, $product ) );
 	}
 
-	public function test_an_unlabeled_field_is_labeled_by_its_id(): void {
+	public static function types_woocommerce_draws(): array {
+		return array(
+			'text'        => array( 'text' ),
+			'textarea'    => array( 'textarea' ),
+			'checkbox'    => array( 'checkbox' ),
+			'select'      => array( 'select' ),
+			'multiselect' => array( 'multiselect' ),
+		);
+	}
+
+	#[DataProvider( 'types_woocommerce_draws' )]
+	public function test_a_field_takes_a_settings_field_s_help_texts_and_css( string $type ): void {
+		$product = $this->create_product();
+		$keys    = array(
+			'options' => self::COLORS,
+			'desc'    => 'Shown below.',
+			'css'     => 'width: 50%;',
+		);
+		$spec    = $this->spec( array( $this->group( array( $this->field( $type, 'both', array( 'desc_tip' => 'Tip.' ) + $keys ), $this->field( $type, 'tip', array( 'desc_tip' => true ) + $keys ) ) ) ) );
+
+		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
+
+		self::assertSame( array( 'Shown below. Tip.' ), self::texts( $screen, "._{$this->prefix}_both_field .description" ) );
+		self::assertNull( $screen->querySelector( "._{$this->prefix}_both_field .woocommerce-help-tip" ) );
+		self::assertSame( 'width: 50%;', $screen->querySelector( "#_{$this->prefix}_both" )?->getAttribute( 'style' ) );
+		self::assertSame( array(), self::texts( $screen, "._{$this->prefix}_tip_field .description" ) );
+		self::assertSame( 'Shown below.', $screen->querySelector( "._{$this->prefix}_tip_field .woocommerce-help-tip" )?->getAttribute( 'data-tip' ) );
+	}
+
+	public function test_an_untitled_field_is_labeled_by_its_id(): void {
 		$product = $this->create_product();
 		$field   = $this->field( 'text', 'name' );
-		unset( $field['label'] );
+		unset( $field['title'] );
 
 		$screen = self::document( $this->edit_screen( $this->spec( array( $this->group( array( $field ) ) ) ), $product->get_id() )['body'] );
 
@@ -494,7 +523,7 @@ final class ProductDataTabTest extends TestCase {
 
 	public function test_labels_and_values_are_escaped(): void {
 		$product = $this->create_product( array( "_{$this->prefix}_name" => '"><script>acme()</script>' ) );
-		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'label' => 'Name <script>acme()</script>' ) ) ) ) ) );
+		$spec    = $this->spec( array( $this->group( array( $this->field( 'text', 'name', array( 'title' => 'Name <script>acme()</script>' ) ) ) ) ) );
 
 		$screen = self::document( $this->edit_screen( $spec, $product->get_id() )['body'] );
 
@@ -622,7 +651,7 @@ final class ProductDataTabTest extends TestCase {
 							'text',
 							'note',
 							array(
-								'label'    => "Customer's <b>note</b>",
+								'title'    => "Customer's <b>note</b>",
 								'validate' => 'acme:reject',
 							)
 						),
@@ -731,7 +760,7 @@ final class ProductDataTabTest extends TestCase {
 							'type'    => 'select',
 							'id'      => "{$this->prefix}_wrwc_warranty_type",
 							'name'    => $key,
-							'label'   => 'Warranty type',
+							'title'   => 'Warranty type',
 							'options' => array(
 								'none'     => 'None',
 								'limited'  => 'Limited',
@@ -826,7 +855,7 @@ final class ProductDataTabTest extends TestCase {
 		return $keys + array(
 			'type'  => $type,
 			'id'    => "_{$this->prefix}_$name",
-			'label' => \ucfirst( $name ),
+			'title' => \ucfirst( $name ),
 		);
 	}
 
