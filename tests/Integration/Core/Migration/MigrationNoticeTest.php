@@ -86,7 +86,6 @@ final class MigrationNoticeTest extends TestCase {
 		);
 		$this->make_runner( array( $batches ) )->register_hooks();
 		do_action( "$this->hook_root/migration/run" );
-		$this->age_lock();
 		$broken = false;
 
 		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );
