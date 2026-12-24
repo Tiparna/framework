@@ -323,27 +323,13 @@ final class CachesTest extends TestCase {
 	}
 
 	#[DataProvider( 'kinds' )]
-	public function test_reads_of_a_cache_never_written_miss_without_a_write( string $kind ): void {
+	public function test_the_first_read_starts_the_generation_and_only_a_clear_changes_it( string $kind ): void {
 		$cache = $this->cache( $kind );
 
-		self::assertSame( 'Default.', $cache->get( 'key', 'Default.' ) );
-		self::assertFalse( $cache->has( 'key' ) );
-		self::assertSame( array( 'key' => 'Default.' ), $cache->getMultiple( array( 'key' ), 'Default.' ) );
-		self::assertSame( array(), $this->footprint( $kind ) );
-	}
-
-	#[DataProvider( 'kinds' )]
-	public function test_a_generation_is_started_only_by_a_first_write_or_a_clear( string $kind ): void {
-		$cache = $this->cache( $kind );
-
-		$cache->get( 'key' );
-		$cache->has( 'key' );
-		$cache->getMultiple( array( 'key' ) );
-		self::assertNull( $this->generation( $kind ) );
-
-		self::assertTrue( $cache->set( 'key', 'Value.' ) );
+		self::assertNull( $cache->get( 'key' ) );
 		$first = $this->generation( $kind );
 		self::assertNotNull( $first );
+		self::assertTrue( $cache->set( 'key', 'Value.' ) );
 		self::assertTrue( $cache->setMultiple( array( 'other' => 'Value.' ) ) );
 		self::assertSame( $first, $this->generation( $kind ) );
 		self::assertSame( 'Value.', $cache->get( 'key' ) );

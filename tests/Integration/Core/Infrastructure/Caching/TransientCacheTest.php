@@ -228,7 +228,7 @@ final class TransientCacheTest extends TestCase {
 	}
 
 	#[DataProvider( 'unusable_generations' )]
-	public function test_a_generation_option_holding_no_non_empty_string_reads_as_none_until_a_write_starts_one( mixed $stored ): void {
+	public function test_a_generation_option_holding_no_non_empty_string_reads_as_none_and_is_replaced( mixed $stored ): void {
 		update_option( "{$this->prefix}_cache_cache_generation", $stored );
 		set_transient(
 			"{$this->prefix}_cache_" . \md5( 'key' ),
@@ -246,22 +246,17 @@ final class TransientCacheTest extends TestCase {
 		self::assertSame( 'Other.', $cache->get( 'other' ) );
 	}
 
-	public function test_without_a_generation_every_read_misses_without_a_write(): void {
-		set_transient(
-			"{$this->prefix}_cache_" . \md5( 'key' ),
-			array(
-				'value'      => 'Value.',
-				'generation' => null,
-			),
-			HOUR_IN_SECONDS
-		);
-		$stored = $this->stored();
-		$cache  = $this->cache();
+	// Another request clears the cache between this one's miss and its write, and the last read is a third request's.
+	public function test_a_value_worked_out_before_another_process_clears_never_reads_as_new(): void {
+		$cache = $this->cache();
+		self::assertNull( $cache->get( 'key' ) );
+		list( $exit_code, , $errors ) = self::run_process( array( 'wp', 'option', 'update', "{$this->prefix}_cache_cache_generation", 'cleared' ), ABSPATH );
+		self::assertSame( 0, $exit_code, $errors );
 
-		self::assertSame( 'Default.', $cache->get( 'key', 'Default.' ) );
-		self::assertFalse( $cache->has( 'key' ) );
-		self::assertSame( array( 'key' => 'Default.' ), $cache->getMultiple( array( 'key' ), 'Default.' ) );
-		self::assertSame( $stored, $this->stored() );
+		$cache->set( 'key', 'Old.' );
+		wp_cache_flush_runtime();
+
+		self::assertNull( $cache->get( 'key' ) );
 	}
 
 	public function test_an_entry_from_before_the_generation_was_deleted_never_comes_back(): void {
@@ -315,10 +310,11 @@ final class TransientCacheTest extends TestCase {
 	}
 
 	// Returning the stored value from this filter makes update_option() report a failed write, as a refused database write would.
-	public function test_a_generation_that_cannot_be_stored_fails_writes_and_clears(): void {
+	public function test_a_generation_that_cannot_be_stored_misses_reads_and_fails_writes_and_clears(): void {
 		add_filter( "pre_update_option_{$this->prefix}_cache_cache_generation", static fn ( mixed $value, mixed $old_value ): mixed => $old_value, 10, 2 );
 		$cache = $this->cache();
 
+		self::assertNull( $cache->get( 'key' ) );
 		self::assertFalse( $cache->set( 'key', 'Value.' ) );
 		self::assertFalse( $cache->clear() );
 		self::assertSame( array(), $this->stored() );
