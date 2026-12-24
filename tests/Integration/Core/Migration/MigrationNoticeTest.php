@@ -77,7 +77,7 @@ final class MigrationNoticeTest extends TestCase {
 	public function test_a_failed_batch_shows_its_error_with_a_run_now_link_that_completes_the_repaired_step(): void {
 		$broken  = true;
 		$batches = new RecordedBatches(
-			2,
+			1,
 			static function () use ( &$broken ): void {
 				if ( $broken ) {
 					throw new \RuntimeException( 'The batch failed.' );

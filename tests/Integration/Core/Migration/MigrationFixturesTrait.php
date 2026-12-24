@@ -28,7 +28,7 @@ trait MigrationFixturesTrait {
 
 	#[After]
 	protected function delete_runner_options(): void {
-		foreach ( array( '', '_error', '_high_water', '_first_run', '_lock' ) as $suffix ) {
+		foreach ( array( '', '_error', '_high_water', '_first_run', '_lock', '_position' ) as $suffix ) {
 			delete_option( $this->option . $suffix );
 		}
 	}
