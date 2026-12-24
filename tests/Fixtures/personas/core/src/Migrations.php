@@ -2,6 +2,9 @@
 
 namespace Acme\PersonaCore;
 
+use Acme\PersonaCore\Migrations\GreetingMove;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\BatchedMigrationStepInterface;
+
 \defined( 'ABSPATH' ) || exit;
 
 /**
@@ -31,11 +34,12 @@ final class Migrations {
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @return  list<callable(): void>
+	 * @return  list<BatchedMigrationStepInterface|callable(): void>
 	 */
 	public static function get_steps(): array {
 		return array(
 			self::add_settings( ... ),
+			new GreetingMove(),
 		);
 	}
 

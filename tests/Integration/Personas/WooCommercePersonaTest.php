@@ -48,6 +48,21 @@ final class WooCommercePersonaTest extends TestCase {
 		}
 	}
 
+	public function test_the_order_box_saves_its_field_on_the_order_through_the_edit_screen(): void {
+		$order = wc_create_order();
+
+		try {
+			$path = "admin.php?page=wc-orders&action=edit&id={$order->get_id()}";
+			$data = self::serialize_form( $this->consumer_request( 'GET', $path, $this->admin, $this->spec )['body'], 'form#order', array( 'acme_pw[_acme_pw_box]' => 'Small' ) ) + array( 'save' => 'Update' );
+			$this->consumer_request( 'POST', $path, $this->admin, $this->spec, $data );
+			wp_cache_flush();
+
+			self::assertSame( 'Small', wc_get_order( $order->get_id() )?->get_meta( '_acme_pw_box' ) );
+		} finally {
+			$order->delete( true );
+		}
+	}
+
 	public function test_a_consenting_uninstall_removes_the_plugin_s_options_and_product_meta(): void {
 		update_option( 'acme_pw_default_box', 'Large' );
 		update_option( 'acme_pw_delete_data', 'yes' );

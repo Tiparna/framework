@@ -91,7 +91,7 @@ A plugin that wordpress.org updates ships without the updater, because the direc
 use Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\AdminNotice;
 // ...
 add_action(
-	'admin_notices',
+	'all_admin_notices',
 	static function (): void {
 		AdminNotice::print( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
 	}

@@ -65,7 +65,7 @@ final class Plugin {
 	public readonly PluginBoot $boundary;
 
 	/**
-	 * The kernel, once the composition built it, which tells which components loaded.
+	 * The kernel, once the composition built it, which tells which components their gates kept off.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0

@@ -7,12 +7,26 @@ use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\ComponentInterface;
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds the greeting shortcode, which prints the greeting the plugin's settings hold.
+ * Adds the greeting shortcode, which prints a user's own greeting, or the one the plugin's settings hold, to those who may see it.
  *
  * @since   1.0.0
  * @version 1.0.0
  */
 final class Greeting implements ComponentInterface {
+	// region FIELDS AND CONSTANTS
+
+	/**
+	 * The meta key of a user's own greeting.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @var     string
+	 */
+	public const string META_GREETING = 'acme_pc_greeting';
+
+	// endregion
+
 	// region INHERITED METHODS
 
 	/**
@@ -43,7 +57,7 @@ final class Greeting implements ComponentInterface {
 	}
 
 	/**
-	 * Returns the greeting the plugin's settings hold.
+	 * Returns the current user's own greeting, or the one the plugin's settings hold, or nothing for a user who may not see it.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -51,7 +65,12 @@ final class Greeting implements ComponentInterface {
 	 * @return  string
 	 */
 	public function render(): string {
-		return esc_html( Options::get_string( Options::GREETING ) );
+		if ( ! current_user_can( Capabilities::VIEW_GREETING ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- The plugin's own capability.
+			return '';
+		}
+
+		$own = get_user_meta( get_current_user_id(), self::META_GREETING, true );
+		return esc_html( \is_string( $own ) && '' !== $own ? $own : Options::get_string( Options::GREETING ) );
 	}
 
 	// endregion

@@ -111,7 +111,7 @@ final class Plugin {
 	protected(set) ?MigrationRunner $migrations = null;
 
 	/**
-	 * The kernel, once the composition built it, which tells which components loaded and which were gated off.
+	 * The kernel, once the composition built it, which tells which components their gates kept off.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
