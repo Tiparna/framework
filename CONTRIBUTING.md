@@ -39,6 +39,8 @@ Each package has a version of its own and is released without the others. A rele
 composer changelog:write <package>
 ```
 
+A prerelease names its version instead: `composer changelog:write <package> -- --use-version=<version>`.
+
 A change that needs something newer from the package below raises that package's constraint in the same commit, so no plugin installs the two in versions that do not fit. Release the lower package first, since the constraint resolves to a release only once its tag exists.
 
 Land the release commit on trunk and wait for its Quality and Tests runs to pass. Then sign a tag on the commit and push it, which splits it to the package's mirror as `v<version>`, where consumers' `vcs` repositories find the release:

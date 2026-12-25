@@ -1,4 +1,0 @@
-Significance: major
-Type: changed
-
-Complete rewrite. The package holds the plugin kernel and boot boundary, admin notices, asset registration, capability grants, migrations and uninstall, over its infrastructure for caching, locking, logging, scheduling and storage.
