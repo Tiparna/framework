@@ -15,7 +15,7 @@ trait UninstallFixturesTrait {
 
 	protected array $ids = array();
 
-	protected array $id_reads = array();
+	protected array $queries = array();
 
 	protected function uninstalled_plugin(): PluginIdentity {
 		return new PluginIdentity( self::PLUGIN_FILE, $this->slug, $this->prefix );
@@ -236,13 +236,12 @@ trait UninstallFixturesTrait {
 			: $this->option_exists( $name );
 	}
 
-	// The engine reads row ids under the alias id, one page per query.
-	protected function record_id_reads(): void {
+	protected function record_queries( string $part ): void {
 		add_filter(
 			'query',
-			function ( string $query ): string {
-				if ( \str_contains( $query, ' AS id, ' ) ) {
-					$this->id_reads[] = $query;
+			function ( string $query ) use ( $part ): string {
+				if ( \str_contains( $query, $part ) ) {
+					$this->queries[] = $query;
 				}
 
 				return $query;
@@ -250,9 +249,11 @@ trait UninstallFixturesTrait {
 		);
 	}
 
-	protected function assert_id_reads_paged(): void {
-		self::assertGreaterThan( 1, \count( $this->id_reads ) );
-		self::assertSame( array(), \array_values( \array_filter( $this->id_reads, static fn ( string $query ): bool => ! \str_contains( $query, 'LIMIT 1000' ) ) ) );
+	// One statement, because the WordPress API would take one query and more per row.
+	protected function insert_rows( string $table, array $row, int $count ): void {
+		global $wpdb;
+		$values = $wpdb->prepare( '( ' . \implode( ', ', \array_fill( 0, \count( $row ), '%s' ) ) . ' )', ...\array_values( $row ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One placeholder per value.
+		self::assertSame( $count, $wpdb->query( "INSERT INTO `$table` ( `" . \implode( '`, `', \array_keys( $row ) ) . '` ) VALUES ' . \implode( ', ', \array_fill( 0, $count, $values ) ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- The values are prepared above.
 	}
 
 	protected function user_meta_exists( string $key ): bool {

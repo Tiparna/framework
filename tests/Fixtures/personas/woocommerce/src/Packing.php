@@ -2,18 +2,19 @@
 
 namespace Acme\PersonaWooCommerce;
 
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectFormDefinitionInterface;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTabDefinitionInterface;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTabDefinitionInterface;
 
 \defined( 'ABSPATH' ) || exit;
 
 /**
- * Defines the plugin's packing fields: the store's default box on its settings tab, and each product's box on its product data tab.
+ * Defines the plugin's packing fields: the store's default box on its settings tab, each product's box on its product data tab, and the box an order went out in on the order's screen.
  *
  * @since   1.0.0
  * @version 1.0.0
  */
-final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {
+final class Packing implements ObjectFormDefinitionInterface, ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {
 	// region FIELDS AND CONSTANTS
 
 	/**
@@ -37,7 +38,7 @@ final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDef
 	public const string PREFIX = 'acme_pw';
 
 	/**
-	 * The meta key of each product's box.
+	 * The meta key of each product's and each order's box.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -52,11 +53,14 @@ final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDef
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @var     array{option_prefixes: list<non-empty-string>, meta: array{post: list<non-empty-string>}}
+	 * @var     array{option_prefixes: list<non-empty-string>, meta: array{post: list<non-empty-string>, order: list<non-empty-string>}}
 	 */
 	public const array FOOTPRINT = array(
 		'option_prefixes' => array( self::PREFIX . '_' ),
-		'meta'            => array( 'post' => array( self::META_BOX ) ),
+		'meta'            => array(
+			'post'  => array( self::META_BOX ),
+			'order' => array( self::META_BOX ),
+		),
 	);
 
 	// endregion
@@ -96,6 +100,27 @@ final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDef
 				'id'    => Options::DELETE_DATA,
 				'title' => __( 'Data on uninstall', 'acme-persona-woocommerce' ),
 				'desc'  => __( 'Delete the packing data when the plugin is uninstalled', 'acme-persona-woocommerce' ),
+			),
+		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 */
+	#[\Override]
+	public function get_object_form( string $form_id, int $object_id ): array {
+		return array(
+			'title'      => __( 'Packing', 'acme-persona-woocommerce' ),
+			'capability' => 'edit_shop_orders',
+			'fields'     => array(
+				array(
+					'type'  => 'text',
+					'id'    => self::META_BOX,
+					'title' => __( 'Box', 'acme-persona-woocommerce' ),
+				),
 			),
 		);
 	}

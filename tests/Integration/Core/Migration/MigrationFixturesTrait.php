@@ -28,16 +28,12 @@ trait MigrationFixturesTrait {
 
 	#[After]
 	protected function delete_runner_options(): void {
-		foreach ( array( '', '_error', '_high_water', '_first_run', '_lock' ) as $suffix ) {
+		foreach ( array( '', '_error', '_high_water', '_first_run', '_lock', '_position' ) as $suffix ) {
 			delete_option( $this->option . $suffix );
 		}
 	}
 
 	protected function get_lock(): mixed {
 		return OptionRows::get( "{$this->option}_lock" )?->value;
-	}
-
-	protected function age_lock(): void {
-		update_option( "{$this->option}_lock", array( 'time' => \time() - 601 ) + $this->get_lock(), false );
 	}
 }

@@ -8,9 +8,9 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: acme-consumer-a\n"
 
-#. translators: %s: The plugin's name.
-msgid "%s could not finish starting, so its features may be unavailable. The error has been logged."
-msgstr "%s konnte nicht vollständig starten, daher sind seine Funktionen möglicherweise nicht verfügbar. Der Fehler wurde protokolliert."
+#. translators: 1: The plugin's name. 2: The error message, without the period that ends it.
+msgid "%1$s could not finish starting, so its features may be unavailable. Error: %2$s. The error has been logged."
+msgstr "%1$s konnte nicht vollständig starten, daher sind seine Funktionen möglicherweise nicht verfügbar. Fehler: %2$s. Der Fehler wurde protokolliert."
 
 #. translators: 1: The plugin's name. 2: The lowest WooCommerce version the plugin runs on.
 msgid "%1$s needs WooCommerce %2$s or later, so its features stay off until WooCommerce is updated."

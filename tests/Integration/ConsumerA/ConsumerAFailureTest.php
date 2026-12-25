@@ -13,12 +13,10 @@ final class ConsumerAFailureTest extends TestCase {
 	use CreatesUsersTrait;
 	use InstallsConsumersTrait;
 
-	protected const string FAILURE_NOTICE = 'Acme Consumer A could not finish starting, so its features may be unavailable. The error has been logged.';
-
 	public static function locales(): array {
 		return array(
-			'english' => array( 'en_US', self::FAILURE_NOTICE ),
-			'german'  => array( 'de_DE', 'Acme Consumer A konnte nicht vollständig starten, daher sind seine Funktionen möglicherweise nicht verfügbar. Der Fehler wurde protokolliert.' ),
+			'english' => array( 'en_US', 'Acme Consumer A could not finish starting, so its features may be unavailable. Error: The fault injector failed its construction. The error has been logged.' ),
+			'german'  => array( 'de_DE', 'Acme Consumer A konnte nicht vollständig starten, daher sind seine Funktionen möglicherweise nicht verfügbar. Fehler: The fault injector failed its construction. Der Fehler wurde protokolliert.' ),
 		);
 	}
 
@@ -57,7 +55,7 @@ final class ConsumerAFailureTest extends TestCase {
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
-		self::assertStringContainsString( self::FAILURE_NOTICE, $request['body'] );
+		self::assertStringContainsString( 'Acme Consumer A could not finish starting, so its features may be unavailable. Error: The fault injector failed its hook registration. The error has been logged.', $request['body'] );
 		self::assertSame( 'failed', $request['records']['consumer_a']['status'] );
 		self::assertSame( 0, $request['records']['consumer_a']['boot_succeeded'] );
 		self::assertSame( array( 'do_not_allow' ), $request['records']['export_caps'] );
@@ -69,7 +67,7 @@ final class ConsumerAFailureTest extends TestCase {
 
 		self::assertNull( $request['died'] );
 		self::assertStringContainsString( 'id="wpfooter"', $request['body'] );
-		self::assertStringContainsString( self::FAILURE_NOTICE, $request['body'] );
+		self::assertStringContainsString( 'Acme Consumer A could not finish starting, so its features may be unavailable. Error: Class &#39;Acme\ConsumerA\Exports&#39; does not implement ComponentInterface. The error has been logged.', $request['body'] );
 		self::assertSame( 'failed', $request['records']['consumer_a']['status'] );
 	}
 }

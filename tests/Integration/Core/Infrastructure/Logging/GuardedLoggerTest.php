@@ -31,19 +31,26 @@ final class GuardedLoggerTest extends TestCase {
 	}
 
 	public function test_a_record_whose_logger_throws_reaches_the_error_log_raw_with_its_context_as_json_and_the_logging_failure(): void {
-		$exception = new \RuntimeException( 'Cache is cold.' );
-		$failure   = new \UnexpectedValueException( 'The log is not writable.' );
+		$exception   = new \RuntimeException( 'Cache is cold.' );
+		$failure     = new \UnexpectedValueException( 'The log is not writable.' );
+		$unencodable = new class() implements \JsonSerializable {
+			#[\Override]
+			public function jsonSerialize(): mixed {
+				throw new \LogicException( 'Not encodable.' );
+			}
+		};
 
 		new GuardedLogger( new PluginIdentity( __FILE__, 'acme', 'acme' ), new ThrowingLogger( $failure ) )->error(
 			'Warm-up of {name} failed.',
 			array(
 				'name'      => 'acme',
+				'gateway'   => $unencodable,
 				'exception' => $exception,
 			)
 		);
 
 		$log = $this->read_error_log();
-		self::assertStringContainsString( '[acme.error] Warm-up of {name} failed. {"name":"acme"}' . "\n" . 'RuntimeException: Cache is cold. in ' . __FILE__ . ':' . $exception->getLine(), $log );
+		self::assertStringContainsString( '[acme.error] Warm-up of {name} failed. {"name":"acme","gateway":"JsonSerializable@anonymous"}' . "\n" . 'RuntimeException: Cache is cold. in ' . __FILE__ . ':' . $exception->getLine(), $log );
 		self::assertStringContainsString( 'The logger failed: UnexpectedValueException: The log is not writable. in ' . __FILE__ . ':' . $failure->getLine(), $log );
 	}
 

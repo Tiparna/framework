@@ -88,7 +88,7 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 	protected function get_severity( mixed $level ): int {
 		if ( ! \is_string( $level ) || ! \array_key_exists( $level, self::SEVERITIES ) ) {
 			$shown = \is_string( $level ) ? $level : \get_debug_type( $level );
-			throw new PsrInvalidArgumentException( "Log level '$shown' is not a PSR-3 level." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new PsrInvalidArgumentException( "Log level '$shown' is not a PSR-3 level." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		return self::SEVERITIES[ $level ];
@@ -135,6 +135,39 @@ abstract class AbstractLogger extends PsrAbstractLogger {
 		}
 
 		return \strtr( $message, $replacements );
+	}
+
+	/**
+	 * Returns the context with each value that JSON cannot encode replaced by the name of its type, and a Throwable under the exception key by its text.
+	 *
+	 * JSON would turn a Throwable into an empty object, and a jsonSerialize() that throws would escape the logger.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @param   array<mixed> $context The record's context.
+	 *
+	 * @return  array<mixed>
+	 */
+	protected function get_encodable_context( array $context ): array {
+		foreach ( $context as $key => $value ) {
+			if ( 'exception' === $key && $value instanceof \Throwable ) {
+				$context[ $key ] = (string) $value;
+				continue;
+			}
+
+			try {
+				$json = wp_json_encode( $value );
+			} catch ( \Throwable ) {
+				$json = false;
+			}
+
+			if ( false === $json ) {
+				$context[ $key ] = \get_debug_type( $value );
+			}
+		}
+
+		return $context;
 	}
 
 	/**

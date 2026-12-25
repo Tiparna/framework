@@ -104,15 +104,15 @@ final class ObjectCacheTest extends TestCase {
 		self::assertSame( array( $seconds, $seconds ), array( self::redis()->ttl( self::redis_key( \md5( 'key' ), $this->group() ) ), self::redis()->ttl( self::redis_key( \md5( 'other' ), $this->group() ) ) ) );
 	}
 
-	public function test_reads_fire_nothing_and_only_the_first_write_starts_the_salt(): void {
+	public function test_only_the_first_read_starts_the_salt(): void {
 		$fired = $this->record_last_changed();
 		$cache = $this->cache();
 
+		$cache->getMultiple( array( 'key' ) );
+		self::assertSame( array( array( $this->group(), false ) ), $fired->getArrayCopy() );
+
 		$cache->get( 'key' );
 		$cache->has( 'key' );
-		$cache->getMultiple( array( 'key' ) );
-		self::assertSame( array(), $fired->getArrayCopy() );
-
 		$cache->set( 'key', 'Value.' );
 		$cache->setMultiple( array( 'other' => 'Value.' ) );
 		$cache->set( 'more', 'Value.' );
@@ -129,7 +129,7 @@ final class ObjectCacheTest extends TestCase {
 	}
 
 	#[DataProvider( 'unusable_salts' )]
-	public function test_a_salt_holding_no_non_empty_string_reads_as_none_until_a_write_starts_one( mixed $stored ): void {
+	public function test_a_salt_holding_no_non_empty_string_reads_as_none_and_is_replaced( mixed $stored ): void {
 		wp_cache_set( 'last_changed', $stored, $this->group() );
 		wp_cache_set(
 			\md5( 'key' ),
@@ -216,6 +216,21 @@ final class ObjectCacheTest extends TestCase {
 		self::assertSame( $entry, wp_cache_get( \md5( 'key' ), $this->group() ) );
 	}
 
+	// Another request clears the cache between this one's miss and its write, and the last read is a third request's.
+	#[Group( 'redis' )]
+	public function test_a_value_worked_out_before_another_process_clears_never_reads_as_new(): void {
+		self::expect_redis();
+		$cache = $this->cache();
+		self::assertNull( $cache->get( 'key' ) );
+		list( $exit_code, , $errors ) = self::run_process( array( 'wp', 'cache', 'set', 'last_changed', 'cleared', $this->group() ), ABSPATH );
+		self::assertSame( 0, $exit_code, $errors );
+
+		$cache->set( 'key', 'Old.' );
+		wp_cache_flush_runtime();
+
+		self::assertNull( $cache->get( 'key' ) );
+	}
+
 	// The SQLite drop-in answers a key it read missing from memory for the rest of the request, after another process stored it.
 	public function test_a_delete_removes_an_entry_another_process_stored_after_this_one_read_it_missing(): void {
 		$cache = $this->cache();
@@ -231,7 +246,7 @@ final class ObjectCacheTest extends TestCase {
 	// Each call reads the salt and the entries from Redis, as the next request does with its runtime cache empty.
 	public static function commands(): array {
 		return array(
-			'empty-batches'             => array(
+			'empty-batches' => array(
 				false,
 				static function ( ObjectCache $cache ): void {
 					$cache->getMultiple( array() );
@@ -240,21 +255,7 @@ final class ObjectCacheTest extends TestCase {
 				},
 				array(),
 			),
-			'read-without-a-salt'       => array(
-				false,
-				static fn ( ObjectCache $cache ): mixed => $cache->get( 'key' ),
-				array(
-					'get' => 1,
-				),
-			),
-			'batch-read-without-a-salt' => array(
-				false,
-				static fn ( ObjectCache $cache ): iterable => $cache->getMultiple( array( 'key', 'other' ) ),
-				array(
-					'get' => 1,
-				),
-			),
-			'batch-read'                => array(
+			'batch-read'    => array(
 				true,
 				static fn ( ObjectCache $cache ): iterable => $cache->getMultiple( array( 'a', 'b', 'c' ) ),
 				array(
@@ -262,7 +263,7 @@ final class ObjectCacheTest extends TestCase {
 					'mget' => 1,
 				),
 			),
-			'batch-delete'              => array(
+			'batch-delete'  => array(
 				true,
 				static fn ( ObjectCache $cache ): bool => $cache->deleteMultiple( array( 'a', 'b' ) ),
 				array(

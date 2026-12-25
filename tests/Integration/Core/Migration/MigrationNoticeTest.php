@@ -77,7 +77,7 @@ final class MigrationNoticeTest extends TestCase {
 	public function test_a_failed_batch_shows_its_error_with_a_run_now_link_that_completes_the_repaired_step(): void {
 		$broken  = true;
 		$batches = new RecordedBatches(
-			2,
+			1,
 			static function () use ( &$broken ): void {
 				if ( $broken ) {
 					throw new \RuntimeException( 'The batch failed.' );
@@ -86,7 +86,6 @@ final class MigrationNoticeTest extends TestCase {
 		);
 		$this->make_runner( array( $batches ) )->register_hooks();
 		do_action( "$this->hook_root/migration/run" );
-		$this->age_lock();
 		$broken = false;
 
 		$notices = $this->render_all_admin_notices( $this->create_user( 'acme-migrations-admin', 'administrator' ) );

@@ -9,6 +9,7 @@ use Psr\Clock\ClockInterface as PsrClockInterface;
 use Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Tiparna\Framework\Core\Infrastructure\Scheduling\Scheduler;
 use Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
+use Tiparna\Framework\Core\Migration\BatchedMigrationStepInterface;
 use Tiparna\Framework\Core\Migration\MigrationRunner;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
@@ -232,8 +233,9 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertStringStartsWith( "Could not read option '{$this->option}': ", $error['message'] );
 	}
 
-	public function test_taking_over_a_lock_with_no_error_row_records_the_step_that_did_not_finish(): void {
+	public function test_taking_over_a_lock_records_the_step_that_did_not_finish_in_place_of_an_earlier_error(): void {
 		update_option( $this->option, 1 );
+		$this->create_error( \time() - 1300 );
 		$this->create_lock( \time() - 601 );
 		$seen   = null;
 		$runner = $this->make_runner(
@@ -318,7 +320,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( "Could not record data revision '1'.", $error['message'] );
 	}
 
-	public function test_a_failing_step_records_and_logs_its_error_and_keeps_the_lock(): void {
+	public function test_a_failing_step_records_and_logs_its_error_releases_the_lock_and_runs_again_after_ten_minutes(): void {
 		$clock   = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
 		$failure = new \RuntimeException( 'Step two failed.' );
 		$steps   = array(
@@ -329,9 +331,11 @@ final class MigrationRunnerTest extends TestCase {
 		);
 
 		$this->make_runner( $steps, $clock )->run();
+		self::assertNull( $this->get_lock() );
+		$clock->advance( 600 );
 		$this->make_runner( $steps, $clock )->run();
 
-		self::assertSame( array( array( 1, 0 ) ), $this->ran, 'The second request skipped while the lock held.' );
+		self::assertSame( array( array( 1, 0 ) ), $this->ran );
 		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
 		self::assertSame(
 			array(
@@ -346,7 +350,19 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertCount( 1, $this->logger->records );
 		self::assertSame( 'error', $this->logger->records[0][0] );
 		self::assertSame( $failure, $this->logger->records[0][2]['exception'] );
-		self::assertSame( 1800000000, $this->get_lock()['time'] ?? null );
+
+		$clock->advance( 1 );
+		$this->make_runner( $steps, $clock )->run();
+
+		self::assertCount( 2, $this->logger->records );
+	}
+
+	public function test_an_error_row_that_cannot_be_read_delays_no_run(): void {
+		$this->create_error( (string) \time() );
+
+		$this->make_runner( array( $this->step( 1 ) ) )->run();
+
+		self::assertSame( array( array( 1, 0 ) ), $this->ran );
 	}
 
 	public function test_a_repeated_failure_keeps_the_time_of_the_first(): void {
@@ -391,26 +407,17 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_a_run_whose_lock_is_taken_over_leaves_the_new_lock_in_place(): void {
-		$later    = new SettableClock( new \DateTimeImmutable( '@' . ( \time() + 700 ) ) );
-		$takeover = $this->make_runner(
+		$runner = $this->make_runner(
 			array(
-				static function (): void {
-					throw new \RuntimeException( 'The takeover failed and kept its lock.' );
-				},
-			),
-			$later
-		);
-		$runner   = $this->make_runner(
-			array(
-				static function () use ( $takeover ): void {
-					$takeover->run();
+				function (): void {
+					update_option( "{$this->option}_lock", self::hold( 'acme-other', \time() ), false ); // Stands in for another run taking the lock over.
 				},
 			)
 		);
 
 		$runner->run();
 
-		self::assertSame( $later->now->getTimestamp(), $this->get_lock()['time'] ?? null );
+		self::assertSame( 'acme-other', $this->get_lock()['owner'] ?? null );
 		self::assertSame( 0, MigrationRunner::get_revision( $this->option ) );
 	}
 
@@ -503,11 +510,12 @@ final class MigrationRunnerTest extends TestCase {
 				}
 			},
 		);
-		$this->make_runner( $steps )->run();
+		$clock = new SettableClock( new \DateTimeImmutable( '@1800000000' ) );
+		$this->make_runner( $steps, $clock )->run();
 		$fail = false;
-		$this->age_lock();
+		$clock->advance( 601 );
 
-		$this->make_runner( $steps )->run();
+		$this->make_runner( $steps, $clock )->run();
 
 		self::assertFalse( get_option( "{$this->option}_error" ) );
 		self::assertNull( $this->get_lock() );
@@ -531,10 +539,12 @@ final class MigrationRunnerTest extends TestCase {
 	}
 
 	public function test_of_the_rows_a_run_stores_only_the_revision_is_autoloaded(): void {
-		$this->make_runner( array( $this->step( 1 ), static fn (): never => throw new \RuntimeException( 'Step two failed.' ) ) )->run();
+		$batches = new RecordedBatches( 3, static fn ( int $processed ): bool => 2 > $processed || throw new \RuntimeException( 'The second batch failed.' ) );
+		$this->make_runner( array( $this->step( 1 ), $batches ) )->register_hooks();
+		do_action( "$this->hook_root/migration/run" );
 
 		$autoloaded = wp_load_alloptions( true );
-		foreach ( array( '_first_run', '_high_water', '_error' ) as $suffix ) {
+		foreach ( array( '_first_run', '_high_water', '_error', '_position' ) as $suffix ) {
 			self::assertNotFalse( get_option( $this->option . $suffix ) );
 			self::assertArrayNotHasKey( $this->option . $suffix, $autoloaded );
 		}
@@ -693,6 +703,69 @@ final class MigrationRunnerTest extends TestCase {
 		}
 
 		self::assertSame( array( array( 2, 0 ), array( 4, 0 ), array( 5, 1 ) ), $revisions );
+		self::assertSame( array( 0, 1, 2, 3, 4 ), $batches->last_ids );
+	}
+
+	public function test_a_batch_starts_from_the_id_the_last_one_returned_even_the_same_or_a_lower_one(): void {
+		$step = new class() implements BatchedMigrationStepInterface {
+			public array $last_ids = array();
+
+			protected array $next_ids = array( 0, 40, 40, 7, null );
+
+			#[\Override]
+			public function process_batch( int $last_id ): ?int {
+				$this->last_ids[] = $last_id;
+				return \array_shift( $this->next_ids );
+			}
+		};
+		$this->make_runner( array( $step ) )->register_hooks();
+
+		do_action( "$this->hook_root/migration/run" );
+
+		self::assertSame( array( 0, 0, 40, 40, 7 ), $step->last_ids );
+		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
+		self::assertFalse( get_option( "{$this->option}_position" ) );
+	}
+
+	public static function positions_of_no_use(): array {
+		$valid = array(
+			'v'        => 1,
+			'revision' => 1,
+			'last_id'  => 40,
+		);
+		return array(
+			'another-step'  => array( array( 'revision' => 0 ) + $valid ),
+			'later-version' => array( array( 'v' => 2 ) + $valid ),
+			'string-id'     => array( array( 'last_id' => '40' ) + $valid ),
+		);
+	}
+
+	#[DataProvider( 'positions_of_no_use' )]
+	public function test_a_batched_step_starts_from_0_over_a_position_that_is_not_its_own_or_is_malformed( array $position ): void {
+		$batches = new RecordedBatches( 2 );
+		$this->make_runner( array( $this->step( 1 ), $batches ) )->register_hooks();
+		update_option( $this->option, 1 );
+		update_option( "{$this->option}_position", $position, false );
+
+		do_action( "$this->hook_root/migration/run" );
+
+		self::assertSame( array( 0, 1 ), $batches->last_ids );
+	}
+
+	public function test_a_batched_step_that_runs_again_after_a_rollback_starts_from_0(): void {
+		$clock   = new SettableClock( new \DateTimeImmutable( '@' . \time() ) );
+		$batches = new RecordedBatches( 5, static fn () => $clock->advance( 10 ) );
+		$steps   = array( $this->step( 1 ), $this->step( 2 ), $batches );
+
+		$this->make_runner( $steps, $clock )->register_hooks();
+		do_action( "$this->hook_root/migration/run" );
+		$this->make_runner( array( $this->step( 1 ) ), $clock )->run();
+		remove_all_actions( "$this->hook_root/migration/run" );
+		$this->make_runner( $steps, $clock )->register_hooks();
+		do_action( "$this->hook_root/migration/run" );
+
+		self::assertSame( array( 1, 2, 2 ), \array_column( $this->ran, 0 ) );
+		self::assertSame( array( 0, 1, 0, 1 ), $batches->last_ids );
 	}
 
 	public function test_one_deadline_covers_the_wp_loaded_pass_and_the_runner_hook_in_one_request(): void {
@@ -720,7 +793,7 @@ final class MigrationRunnerTest extends TestCase {
 		$takeover = $this->make_runner(
 			array(
 				static function (): void {
-					throw new \RuntimeException( 'The takeover keeps its lock.' );
+					throw new \RuntimeException( 'The takeover failed.' );
 				},
 			),
 			$later
@@ -731,8 +804,8 @@ final class MigrationRunnerTest extends TestCase {
 		do_action( "$this->hook_root/migration/run" );
 
 		self::assertSame( 1, $batches->processed );
-		self::assertSame( $later->now->getTimestamp(), $this->get_lock()['time'] ?? null );
-		self::assertSame( 'The takeover keeps its lock.', get_option( "{$this->option}_error" )['message'] );
+		self::assertFalse( get_option( "{$this->option}_position" ) );
+		self::assertSame( 'The takeover failed.', get_option( "{$this->option}_error" )['message'] );
 	}
 
 	public function test_a_run_that_fails_after_its_lock_was_taken_over_leaves_the_new_error(): void {
@@ -847,7 +920,7 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 0, $this->count_pending_runs() );
 	}
 
-	public function test_a_batch_that_throws_records_the_error_and_keeps_the_revision(): void {
+	public function test_a_batch_that_throws_records_the_error_keeps_the_revision_and_the_last_id_and_waits(): void {
 		$batches = new RecordedBatches(
 			5,
 			static function ( int $processed ): void {
@@ -866,24 +939,25 @@ final class MigrationRunnerTest extends TestCase {
 		self::assertSame( 1, $error['revision'] );
 		self::assertSame( 'The second batch failed.', $error['message'] );
 		self::assertSame( 1, MigrationRunner::get_revision( $this->option ) );
-		self::assertNotNull( $this->get_lock() );
+		self::assertSame(
+			array(
+				'v'        => 1,
+				'revision' => 1,
+				'last_id'  => 1,
+			),
+			get_option( "{$this->option}_position" )
+		);
+
+		do_action( "$this->hook_root/migration/run" );
+
+		self::assertSame( 2, $batches->processed );
 	}
 
 	public function test_a_successful_batch_clears_the_error_of_an_earlier_failure(): void {
 		$clock   = new SettableClock( new \DateTimeImmutable( '@' . \time() ) );
 		$batches = new RecordedBatches( 5, static fn () => $clock->advance( 30 ) );
 		$this->make_runner( array( $batches ), $clock )->register_hooks();
-		update_option(
-			"{$this->option}_error",
-			array(
-				'v'        => 1,
-				'revision' => 0,
-				'message'  => 'An earlier batch failed.',
-				'since'    => 1800000000,
-				'at'       => 1800000000,
-			),
-			false
-		);
+		$this->create_error( \time() - 601 );
 
 		do_action( "$this->hook_root/migration/run" );
 
@@ -988,6 +1062,20 @@ final class MigrationRunnerTest extends TestCase {
 
 	protected function create_lock( int $time ): void {
 		add_option( "{$this->option}_lock", self::hold( 'acme-other', $time ), '', false );
+	}
+
+	protected function create_error( int|string $at ): void {
+		update_option(
+			"{$this->option}_error",
+			array(
+				'v'        => 1,
+				'revision' => 0,
+				'message'  => 'An earlier run failed.',
+				'since'    => 1700000000,
+				'at'       => $at,
+			),
+			false
+		);
 	}
 
 	protected static function hold( string $owner, int $time ): array {

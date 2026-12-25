@@ -12,4 +12,6 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/src/AdminNotice.php';
 require_once __DIR__ . '/src/Requirements.php';
-require_once __DIR__ . '/src/Updater.php';
+if ( is_readable( __DIR__ . '/src/Updater.php' ) ) { // A plugin that wordpress.org updates leaves the updater out, because its rules forbid a plugin an updater of its own.
+	require_once __DIR__ . '/src/Updater.php';
+}

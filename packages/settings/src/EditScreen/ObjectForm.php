@@ -133,7 +133,7 @@ final class ObjectForm {
 	public function register_hooks(): void {
 		$hosted = self::$hosted[ $this->host ] ?? $this;
 		if ( $hosted !== $this ) {
-			throw new LogicException( "The host of object form '{$hosted->get_id()}' cannot also host '$this->id'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new LogicException( "The host of object form '{$hosted->get_id()}' cannot also host '$this->id'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		self::$hosted[ $this->host ] = $this;

@@ -5,6 +5,7 @@ namespace Acme\PersonaCore;
 use Acme\PersonaCore\Scoped\DI\Container;
 use Acme\PersonaCore\Scoped\Psr\Log\LoggerInterface as PsrLoggerInterface;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Capability\CapabilityGrants;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\Scheduler;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Infrastructure\Scheduling\SchedulerInterface;
@@ -56,6 +57,7 @@ final class Plugin {
 	public const array COMPONENTS = array(
 		Scheduler::class,
 		AdminNotices::class,
+		CapabilityGrants::class,
 		Greeting::class,
 	);
 
@@ -65,13 +67,15 @@ final class Plugin {
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, scheduled_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
+	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, capabilities: list<non-empty-string>, scheduled_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
 	 */
 	public const array FOOTPRINT = array(
 		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
+		'user_meta_global'          => array( 'acme_greeting' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
 		'network_options'           => array( 'acme_pc_network_notices' ),
+		'capabilities'              => array( Capabilities::VIEW_GREETING ),
 		'scheduled_hooks'           => array( 'acme_persona_core/migration/run' ),
 		'as_groups'                 => array( self::PREFIX ),
 	);
@@ -107,7 +111,7 @@ final class Plugin {
 	protected(set) ?MigrationRunner $migrations = null;
 
 	/**
-	 * The kernel, once the composition built it, which tells which components loaded.
+	 * The kernel, once the composition built it, which tells which components their gates kept off.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -219,6 +223,7 @@ final class Plugin {
 		return array(
 			PluginIdentity::class     => $this->identity,
 			PsrLoggerInterface::class => $this->logger,
+			CapabilityGrants::class   => new CapabilityGrants( $this->identity, Capabilities::GRANTS, $this->logger ),
 			Scheduler::class          => $this->scheduler,
 			SchedulerInterface::class => $this->scheduler,
 		);

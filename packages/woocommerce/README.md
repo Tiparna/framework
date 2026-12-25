@@ -67,11 +67,15 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
-The helpers need no kernel. On `plugins_loaded` at priority 15, after WooCommerce has loaded, the plugin builds its `PluginIdentity`, checks WooCommerce against the floor its entry file declares, and registers a product data tab and a settings tab:
+The helpers need no kernel. On `plugins_loaded` at priority 15, after WooCommerce has loaded, the plugin builds its `PluginIdentity`, checks WooCommerce against the floor its entry file declares, and registers a product data tab, a settings tab and a box on the order edit screen, whose rejections core's `AdminNotices` reports:
 
 ```php
 use Acme\PersonaWooCommerce\Packing;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\PluginIdentity;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\EditScreen\Hosts\OrderMetaBox;
+use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\EditScreen\Stores\OrderMetaStore;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Logging\WooCommerceLogger;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
@@ -87,8 +91,12 @@ add_action(
 			return;
 		}
 
+		$notices = new AdminNotices( $identity, new WooCommerceLogger( $identity ) );
+		$notices->register_hooks();
+
 		new ProductDataTab( $identity, Packing::PREFIX, new Packing() )->register_hooks();
 		new SettingsTab( Packing::PREFIX, new Packing() )->register_hooks();
+		new ObjectForm( $identity, Packing::PREFIX, new Packing(), new OrderMetaBox(), $notices, new OrderMetaStore() )->register_hooks();
 		add_action(
 			'woocommerce_update_options_' . Packing::PREFIX,
 			static function () use ( $identity ): void {
@@ -100,10 +108,10 @@ add_action(
 );
 ```
 
-A definition object declares both tabs' fields as data, which the helpers render, validate and save through WooCommerce's own screens:
+A definition object declares each screen's fields as data, which the helpers render, validate and save through WooCommerce's own screens. `ProductDataTab` adds its fields to a product as a whole and none to a variation:
 
 ```php
-final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {
+final class Packing implements ObjectFormDefinitionInterface, ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {
 	// ...
 
 	#[\Override]
@@ -129,6 +137,23 @@ final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDef
 				'id'    => Options::DELETE_DATA,
 				'title' => __( 'Data on uninstall', 'acme-persona-woocommerce' ),
 				'desc'  => __( 'Delete the packing data when the plugin is uninstalled', 'acme-persona-woocommerce' ),
+			),
+		);
+	}
+
+	// ...
+
+	#[\Override]
+	public function get_object_form( string $form_id, int $object_id ): array {
+		return array(
+			'title'      => __( 'Packing', 'acme-persona-woocommerce' ),
+			'capability' => 'edit_shop_orders',
+			'fields'     => array(
+				array(
+					'type'  => 'text',
+					'id'    => self::META_BOX,
+					'title' => __( 'Box', 'acme-persona-woocommerce' ),
+				),
 			),
 		);
 	}

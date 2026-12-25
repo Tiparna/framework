@@ -40,6 +40,16 @@ final class MigrationRunner implements ComponentInterface {
 	protected const int LOCK_TTL = 600;
 
 	/**
+	 * The seconds after a failure in which only the notice's Run the update now link runs the failed step again.
+	 *
+	 * @since   2.0.0
+	 * @version 2.0.0
+	 *
+	 * @var     int
+	 */
+	protected const int RETRY_DELAY = 600;
+
+	/**
 	 * The option that stores the data revision, which starts the name of every other option the runner owns.
 	 *
 	 * @since   2.0.0
@@ -50,7 +60,7 @@ final class MigrationRunner implements ComponentInterface {
 	protected string $option;
 
 	/**
-	 * The clock that the lock and the batch budget read.
+	 * The clock that the lock, the batch budget and the wait after a failure read.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -198,6 +208,8 @@ final class MigrationRunner implements ComponentInterface {
 	/**
 	 * Runs the pending steps under the lock, pausing at a batched step outside the runner's hook or before the plugin has booted, or once the request's budget is spent.
 	 *
+	 * After a failure it waits out the retry delay, so that a broken step does not run on every request, unless the notice's link asks for the run or the environment is local or development, where the step is being fixed.
+	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
@@ -209,6 +221,12 @@ final class MigrationRunner implements ComponentInterface {
 		$target = \count( $this->steps );
 		$cached = self::get_revision( $this->option );
 		if ( $cached === $target ) {
+			return;
+		}
+
+		$is_local = \in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
+		$error    = $this->get_error();
+		if ( ! \is_null( $error ) && $this->clock->now()->getTimestamp() <= $error['at'] + self::RETRY_DELAY && ! $is_local && ! doing_action( "admin_post_{$this->scheduled_hook->hook}_now" ) ) {
 			return;
 		}
 
@@ -250,7 +268,7 @@ final class MigrationRunner implements ComponentInterface {
 			// A malformed revision stops the run, because reading it as 0 would run every step again.
 			$stored = \is_null( $row ) ? 0 : \filter_var( $row->raw, \FILTER_VALIDATE_INT, \FILTER_NULL_ON_FAILURE );
 			if ( \is_null( $stored ) || $stored < 0 ) {
-				throw new RuntimeException( "The stored data revision '$row->raw' is not a non-negative integer." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+				throw new RuntimeException( "The stored data revision '$row->raw' is not a non-negative integer." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 			}
 
 			$revision = $stored;
@@ -268,7 +286,7 @@ final class MigrationRunner implements ComponentInterface {
 					)
 				);
 				$revision = $target;
-			} elseif ( LockClaim::TakenOver === $claim && \is_null( $this->get_error() ) ) {
+			} elseif ( LockClaim::TakenOver === $claim ) { // A run that ends by itself releases its lock, so the last one was killed.
 				$this->record_error( 'Step ' . ( $revision + 1 ) . ' did not finish within ' . self::LOCK_TTL / MINUTE_IN_SECONDS . ' minutes.', $revision );
 				$this->logger->warning(
 					'Data migration step {step} did not finish within {minutes} minutes, so it runs again.',
@@ -313,9 +331,17 @@ final class MigrationRunner implements ComponentInterface {
 
 				$this->deadline ??= $this->get_time() + $this->batch_time_limit;
 
-				$finished = true;
+				$position = null;
+				$last_id  = 0;
+				$next_id  = null;
 				if ( $step instanceof BatchedMigrationStepInterface ) {
-					$finished = ! $step->process_batch();
+					$position = OptionRows::get( "{$this->option}_position" );
+					$value    = $position?->value;
+					if ( \is_array( $value ) && 1 === ( $value['v'] ?? null ) && ( $value['revision'] ?? null ) === $revision && \is_int( $value['last_id'] ?? null ) ) { // A run whose lock was taken over can leave the position of an earlier step.
+						$last_id = $value['last_id'];
+					}
+
+					$next_id = $step->process_batch( $last_id );
 					if ( wp_cache_supports( 'flush_runtime' ) ) {
 						wp_cache_flush_runtime();
 					}
@@ -327,9 +353,20 @@ final class MigrationRunner implements ComponentInterface {
 					return;
 				}
 
-				if ( $finished ) {
+				if ( \is_null( $next_id ) ) {
 					$this->checkpoint( $revision + 1 );
 					++$revision;
+				} elseif ( $next_id !== $last_id ) {
+					$value = array(
+						'v'        => 1,
+						'revision' => $revision,
+						'last_id'  => $next_id,
+					);
+					if ( \is_null( $position ) ) { // A row that another run changed since the read stays as it is, and the next batch starts from it.
+						OptionRows::insert( "{$this->option}_position", $value );
+					} else {
+						OptionRows::replace( $position, $value );
+					}
 				}
 
 				if ( false !== get_option( "{$this->option}_error" ) ) { // The step or batch succeeded, so a recorded failure is no longer current.
@@ -349,9 +386,8 @@ final class MigrationRunner implements ComponentInterface {
 				)
 			);
 
-			// In production the lock stays until its hold expires, when a failing step runs again. Elsewhere the fixed step runs on the next request.
-			if ( \in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) ) {
-				$this->release_lock();
+			$this->release_lock();
+			if ( $is_local ) {
 				throw $exception;
 			}
 
@@ -443,7 +479,7 @@ final class MigrationRunner implements ComponentInterface {
 	}
 
 	/**
-	 * Records a reached revision, and the highest revision ever reached.
+	 * Records a reached revision, and the highest revision ever reached, and clears the position of the step that was running.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
@@ -455,8 +491,9 @@ final class MigrationRunner implements ComponentInterface {
 	 * @return  void
 	 */
 	protected function checkpoint( int $revision ): void {
+		delete_option( "{$this->option}_position" ); // The position goes first, so that a request killed in between makes the step start over instead of skipping records in a later run.
 		if ( ! update_option( $this->option, $revision, true ) ) {
-			throw new RuntimeException( "Could not record data revision '$revision'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Developer-facing, never rendered.
+			throw new RuntimeException( "Could not record data revision '$revision'." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Escaped where it is shown.
 		}
 
 		if ( $revision > self::get_revision( "{$this->option}_high_water" ) ) {
@@ -491,22 +528,23 @@ final class MigrationRunner implements ComponentInterface {
 	}
 
 	/**
-	 * Returns the stored error's message and the time the failure began, or null when no valid version 1 row is stored.
+	 * Returns the stored error's message, the time the failure began and the time of the last failure, or null when no valid version 1 row is stored.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @return  array{message: string, since: int}|null
+	 * @return  array{message: string, since: int, at: int}|null
 	 */
 	protected function get_error(): ?array {
 		$row = get_option( "{$this->option}_error", null );
-		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) || ! \is_string( $row['message'] ?? null ) || ! \is_int( $row['since'] ?? null ) ) {
+		if ( ! \is_array( $row ) || 1 !== ( $row['v'] ?? null ) || ! \is_string( $row['message'] ?? null ) || ! \is_int( $row['since'] ?? null ) || ! \is_int( $row['at'] ?? null ) ) {
 			return null;
 		}
 
 		return array(
 			'message' => $row['message'],
 			'since'   => $row['since'],
+			'at'      => $row['at'],
 		);
 	}
 
