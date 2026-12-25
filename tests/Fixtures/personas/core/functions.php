@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Defines the plugin's accessor, boots the plugin on plugins_loaded and unschedules its jobs on deactivation.
+ * Defines the plugin's accessor.
  *
  * @since   1.0.0
  * @version 1.0.0
@@ -11,20 +11,6 @@
 use Acme\PersonaCore\Plugin;
 
 defined( 'ABSPATH' ) || exit;
-
-add_action(
-	'plugins_loaded',
-	static function (): void {
-		acme_pc_plugin()->boot();
-	},
-	15
-);
-register_deactivation_hook(
-	ACME_PC_FILE,
-	static function (): void {
-		acme_pc_plugin()->deactivate();
-	}
-);
 
 /**
  * Returns the plugin's composition root, built on first use.

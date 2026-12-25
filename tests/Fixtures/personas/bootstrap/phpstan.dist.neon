@@ -8,7 +8,6 @@ includes:
 parameters:
 	paths:
 		- acme-persona-bootstrap.php
-		- functions.php
 	# The plugin is analyzed at its Requires PHP and Requires at least floors.
 	phpVersion: 70400
 	WPCompat:

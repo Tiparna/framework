@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's safeguards, registers its updater and, once the site meets its floors, loads its autoloader and functions, showing a notice where its bootstrap package is missing.
+ * Loads the plugin's safeguards, registers its updater and, once the site meets its floors, loads its autoloader and functions, boots it on plugins_loaded, declares its WooCommerce feature compatibility and unschedules its jobs on deactivation, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:          Acme Consumer A
  * Description:          Adds a product data tab and an order-count export to WooCommerce, built on every framework package.
@@ -59,3 +59,25 @@ if ( ! Acme\ConsumerA\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_flo
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/functions.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		acme_ca_plugin()->boot();
+	},
+	15
+);
+add_action(
+	'before_woocommerce_init',
+	static function (): void {
+		if ( class_exists( Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) { // WooCommerce fires the hook in releases older than the class, below the floor the boot checks later.
+			Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		}
+	}
+);
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		acme_ca_plugin()->deactivate();
+	}
+);

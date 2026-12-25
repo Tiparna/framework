@@ -77,8 +77,6 @@ Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\Updater::register( __FI
 if ( ! Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_floors( __FILE__ ) ) {
 	return;
 }
-
-require_once __DIR__ . '/functions.php';
 ```
 
 The updater offers the plugin's GitHub releases through WordPress's own update screens while the plugin's `Update URI` header points at its github.com repository. It installs the release asset named after the plugin's text domain, such as `acme-persona-bootstrap.zip`. The `{text_domain}/github_updater/config` filter, named after the text domain with underscores for its dashes, such as `acme_persona_bootstrap/github_updater/config`, adjusts the updater's configuration, which its docblock in `src/Updater.php` describes. It offers only tags such as `v2.1.0` or `v2.1.0-rc.1`, whose optional suffix is `-dev`, `-alpha`, `-beta` or `-rc` in lowercase, optionally numbered, because PHP's `version_compare()` misorders other suffixes, such as `-pre`, `-patch` or `-Beta`.
@@ -88,12 +86,10 @@ A plugin that wordpress.org updates ships without the updater, because the direc
 `AdminNotice::print()` prints a notice to users who can activate plugins, as `wp_admin_notice()` prints it, so a plugin can report a problem before it boots:
 
 ```php
-use Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\AdminNotice;
-// ...
 add_action(
 	'all_admin_notices',
 	static function (): void {
-		AdminNotice::print( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
+		Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\AdminNotice::print( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
 	}
 );
 ```

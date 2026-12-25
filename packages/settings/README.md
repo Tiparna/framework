@@ -61,34 +61,46 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 ## Usage
 
-An `OptionsPage` stores each field in its own option through the Settings API, and an `ObjectForm` stores each field on the edited object through a store. Both draw and sanitize their fields through `Forms`, which the woocommerce package's helpers also use. A field of a type `Forms` does not draw brings its own `render` and `validate`. The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
-
-The helpers need no kernel. On `plugins_loaded` at priority 15 the plugin builds its `PluginIdentity` from the entry file, its slug and its prefix, and registers its settings page and a form on the post edit screen whose rejections core's `AdminNotices` reports, each taking the identity, whose slug roots their filters:
+An `OptionsPage` stores each field in its own option through the Settings API, and an `ObjectForm` stores each field on the edited object through a store. Both draw and sanitize their fields through `Forms`, which the woocommerce package's helpers also use. A field of a type `Forms` does not draw brings its own `render` and `validate`. The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader once the floor check passes and boots the plugin from a static closure on `plugins_loaded` at priority 15:
 
 ```php
-use Acme\PersonaSettings\Details;
+require_once __DIR__ . '/vendor/autoload.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		( new Acme\PersonaSettings\Plugin() )->boot();
+	},
+	15
+);
+```
+
+The helpers need no kernel. The plugin's `boot()` builds its `PluginIdentity` from the entry file, its slug and its prefix, and registers its settings page and a form on the post edit screen whose rejections core's `AdminNotices` reports, each taking the identity, whose slug roots their filters:
+
+```php
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
 use Acme\PersonaSettings\Scoped\Tiparna\Framework\Settings\Option\OptionsPage;
-use Acme\PersonaSettings\Settings;
 
-defined( 'ABSPATH' ) || exit;
+// ...
 
-add_action(
-	'plugins_loaded',
-	static function (): void {
+final class Plugin {
+	// ...
+
+	public function boot(): void {
 		$identity = new PluginIdentity( ACME_PS_FILE, Settings::SLUG, Settings::PREFIX );
 		$notices  = new AdminNotices( $identity, new ErrorLogLogger( $identity ) );
 		$notices->register_hooks();
 
 		new OptionsPage( $identity, Settings::PREFIX, new Settings() )->register_hooks();
 		new ObjectForm( $identity, Settings::PREFIX . '_details', new Details(), new PostMetaBox( array( 'post' ) ), $notices )->register_hooks();
-	},
-	15
-);
+	}
+
+	// ...
+}
 ```
 
 A definition object declares the page and, apart, each tab's fields as data, so the page asks only for the fields of the tab it shows or saves. Each field is stored in the option its id names, which must start with the plugin's prefix and an underscore, since the page's capability writes it; the page leaves out any other field and reports it through `_doing_it_wrong()`. A number field is held to the `min`, `max` and `step` in its `custom_attributes`, and one with a `step` states its `min` too, from which both the browser and the save count the steps. A field's `validate` callback returns the value to store, or a `WP_Error` whose message the page shows while the stored value stays. Another plugin adds tabs through the `{root}/options_page/tabs` filter and their fields, or fields of an existing tab, through `{root}/options_page/fields`:
