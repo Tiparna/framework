@@ -20,6 +20,7 @@ use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 use Tiparna\Framework\Tests\Support\CapturesErrorLogTrait;
 
 final class ParagraphRowsHost implements ObjectFormHostInterface {
@@ -55,6 +56,7 @@ final class ObjectFormTest extends TestCase {
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
+	use RecordsDoingItWrongTrait;
 
 	protected array $post_backup;
 
@@ -121,7 +123,8 @@ final class ObjectFormTest extends TestCase {
 		self::assertSame( array( array( "{$this->prefix}_details", $this->post_id ), array( "{$this->prefix}_details", $other_id ) ), $this->definition->calls );
 	}
 
-	public function test_a_form_without_a_field_to_fill_in_does_not_show(): void {
+	public function test_a_field_without_an_id_is_dropped_with_a_notice_and_a_form_left_without_a_field_does_not_show(): void {
+		$this->record_doing_it_wrong();
 		wp_set_current_user( $this->author_id );
 		$definition = new RecordedDefinition(
 			static fn (): array => array(
@@ -137,6 +140,7 @@ final class ObjectFormTest extends TestCase {
 		);
 
 		self::assertFalse( new ObjectForm( $this->identity, "{$this->prefix}_details", $definition, new PostMetaBox( array( 'post' ) ), new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ) )->can_render( $this->post_id ) );
+		self::assertSame( array( ObjectForm::class . '::get_form' ), $this->doing_it_wrong );
 	}
 
 	public function test_a_user_editing_their_own_profile_with_the_forms_capability_stores_the_fields(): void {

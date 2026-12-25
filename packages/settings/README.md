@@ -138,7 +138,7 @@ final class Settings implements OptionsPageDefinitionInterface {
 }
 ```
 
-A form's definition object declares its fields the same way. `PostMetaBox` shows the form on the edit screens of the post types it names, `UserProfile` on the profile screens and `TermForm` on the term edit screens of the taxonomies it names. Each host stores a field under its id as the object's meta through `MetadataStore`, unless the form takes another store, whose `update_values()` returns a `WP_Error` where a value was not stored; the form shows its message to the user who saved:
+A form's definition object declares its fields the same way, and the form leaves out a field without an id and reports it through `_doing_it_wrong()`. `PostMetaBox` shows the form on the edit screens of the post types it names, `UserProfile` on the profile screens and `TermForm` on the term edit screens of the taxonomies it names. Each host stores a field under its id as the object's meta through `MetadataStore`, unless the form takes another store, whose `update_values()` returns a `WP_Error` where a value was not stored; the form shows its message to the user who saved:
 
 ```php
 final class Details implements ObjectFormDefinitionInterface {

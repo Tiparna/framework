@@ -151,7 +151,7 @@ final class ObjectForm {
 	 * @return  bool
 	 */
 	public function can_render( int $object_id ): bool {
-		return $this->can_edit( $object_id ) && array() !== \array_column( $this->get_form( $object_id )['fields'], 'id' );
+		return $this->can_edit( $object_id ) && array() !== $this->get_form( $object_id )['fields'];
 	}
 
 	/**
@@ -222,7 +222,7 @@ final class ObjectForm {
 		}
 
 		foreach ( $fields as $field ) {
-			if ( isset( $field['id'], $result['errors'][ $field['id'] ] ) ) {
+			if ( isset( $result['errors'][ $field['id'] ] ) ) {
 				$this->notices->add( new Notice( 'rejection-' . \md5( "$this->id|{$field['id']}" ), esc_html( Forms::get_rejection_message( Forms::get_title( $field ), $result['errors'][ $field['id'] ] ) ) ) );
 			}
 		}
@@ -256,7 +256,16 @@ final class ObjectForm {
 			 * @param   int         $object_id The id of the object being edited or saved.
 			 * @param   string      $form_id   The form's id.
 			 */
-			$form['fields'] = apply_filters( "{$this->identity->hook_root}/object_form/fields", $form['fields'], $object_id, $this->id );
+			$fields = apply_filters( "{$this->identity->hook_root}/object_form/fields", $form['fields'], $object_id, $this->id );
+
+			$form['fields'] = array();
+			foreach ( $fields as $field ) {
+				if ( isset( $field['id'] ) ) {
+					$form['fields'][] = $field;
+				} else {
+					_doing_it_wrong( __METHOD__, esc_html( "Object form '$this->id' leaves out a field without an id." ), '2.0.0' );
+				}
+			}
 
 			$this->forms[ $object_id ] = $form;
 		}

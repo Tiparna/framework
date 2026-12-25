@@ -108,7 +108,7 @@ add_action(
 );
 ```
 
-A definition object declares each screen's fields as data, which the helpers render, validate and save through WooCommerce's own screens. `ProductDataTab` adds its fields to a product as a whole and none to a variation:
+A definition object declares each screen's fields as data, which the helpers render, validate and save through WooCommerce's own screens. `ProductDataTab` adds its fields to a product as a whole and none to a variation, and leaves out a field without an id and reports it through `_doing_it_wrong()`:
 
 ```php
 final class Packing implements ObjectFormDefinitionInterface, ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {

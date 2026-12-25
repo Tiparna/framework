@@ -121,7 +121,7 @@ final class Fields {
 				$settings[ $index ] = $setting;
 			}
 
-			$this->owned[ $setting['id'] ?? '' ] = $setting; // is_field() has checked the id, which the Field shape leaves optional.
+			$this->owned[ $setting['id'] ] = $setting;
 		}
 
 		return $settings;

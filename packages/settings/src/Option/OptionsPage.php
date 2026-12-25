@@ -134,11 +134,9 @@ final class OptionsPage {
 		}
 
 		foreach ( $this->get_fields( $tab['slug'] ) as $field ) {
-			if ( isset( $field['id'] ) ) {
-				$this->posted[ $field['id'] ] = $field;
-				register_setting( $group, $field['id'], array( 'type' => \in_array( $field['type'], array( 'multiselect', 'checkboxes' ), true ) ? 'array' : 'string' ) );
-				add_filter( "pre_update_option_{$field['id']}", array( $this, 'sanitize_submission' ), 10, 3 );
-			}
+			$this->posted[ $field['id'] ] = $field;
+			register_setting( $group, $field['id'], array( 'type' => \in_array( $field['type'], array( 'multiselect', 'checkboxes' ), true ) ? 'array' : 'string' ) );
+			add_filter( "pre_update_option_{$field['id']}", array( $this, 'sanitize_submission' ), 10, 3 );
 		}
 
 		add_filter( "option_page_capability_$group", array( $this, 'get_capability' ) );
@@ -315,13 +313,10 @@ final class OptionsPage {
 
 			$this->fields[ $tab_slug ] = array();
 			foreach ( $fields as $field ) {
-				$id = $field['id'] ?? null;
+				$id = $field['id'] ?? '';
 				try {
-					if ( ! \is_null( $id ) ) {
-						Forms::check_helper_id( $id );
-					}
-
-					$kept = \is_null( $id ) || \str_starts_with( $id, "{$this->identity->prefix}_" );
+					Forms::check_helper_id( $id );
+					$kept = \str_starts_with( $id, "{$this->identity->prefix}_" );
 				} catch ( InvalidArgumentException ) {
 					$kept = false;
 				}
