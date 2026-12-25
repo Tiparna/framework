@@ -6,7 +6,7 @@ Report it privately through [GitHub's security advisory form](https://github.com
 
 ## Supported versions
 
-Only the latest release of the current major version receives security updates. The four packages release together under one version.
+Only the latest release of each package's current major version receives security updates.
 
 ## Scope
 

@@ -1,0 +1,4 @@
+Significance: major
+Type: changed
+
+Complete rewrite. The package holds the floor gate, the GitHub updater and the status-notice printer, which a plugin loads by path before its autoloader.

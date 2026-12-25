@@ -12,7 +12,7 @@ framework/
 │   ├── settings/           # options pages and edit-screen forms
 │   └── woocommerce/        # WooCommerce settings tabs, product data tabs, order meta and logging
 ├── tests/                  # the suites, fixture plugins, personas and scripts its README describes
-├── changelog/              # the fragments composer changelog:add stages for CHANGELOG.md
+├── changelog/              # the fragments composer changelog:add stages for each package's CHANGELOG.md
 ├── .github/workflows/      # CI: lint and static analysis, the tests on every pull request, the nightly lanes, audits and the split to the mirrors
 └── .wp-env*.json           # the wp-env environments
 ```

@@ -11,7 +11,7 @@
 
 ## Checklist
 
-- [ ] Changelog fragment added (`composer changelog:add`)
+- [ ] Changelog fragment added to each affected package (`composer changelog:add <package>`)
 - [ ] Tests added or updated
 - [ ] `composer quality-check` passes locally
 - [ ] Breaking changes are explicitly justified below

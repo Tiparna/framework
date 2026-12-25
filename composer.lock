@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "00a78008aa317ba0a16cc23e0f880402",
+    "content-hash": "f82db5cd0c2e960861028e1b75ba4314",
     "packages": [
         {
             "name": "psr/clock",
@@ -218,7 +218,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/bootstrap",
-                "reference": "c29c3f487792dff72681996d6cb24eda12ad599e"
+                "reference": "80b7bffdd52490fbe841d2140f7f3b4bca337039"
             },
             "require": {
                 "php": ">=7.4"
@@ -227,6 +227,9 @@
             "extra": {
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
+                },
+                "changelogger": {
+                    "changes-dir": "../../changelog/bootstrap"
                 },
                 "requires-wp": "5.8"
             },
@@ -246,7 +249,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "900b9cef5496eda200439417d6c1ebca4ebcdc7b"
+                "reference": "79ab65c5573bd811ca8569b687513e407134c410"
             },
             "require": {
                 "ext-filter": "*",
@@ -261,6 +264,9 @@
             "extra": {
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
+                },
+                "changelogger": {
+                    "changes-dir": "../../changelog/core"
                 },
                 "requires-wp": "7.2",
                 "scoping-text-domain": "tiparna-framework"
@@ -286,7 +292,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/settings",
-                "reference": "a1d864486783dabf082220c6ede3b66aa1c7146c"
+                "reference": "e584d1aa2d68fd3ff55d01cb7329b1fc87f7c233"
             },
             "require": {
                 "php": ">=8.5",
@@ -296,6 +302,9 @@
             "extra": {
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
+                },
+                "changelogger": {
+                    "changes-dir": "../../changelog/settings"
                 },
                 "requires-wp": "7.2",
                 "scoping-text-domain": "tiparna-framework"
@@ -321,7 +330,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/woocommerce",
-                "reference": "4fad21c1589ca68a2fd6ae33c839c06ae325ab1c"
+                "reference": "f9abc2b78c9cf045abf1927ecac23d7a97e8aec2"
             },
             "require": {
                 "php": ">=8.5",
@@ -331,6 +340,9 @@
             "extra": {
                 "branch-alias": {
                     "dev-trunk": "2.x-dev"
+                },
+                "changelogger": {
+                    "changes-dir": "../../changelog/woocommerce"
                 },
                 "requires-wp": "7.2",
                 "requires-wc": "11.4",

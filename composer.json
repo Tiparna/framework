@@ -232,9 +232,9 @@
 			"@test"
 		],
 
-		"changelog:add": "@php vendor/bin/changelogger add",
-		"changelog:validate": "@php vendor/bin/changelogger validate",
-		"changelog:write": "@php vendor/bin/changelogger write"
+		"changelog:add": "sh -c 'cd \"packages/$0\" && ../../vendor/bin/changelogger add \"$@\"'",
+		"changelog:validate": "for package in packages/*/; do (cd \"$package\" && ../../vendor/bin/changelogger validate) || exit 1; done",
+		"changelog:write": "sh -c 'cd \"packages/$0\" && ../../vendor/bin/changelogger write \"$@\"'"
 	},
 
 	"extra": {
@@ -250,20 +250,6 @@
 				"swissspidy/phpstan-no-private",
 				"szepeviktor/phpstan-wordpress"
 			]
-		},
-		"changelogger": {
-			"versioning": "semver",
-			"changelog": "CHANGELOG.md",
-			"changes-dir": "changelog",
-			"default-type": "changed",
-			"types": {
-				"added": "Added",
-				"changed": "Changed",
-				"deprecated": "Deprecated",
-				"removed": "Removed",
-				"fixed": "Fixed",
-				"security": "Security"
-			}
 		}
 	},
 
