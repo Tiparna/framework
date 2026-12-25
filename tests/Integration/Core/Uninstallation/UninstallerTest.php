@@ -65,6 +65,7 @@ final class UninstallerTest extends TestCase {
 			'a-prefix-read'                        => array( static fn ( \wpdb $wpdb, string $prefix ): string => 'SELECT DISTINCT CAST( `option_name`', '_cache_', static fn ( self $test ): bool => $test->option_exists( "{$test->prefix}_cache_a" ) ),
 			'a-post-type-read'                     => array( static fn ( \wpdb $wpdb, string $prefix ): string => "AS value FROM `$wpdb->posts`", '_type', static fn ( self $test ): bool => array() !== $test->get_posts_of_type( "{$test->prefix}_type" ) ),
 			'a-network-option'                     => array( static fn ( \wpdb $wpdb, string $prefix ): string => "DELETE FROM `$wpdb->options` WHERE `option_name` = '{$prefix}_network_settings'", '_network_settings', static fn ( self $test ): bool => $test->network_option_exists( "{$test->prefix}_network_settings" ) ),
+			'a-role-write'                         => array( static fn ( \wpdb $wpdb, string $prefix ): string => "WHERE `option_name` = '{$wpdb->get_blog_prefix()}user_roles'", ' of role administrator', static fn ( self $test ): bool => $test->role_has( 'administrator', "manage_$test->prefix" ) ),
 			'an-option-delete-with-prefix-consent' => array( static fn ( \wpdb $wpdb, string $prefix ): string => "DELETE FROM `$wpdb->options` WHERE `option_name` = '{$prefix}_settings'", '_settings', static fn ( self $test ): bool => $test->option_exists( "{$test->prefix}_settings" ), '_cache_remove_data' ),
 		);
 	}
@@ -234,6 +235,8 @@ final class UninstallerTest extends TestCase {
 			array(
 				'options'         => array( '', '0', 7, null, array( "{$this->prefix}_cache_a" ), "{$this->prefix}_settings" ),
 				'option_prefixes' => array( '', '0' ),
+				'meta'            => array( 'post' => array( '', 7, "{$this->prefix}_flag" ) ),
+				'meta_prefixes'   => array( 'post' => array( '', '0' ) ),
 				'tables'          => "{$this->prefix}_log",
 			),
 			array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
@@ -241,6 +244,7 @@ final class UninstallerTest extends TestCase {
 
 		self::assertFalse( $this->option_exists( "{$this->prefix}_settings" ) );
 		self::assertTrue( $this->option_exists( "{$this->prefix}_cache_a" ) );
+		self::assertFalse( $this->meta_exists( 'post', "{$this->prefix}_flag" ) );
 		self::assertTrue( $this->table_exists( "{$this->prefix}_log" ) );
 		$this->assert_foreign_rows_kept();
 	}
@@ -272,6 +276,28 @@ final class UninstallerTest extends TestCase {
 		self::assertFalse( $this->meta_exists( 'post', "{$this->prefix}_post_a" ) );
 		self::assertTrue( $this->user_meta_exists( "{$this->prefix}_global_state" ) );
 		self::assertTrue( $this->user_meta_exists( "{$this->prefix}_global_a" ) );
+	}
+
+	public function test_a_meta_type_whose_own_table_is_missing_is_cleaned_without_a_failure(): void {
+		$this->seed_footprint();
+		update_option( "{$this->prefix}_remove_data", 'yes' );
+
+		Uninstaller::run(
+			$this->uninstalled_plugin(),
+			array( 'meta' => array( 'acme' => array( "{$this->prefix}_flag" ) ) ),
+			array(
+				'consent'    => array( 'option' => "{$this->prefix}_remove_data" ),
+				'meta_types' => array(
+					'acme' => array(
+						'meta_type'   => 'post',
+						'meta_tables' => array( "{$this->prefix}_missing" ),
+					),
+				),
+			)
+		);
+
+		self::assertFalse( $this->meta_exists( 'post', "{$this->prefix}_flag" ) );
+		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
 
 	public function test_a_job_wordpress_refuses_to_unschedule_is_logged_without_holding_the_uninstall_back(): void {

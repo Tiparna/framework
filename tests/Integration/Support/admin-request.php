@@ -15,6 +15,13 @@ $acme_outcome = array(
 	'records'  => array(),
 );
 
+// Infection swaps a source file in the test's process alone, so without this a request would run the file as it is.
+if ( array() !== $acme_request['mutant'] ) {
+	require_once dirname( __DIR__, 3 ) . '/vendor/infection/include-interceptor/src/IncludeInterceptor.php';
+	Infection\StreamWrapper\IncludeInterceptor::intercept( ...$acme_request['mutant'] );
+	Infection\StreamWrapper\IncludeInterceptor::enable();
+}
+
 register_shutdown_function(
 	static function () use ( &$acme_outcome, $acme_request ): void {
 		$fatal = error_get_last();

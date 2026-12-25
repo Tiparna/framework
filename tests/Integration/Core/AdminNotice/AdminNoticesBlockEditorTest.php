@@ -98,6 +98,21 @@ final class AdminNoticesBlockEditorTest extends TestCase {
 		);
 	}
 
+	public function test_only_a_link_with_an_address_and_a_text_becomes_an_action_labeled_by_its_whole_text(): void {
+		$this->notices()->add( $this->notice( 'saved', message: 'Read <a href="https://example.org/">the <strong>guide</strong></a>, <a id="note">the note</a>, <a href="">the draft</a> and <a href="https://example.org/icon"> </a>.' ), $this->admin );
+		wp_set_current_user( $this->admin );
+
+		self::assertSame(
+			array(
+				array(
+					'label' => 'the guide',
+					'url'   => 'https://example.org/',
+				),
+			),
+			$this->deliver()->get_data()[0]['actions']
+		);
+	}
+
 	public function test_a_delivered_message_s_paragraphs_and_list_items_stay_apart(): void {
 		$this->notices()->add( $this->notice( 'saved', message: '<p>Saved.</p><p>Check:</p><ul><li>Box</li><li>Weight</li></ul>' ), $this->admin );
 		wp_set_current_user( $this->admin );
@@ -163,9 +178,9 @@ final class AdminNoticesBlockEditorTest extends TestCase {
 
 	protected function add_every_kind(): void {
 		$notices = $this->notices();
+		$notices->add( $this->notice( 'scoped', screens: array( 'post' ) ), $this->admin );
 		$notices->add( $this->notice( 'saved', message: 'Saved <b>it</b>.' ), $this->admin );
 		$notices->add( $this->notice( 'pinned', type: NoticeType::Warning, dismissible: false ), $this->admin );
-		$notices->add( $this->notice( 'scoped', screens: array( 'post' ) ), $this->admin );
 		$notices->add( $this->notice( 'migrated', NoticeScope::Site, type: NoticeType::Success ) );
 		$notices->add( $this->notice( 'news', NoticeScope::Site, per_viewer: true ) );
 		$notices->add( $this->notice( 'setup', NoticeScope::Site, persistent: true ) );

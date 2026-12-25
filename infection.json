@@ -1,0 +1,22 @@
+{
+	"$schema": "vendor/infection/infection/resources/schema.json",
+	"source": {
+		"directories": [
+			"packages/bootstrap/src",
+			"packages/core/src",
+			"packages/settings/src",
+			"packages/shared/src",
+			"packages/woocommerce/src"
+		]
+	},
+	"bootstrap": "tests/Unit/bootstrap.php",
+	"phpUnit": {
+		"configDir": "tests/Unit"
+	},
+	"testFrameworkExtraArgs": "--disable-coverage-targeting",
+	"logs": {
+		"text": "tests/.cache/infection/unit/infection.log",
+		"html": "tests/.cache/infection/unit/infection.html",
+		"summary": "tests/.cache/infection/unit/summary.log"
+	}
+}

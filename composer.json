@@ -35,6 +35,7 @@
 	"require-dev": {
 		"automattic/jetpack-changelogger": "^7",
 		"composer/semver": "^3.4",
+		"infection/infection": "^0.35",
 		"johnpbloch/wordpress-core": "^7.2",
 		"nikic/php-parser": "^5",
 		"php-di/php-di": "^7.1.1",
@@ -129,6 +130,10 @@
 			"@test:integration"
 		],
 		"test:unit": "@php vendor/bin/phpunit --testsuite=Unit",
+		"test:unit:mutation": [
+			"Composer\\Config::disableProcessTimeout",
+			"@php vendor/bin/infection --threads=max --show-mutations=0"
+		],
 		"test:integration": [
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
@@ -141,6 +146,13 @@
 			"@fixtures:build",
 			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --exclude-group=without-woocommerce ${OBJECT_CACHE_EXCLUSIONS:---exclude-group=redis} --exclude-group=local-environment",
 			"node_modules/.bin/wp-env --config ${WP_ENV_CONFIG_FILE:-.wp-env.tests.json} run cli --env-cwd=wp-content/mu-plugins/framework env WP_ENVIRONMENT_TYPE=local vendor/bin/phpunit --testsuite=Integration --group=local-environment"
+		],
+		"test:integration:mutation": [
+			"Composer\\Config::disableProcessTimeout",
+			"@putenv CI=1",
+			"npm --prefix=. run wp-env:tests:start -- --xdebug=coverage",
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework tests/bin/copy-databases.sh",
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework php -d memory_limit=-1 vendor/bin/infection --configuration=infection.integration.json --threads=max --show-mutations=0"
 		],
 		"test:integration:multisite": [
 			"Composer\\Config::disableProcessTimeout",
@@ -265,6 +277,7 @@
 		"allow-plugins": {
 			"composer/installers": true,
 			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"infection/extension-installer": true,
 			"phpstan/extension-installer": true
 		},
 		"sort-packages": true

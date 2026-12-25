@@ -39,6 +39,14 @@ final class FormsSanitizeNumberTest extends TestCase {
 				'5',
 				'5',
 			),
+			'whole-step-from-a-negative-min'   => array(
+				array(
+					'min'  => -1,
+					'step' => 3,
+				),
+				'2',
+				'2',
+			),
 			'whole-step-from-zero'             => array( array( 'step' => 5 ), '-10', '-10' ),
 			'whole-step-stores-integer-text'   => array( array( 'step' => '1' ), '4.000', '4' ),
 			'whole-step-from-an-int'           => array( array( 'step' => 1 ), 7, '7' ),
@@ -87,6 +95,15 @@ final class FormsSanitizeNumberTest extends TestCase {
 			'off-the-step-a-zero-step-means'  => array( array( 'step' => '0' ), '4.5', 'number_off_step', 'Enter a number in steps of 1 from 0.' ),
 			'beyond-the-integer-range'        => array( array( 'step' => 1 ), '1e19', 'invalid_number', 'Enter a number, such as 12 or 3.5.' ),
 			'beyond-the-range-at-its-decimal' => array( array( 'step' => '0.01' ), '100000000000000000', 'invalid_number', 'Enter a number, such as 12 or 3.5.' ),
+			'too-far-from-a-negative-min'     => array(
+				array(
+					'min'  => -1,
+					'step' => 1,
+				),
+				'9223372036854775807',
+				'invalid_number',
+				'Enter a number, such as 12 or 3.5.',
+			),
 			'too-small-to-hold'               => array( array(), '1e-400', 'invalid_number', 'Enter a number, such as 12 or 3.5.' ),
 		);
 	}

@@ -108,6 +108,7 @@ final class UpdaterTest extends TestCase {
 			'disabled'                 => array( static fn ( array $config ): array => array( 'enabled' => false ) + $config ),
 			'not-an-array'             => array( static fn ( array $config ): mixed => null ),
 			'repository-without-owner' => array( static fn ( array $config ): array => array( 'repository' => 'updater' ) + $config ),
+			'repository-with-a-folder' => array( static fn ( array $config ): array => array( 'repository' => "{$config['repository']}/releases" ) + $config ),
 			'repository-with-newline'  => array( static fn ( array $config ): array => array( 'repository' => "{$config['repository']}\n" ) + $config ),
 			'empty-asset'              => array( static fn ( array $config ): array => array( 'asset' => '' ) + $config ),
 			'unknown-channel'          => array( static fn ( array $config ): array => array( 'channel' => 'nightly' ) + $config ),
@@ -609,6 +610,12 @@ final class UpdaterTest extends TestCase {
 	}
 
 	protected function check_for_updates(): object {
+		$plugins = array();
+		foreach ( $this->plugin_files as $plugin_file ) {
+			$plugins[ plugin_basename( $plugin_file ) ] = get_plugin_data( $plugin_file, false, false );
+		}
+
+		wp_cache_set( 'plugins', array( '' => $plugins ), 'plugins' ); // Otherwise WordPress reads the whole plugins folder, where a mutation run's other processes add and remove plugins.
 		delete_site_transient( 'update_plugins' );
 		wp_update_plugins();
 
