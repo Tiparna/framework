@@ -3,8 +3,8 @@
 This document describes the framework's test suites, the fixture plugins and sites they run on, and how CI runs them; [AGENTS.md](../AGENTS.md) lists the environments and the rules a test follows.
 
 - **Unit tests** (`tests/Unit/`) run in plain PHP with no WordPress loaded.
-- **Integration tests** (`tests/Integration/`) run inside wp-env's `cli` container against real WordPress, hooks and users, on a single site with WooCommerce, and the `multisite` and `without-woocommerce` groups on a network without it. `test:integration` starts the tests environment before every run, which also applies any change to its config; `test:integration:run` skips that start, as CI does after starting the environment itself.
-- **Fixture plugins** (`tests/Fixtures/consumer-a/`, `tests/Fixtures/consumer-b/`): consumer-a is a WooCommerce plugin built on all four packages, and consumer-b one built on every package but woocommerce. Each installs them through its own `composer.json`, scopes them with tiparna/configs and passes PHPStan on its own code, and the Integration tests run its production build through wp-admin requests.
+- **Integration tests** (`tests/Integration/`) run inside wp-env's `cli` container against real WordPress, WooCommerce, hooks and users. `test:integration` starts the tests environment before every run, which also applies any change to its config; `test:integration:run` skips that start, as CI does after starting the environment itself.
+- **Fixture plugins** (`tests/Fixtures/consumer-a/`, `tests/Fixtures/consumer-b/`): each installs the framework packages it builds on through its own `composer.json`, scopes them with tiparna/configs and passes PHPStan on its own code, and the Integration tests run its production build through wp-admin requests.
 - **Personas** (`tests/Fixtures/personas/`): one per stack, each requiring only the top package of its stack and built like the fixture plugins, so each production build holds exactly its scoped closure and nothing unscoped.
 - **Prefer-lowest lane** (`tests/bin/prefer-lowest.sh`): consumer-a runs with its runtime packages locked at the lowest versions its constraints allow, so a minimum too low to work fails before a consumer installs it. The core, settings and woocommerce personas stay out of it until the mirrors carry release tags, since it locks their other framework packages at the lowest allowed tag.
 - **CI** runs the Integration tests and the end-to-end spec once for the newest release of every WordPress branch from the floor up, read from WordPress's version API, so a new release joins without a change here, and runs the Unit and Integration tests again on the newest PHP; WordPress trunk and WooCommerce's trunk build run nightly, outside pull requests.
@@ -23,7 +23,7 @@ Both runs need a coverage driver, which the tests environment's `cli` container 
 composer test:integration:mutation
 ```
 
-It runs mutants side by side, each process on its own copy of the site's database, because the tests share site-wide rows. The Unit run needs only PHP with a driver, such as pcov:
+The Unit run needs only PHP with a driver, such as pcov:
 
 ```sh
 composer test:unit:mutation
@@ -41,6 +41,6 @@ Four limits apply when reading a report:
 - A mutant can escape one suite and be caught by the other, so a gap is a mutant that neither suite catches.
 - Infection changes only the lines that PHPUnit's own process runs, so the report is silent on code that the tests reach through an admin request alone.
 - The Integration run leaves out the groups `local-environment`, `multisite`, `redis` and `without-woocommerce`, so a mutant that only their tests catch escapes.
-- A mutant can look caught because of a neighbor: the processes share the plugins folder, and a mutant that runs into the time limit leaves its test's rows in its database.
+- A mutant can look caught because of a neighbor: the Integration run's parallel processes share the plugins folder, and a mutant that runs into the time limit leaves its test's rows in its process's copy of the database.
 
 Before writing a test for a gap, make the change by hand and run the tests.

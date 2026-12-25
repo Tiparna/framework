@@ -1,10 +1,10 @@
 # framework
 
-A modular framework for WordPress plugins that read as hand-written WordPress code: four packages, each building only on the one below it, with each plugin shipping its own scoped copy.
+A modular framework for WordPress plugins that read as hand-written WordPress code: four packages, each building on the ones below it, with each plugin shipping its own scoped copy.
 
 ## Architecture
 
-Monorepo publishing four Composer packages:
+Monorepo publishing four Composer packages, the lowest layer first:
 
 | Package | Purpose |
 | --- | --- |
@@ -13,7 +13,7 @@ Monorepo publishing four Composer packages:
 | `tiparna/framework-settings` | Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling. |
 | `tiparna/framework-woocommerce` | The framework's settings, edit-screen and logging helpers carried onto WooCommerce's own screens and APIs, for plugins that extend WooCommerce. |
 
-The packages form a stack: core builds on bootstrap, settings on core, and woocommerce on settings. Each package's README covers installing, prefixing and using it.
+Each package's README covers installing, prefixing and using it.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ npm run setup
 
 wp-env publishes the development site on every network interface, with fixed development credentials, so other devices on the local network can reach it.
 
-Run the manifest and changelog checks, PHPCS, PHPStan, and the Unit and Integration suites, starting the tests environment as needed:
+Run the PHP checks and tests, starting the tests environment as needed:
 
 ```sh
 composer quality-check

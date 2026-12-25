@@ -8,7 +8,7 @@ A WordPress plugin framework published as four Composer packages under `tiparna/
 framework/
 ├── packages/               # the four packages, each split to its read-only framework-<dir> mirror
 │   ├── bootstrap/          # the floor gate, the GitHub updater and the status-notice printer, loaded by path through load.php before any autoloader
-│   ├── core/               # the kernel and boot boundary, admin notices, asset registration, capability grants, migrations and uninstall, over Infrastructure/ (caching, locking, logging, scheduling, storage) and the WordPress-free Shared/
+│   ├── core/               # the kernel and boot boundary, admin notices, asset registration, capability grants, migrations and uninstall, over Infrastructure/ and the WordPress-free Shared/
 │   ├── settings/           # options pages and edit-screen forms
 │   └── woocommerce/        # WooCommerce settings tabs, product data tabs, order meta and logging
 ├── tests/                  # the suites, fixture plugins, personas and scripts its README describes
@@ -29,7 +29,7 @@ Run the checks [CONTRIBUTING.md](CONTRIBUTING.md#before-opening-a-pull-request) 
 - `.wp-env.redis.json`: a single site with WooCommerce behind the Redis Object Cache plugin's drop-in, on a Redis container its `afterStart` script starts, for `composer test:integration:redis`.
 - `.wp-env.sqlite.json`: a single site with WooCommerce behind the SQLite Object Cache plugin's drop-in, for `composer test:integration:sqlite`.
 - `.wp-env.woocommerce-nightly.json`: a single site on WooCommerce's nightly trunk build, for `composer test:integration:woocommerce-nightly`, which CI runs nightly.
-- `.wp-env.php74.json`: a site below every other package's PHP and WordPress floors, where `composer test:integration:php74` drives bootstrap's code through WP-CLI.
+- `.wp-env.php74.json`: a site below the PHP and WordPress floors of every package but bootstrap, for `composer test:integration:php74`.
 
 Every config but `.wp-env.php74.json` runs WordPress's latest release, and its `afterStart` script upgrades the database to it, because `wp-env start` updates core's files but not its database.
 
