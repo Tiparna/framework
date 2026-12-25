@@ -69,7 +69,7 @@ final class WooCommerceLogger extends AbstractLogger {
 		if ( \function_exists( 'wc_get_logger' ) ) { // Resolved on each record, so constructing the logger never needs WooCommerce.
 			try {
 				wc_get_logger()->log( $level, $message, array( 'source' => $this->identity->slug ) + $this->get_encodable_context( $context ) ); // WooCommerce's file handler encodes the context as JSON.
-				if ( $severity < self::SEVERITIES[ PsrLogLevel::ERROR ] || ( LoggingUtil::logging_is_enabled() && \WC_Log_Levels::get_level_severity( LoggingUtil::get_level_threshold() ) <= $severity ) ) {
+				if ( $severity < $this->get_severity( PsrLogLevel::ERROR ) || ( LoggingUtil::logging_is_enabled() && \WC_Log_Levels::get_level_severity( LoggingUtil::get_level_threshold() ) <= $severity ) ) {
 					return;
 				}
 			} catch ( \Throwable $exception ) { // WooCommerce runs other plugins' filters and log handlers without catching what they throw.
