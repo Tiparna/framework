@@ -3,7 +3,8 @@ name: Split Packages
 on:
   push:
     branches: [trunk]
-    tags: ['v*']
+    # A package's release tag is <package>/vMAJOR.MINOR.PATCH, or <package>/vMAJOR.MINOR.PATCH-rc.1 for a prerelease, which its mirror receives without the package.
+    tags: ['*/v*']
     paths:
       - 'packages/**'
   workflow_dispatch:
@@ -20,7 +21,7 @@ jobs:
   split:
     name: Split ${{ matrix.package }} → framework-${{ matrix.package }}
     # A dispatch from another branch would force-push that branch's split over the mirrors' trunk.
-    if: github.ref == 'refs/heads/trunk' || startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/trunk' || github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: split
@@ -37,7 +38,23 @@ jobs:
           # The default credential helper would hijack the PAT-in-URL push auth and fail with 403.
           persist-credentials: false
 
+      # A tag names one package, so the other packages' jobs push nothing.
+      - name: Resolve the ref to push
+        id: ref
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "ref=refs/heads/trunk" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF_NAME" =~ ^${PACKAGE}/v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}(-(dev|alpha|beta|rc)(\.(0|[1-9][0-9]*))?)?$ ]]; then
+            echo "ref=refs/tags/${GITHUB_REF_NAME#"$PACKAGE/"}" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF_NAME" == "$PACKAGE/"* ]] || [ ! -d "packages/${GITHUB_REF_NAME%%/*}" ]; then
+            echo "::error::$GITHUB_REF_NAME is no release tag, which reads <package>/vMAJOR.MINOR.PATCH with a package under packages/, and for a prerelease ends in -dev, -alpha, -beta or -rc with an optional number, as in -rc.1."
+            exit 1
+          fi
+
       - name: Install splitsh-lite
+        if: steps.ref.outputs.ref != ''
         run: |
           # v1.0.1 is the latest splitsh-lite release with a published linux/amd64 binary (v2.0.0 was tagged with no assets).
           curl -fsSL -o splitsh.tar.gz https://github.com/splitsh/lite/releases/download/v1.0.1/lite_linux_amd64.tar.gz
@@ -49,6 +66,7 @@ jobs:
 
       - name: Compute the split SHA
         id: split
+        if: steps.ref.outputs.ref != ''
         env:
           PKG_DIR: ${{ matrix.package }}
         run: |
@@ -62,15 +80,17 @@ jobs:
           echo "Split SHA: $SHA"
 
       - name: Push the split to its mirror
+        if: steps.ref.outputs.ref != ''
         env:
           TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
           SPLIT_SHA: ${{ steps.split.outputs.sha }}
           TARGET_REPO: framework-${{ matrix.package }}
+          TARGET_REF: ${{ steps.ref.outputs.ref }}
         run: |
           remote="https://x-access-token:${TOKEN}@github.com/tiparna/${TARGET_REPO}.git"
           # A release tag never moves under consumers' locks, so it goes out without --force.
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            git push "$remote" "${SPLIT_SHA}:${GITHUB_REF}"
+            git push "$remote" "${SPLIT_SHA}:${TARGET_REF}"
           else
-            git push --force "$remote" "${SPLIT_SHA}:refs/heads/trunk"
+            git push --force "$remote" "${SPLIT_SHA}:${TARGET_REF}"
           fi

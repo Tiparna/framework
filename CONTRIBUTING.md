@@ -23,27 +23,29 @@ zizmor .github/
 
 ## Changelog entries
 
-Each user-visible change adds one fragment, so pull requests never conflict on `CHANGELOG.md`:
+Each user-visible change adds one fragment to every package it changes, so pull requests never conflict on a `CHANGELOG.md`:
 
 ```sh
-composer changelog:add
+composer changelog:add <package>
 ```
 
-The command asks for the change's significance, its type and its entry, and writes the fragment to `changelog/<branch-name>`, which the pull request commits. CI validates the fragments with `composer changelog:validate`.
+The command asks for the change's significance, its type and its entry, and writes the fragment to `changelog/<package>/<branch-name>`, which the pull request commits. CI validates the fragments with `composer changelog:validate`.
 
 ## Releases
 
-The four packages release together under one version. A release writes the fragments into a new version block of `CHANGELOG.md`, whose version the fragments' significance sets:
+Each package has a version of its own and is released without the others. A release writes the package's fragments into a new version block of its `CHANGELOG.md`, whose version the fragments' significance sets:
 
 ```sh
-composer changelog:write
+composer changelog:write <package>
 ```
 
-Land the release commit on trunk and wait for its Quality and Tests runs to pass. Then sign a tag on the commit and push it, which splits it to every mirror, where consumers' `vcs` repositories find the release:
+A change that needs something newer from the package below raises that package's constraint in the same commit, so no plugin installs the two in versions that do not fit. Release the lower package first, since the constraint resolves to a release only once its tag exists.
+
+Land the release commit on trunk and wait for its Quality and Tests runs to pass. Then sign a tag on the commit and push it, which splits it to the package's mirror as `v<version>`, where consumers' `vcs` repositories find the release:
 
 ```sh
-git tag -s v<version> -m v<version>
-git push origin v<version>
+git tag -s <package>/v<version> -m <package>/v<version>
+git push origin <package>/v<version>
 ```
 
 ## Floors
