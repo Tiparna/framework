@@ -258,10 +258,11 @@ final class ProductDataTab {
 		if ( isset( $field['render'] ) || \in_array( $field['type'], array( 'radio', 'checkboxes' ), true ) ) {
 			$row_class = \trim( "form-field {$id}_field " . ( $field['wrapper_class'] ?? '' ) );
 			$group     = Forms::is_group( $field );
-			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $title ) . '</legend>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $title ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
+			// WooCommerce's stylesheet moves a label in the panel over the row's title, and only the choices of this list stay in place.
+			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $title ) . '</legend><ul class="wc-radios" role="presentation"><li>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $title ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
 			// The row's legend or label names the control, so Forms draws it as phrasing content, as WooCommerce's own rows hold theirs.
 			echo Forms::render_control( $field, $value, $key, $id, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_control() escapes the control, and a render callable its own.
-			echo $group ? '</fieldset>' : '</p>';
+			echo $group ? '</li></ul></fieldset>' : '</p>';
 
 			return;
 		}

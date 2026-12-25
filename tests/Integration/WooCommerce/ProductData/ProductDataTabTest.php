@@ -253,6 +253,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertCount( 1, $fieldset?->querySelectorAll( 'legend' ) ?? array() );
 		self::assertSame( '', $fieldset?->querySelector( "input[type=hidden][name=\"_{$this->prefix}_colors\"]" )?->getAttribute( 'value' ) );
 		self::assertSame( array( 'blue' ), $this->checked( $fieldset, "_{$this->prefix}_colors[]" ) );
+		self::assertCount( 3, $fieldset?->querySelectorAll( 'ul.wc-radios > li input[type=checkbox]' ) ?? array() );
 		self::assertSame( 'Pick any.', \trim( (string) $fieldset?->querySelector( '.description' )?->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		self::assertCount( 0, $fieldset?->querySelectorAll( 'fieldset' ) ?? array( 'missing' ) );
 		$this->assert_each_choice_is_described( $fieldset, 'checkbox', "_{$this->prefix}_colors.description" );
@@ -283,6 +284,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertCount( 1, $fieldset?->querySelectorAll( 'legend' ) ?? array() );
 		self::assertCount( 0, $fieldset?->querySelectorAll( 'fieldset' ) ?? array( 'missing' ) );
 		self::assertSame( 'blue', $fieldset?->querySelector( 'input[type=radio][checked]' )?->getAttribute( 'value' ) );
+		self::assertCount( 3, $fieldset?->querySelectorAll( 'ul.wc-radios > li input[type=radio]' ) ?? array() );
 		$this->assert_each_choice_is_described( $fieldset, 'radio', "_{$this->prefix}_tone.description" );
 	}
 
