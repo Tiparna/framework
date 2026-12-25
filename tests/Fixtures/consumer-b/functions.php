@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Defines the plugin's accessor and boots it on plugins_loaded.
+ * Defines the plugin's accessor.
  *
  * @since   1.0.0
  * @version 1.0.0
@@ -11,14 +11,6 @@
 use Acme\ConsumerB\Plugin;
 
 defined( 'ABSPATH' ) || exit;
-
-add_action(
-	'plugins_loaded',
-	static function (): void {
-		acme_cb_plugin()->boot();
-	},
-	15
-);
 
 /**
  * Returns the plugin's composition root, built on first use.

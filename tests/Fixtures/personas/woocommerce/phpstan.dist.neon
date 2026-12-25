@@ -8,7 +8,6 @@ includes:
 parameters:
 	paths:
 		- acme-persona-woocommerce.php
-		- functions.php
 		- uninstall.php
 		- src
 	scanFiles:

@@ -49,7 +49,7 @@ final class FixtureGlobalsTest extends TestCase {
 		$loaded = \array_filter( $includes, static fn ( string $file ): bool => ! \str_starts_with( \basename( $file ), '_' ) );
 
 		$untagged = array();
-		foreach ( array( $entry, "$root/functions.php", ...$loaded, ...$models ) as $file ) {
+		foreach ( \array_filter( array( $entry, "$root/functions.php", ...$loaded, ...$models ), \is_file( ... ) ) as $file ) {
 			$nodes = new ParserFactory()->createForHostVersion()->parse( (string) \file_get_contents( $file ) );
 			foreach ( new NodeFinder()->find( $nodes, self::declares_global( ... ) ) as $node ) {
 				if ( 1 !== \preg_match( '/^[ \t]*\/?\*+[ \t]*@api\s/m', (string) $node->getDocComment()?->getText() ) ) {

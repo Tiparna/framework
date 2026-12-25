@@ -1,14 +1,7 @@
 <?php declare( strict_types=1 );
-/**
- * Registers the plugin's settings tab, product data tab and order box once WooCommerce is loaded at the plugin's floor.
- *
- * @since   1.0.0
- * @version 1.0.0
- *
- * @package Acme\PersonaWooCommerce
- */
 
-use Acme\PersonaWooCommerce\Packing;
+namespace Acme\PersonaWooCommerce;
+
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
@@ -19,11 +12,26 @@ use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\Pro
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
-defined( 'ABSPATH' ) || exit;
+\defined( 'ABSPATH' ) || exit;
 
-add_action(
-	'plugins_loaded',
-	static function (): void {
+/**
+ * Registers the plugin's settings tab, product data tab and order box.
+ *
+ * @since   1.0.0
+ * @version 1.0.0
+ */
+final class Plugin {
+	// region METHODS
+
+	/**
+	 * Registers them once WooCommerce runs at the plugin's floor.
+	 *
+	 * @since   1.0.0
+	 * @version 1.0.0
+	 *
+	 * @return  void
+	 */
+	public function boot(): void {
 		$identity = new PluginIdentity( ACME_PW_FILE, Packing::SLUG, Packing::PREFIX );
 		if ( ! WooCommerceRequirement::check( $identity ) ) {
 			return;
@@ -41,6 +49,7 @@ add_action(
 				new WooCommerceLogger( $identity, 'info' )->info( 'The packing settings were saved.' );
 			}
 		);
-	},
-	15
-);
+	}
+
+	// endregion
+}

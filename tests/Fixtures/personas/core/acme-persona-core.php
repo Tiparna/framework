@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's autoloader and functions once the site meets its floors, showing a notice where its bootstrap package is missing.
+ * Once the site meets the plugin's floors, loads its autoloader and functions, boots it on plugins_loaded and unschedules its jobs on deactivation, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:       Acme Persona Core
  * Description:       Adds a greeting shortcode and stores its settings by a migration, built on the core package alone.
@@ -50,3 +50,17 @@ if ( ! Acme\PersonaCore\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_f
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/functions.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		acme_pc_plugin()->boot();
+	},
+	15
+);
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		acme_pc_plugin()->deactivate();
+	}
+);

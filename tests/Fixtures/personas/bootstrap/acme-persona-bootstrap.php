@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Registers the plugin's updater and, once the site meets its floors, loads its functions, showing a notice where its bootstrap package is missing.
+ * Registers the plugin's updater and, once the site meets its floors, shows that it is running, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:       Acme Persona Bootstrap
  * Description:       Shows an admin notice, gated on its floors and updated from GitHub by the bootstrap package alone.
@@ -40,4 +40,9 @@ if ( ! Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\Requirements::ch
 	return;
 }
 
-require_once __DIR__ . '/functions.php';
+add_action(
+	'all_admin_notices',
+	static function (): void {
+		Acme\PersonaBootstrap\Scoped\Tiparna\Framework\Bootstrap\AdminNotice::print( esc_html__( 'Acme Persona Bootstrap is running.', 'acme-persona-bootstrap' ), array( 'type' => 'info' ) );
+	}
+);

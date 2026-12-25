@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Loads the plugin's autoloader and functions once the site meets its floors, showing a notice where its bootstrap package is missing.
+ * Once the site meets the plugin's floors, loads its autoloader and boots it on plugins_loaded, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:          Acme Persona WooCommerce
  * Description:          Adds a WooCommerce settings tab and a product data tab through the woocommerce package, without the plugin kernel.
@@ -52,4 +52,11 @@ if ( ! Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Bootstrap\Requirements::
 }
 
 require_once __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/functions.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		( new Acme\PersonaWooCommerce\Plugin() )->boot();
+	},
+	15
+);

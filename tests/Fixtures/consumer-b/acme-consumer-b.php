@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Registers the plugin's updater and, once the site meets its floors, loads its autoloader and functions, showing a notice where its bootstrap package is missing.
+ * Registers the plugin's updater and, once the site meets its floors, loads its autoloader and functions and boots it on plugins_loaded, showing a notice where its bootstrap package is missing.
  *
  * Plugin Name:       Acme Consumer B
  * Description:       Adds a settings page, built on every framework package but woocommerce.
@@ -52,3 +52,11 @@ if ( ! Acme\ConsumerB\Scoped\Tiparna\Framework\Bootstrap\Requirements::check_flo
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/functions.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		acme_cb_plugin()->boot();
+	},
+	15
+);

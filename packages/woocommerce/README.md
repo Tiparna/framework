@@ -65,12 +65,23 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 `Logging/` extends core's logging and `EditScreen/` settings' object forms, while `ProductData/` and `Setting/` are WooCommerce screens built on settings' `Forms`. A component constructs each helper in its `register_hooks()` and calls the helper's own: a `SettingsTab` adds a WooCommerce settings tab, and a `SettingsSection` adds a section to any tab that returns no fields for a section it does not define, as WooCommerce's own tabs and a `SettingsTab` do. An `OrderMetaBox` hosts an object form on the order edit screens and stores through `OrderMetaStore`, and `ProductMeta::get_value()` reads a product field's stored value, or a fallback only where the meta is absent.
 
-The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
-
-The helpers need no kernel. On `plugins_loaded` at priority 15, after WooCommerce has loaded, the plugin builds its `PluginIdentity`, checks WooCommerce against the floor its entry file declares, and registers a product data tab, a settings tab and a box on the order edit screen, whose rejections core's `AdminNotices` reports:
+The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader once the floor check passes and boots the plugin from a static closure on `plugins_loaded` at priority 15:
 
 ```php
-use Acme\PersonaWooCommerce\Packing;
+require_once __DIR__ . '/vendor/autoload.php';
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		( new Acme\PersonaWooCommerce\Plugin() )->boot();
+	},
+	15
+);
+```
+
+The helpers need no kernel. The plugin's `boot()`, which runs after WooCommerce has loaded, builds its `PluginIdentity`, checks WooCommerce against the floor its entry file declares, and registers a product data tab, a settings tab and a box on the order edit screen, whose rejections core's `AdminNotices` reports:
+
+```php
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\Settings\EditScreen\ObjectForm;
@@ -81,11 +92,12 @@ use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\ProductData\Pro
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 use Acme\PersonaWooCommerce\Scoped\Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
-defined( 'ABSPATH' ) || exit;
+// ...
 
-add_action(
-	'plugins_loaded',
-	static function (): void {
+final class Plugin {
+	// ...
+
+	public function boot(): void {
 		$identity = new PluginIdentity( ACME_PW_FILE, Packing::SLUG, Packing::PREFIX );
 		if ( ! WooCommerceRequirement::check( $identity ) ) {
 			return;
@@ -103,9 +115,10 @@ add_action(
 				new WooCommerceLogger( $identity, 'info' )->info( 'The packing settings were saved.' );
 			}
 		);
-	},
-	15
-);
+	}
+
+	// ...
+}
 ```
 
 A definition object declares each screen's fields as data, which the helpers render, validate and save through WooCommerce's own screens. `ProductDataTab` adds its fields to a product as a whole and none to a variation, and leaves out a field without an id and reports it through `_doing_it_wrong()`:
