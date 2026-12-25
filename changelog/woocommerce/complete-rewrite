@@ -1,4 +1,0 @@
-Significance: major
-Type: changed
-
-Complete rewrite. The package carries the framework's settings, edit-screen and logging helpers onto WooCommerce's own screens and APIs.

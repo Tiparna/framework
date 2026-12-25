@@ -1,4 +1,0 @@
-Significance: major
-Type: changed
-
-Complete rewrite. Options pages and edit-screen forms are declared as data, which WordPress's own APIs render, validate and save.
