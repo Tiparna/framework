@@ -578,14 +578,14 @@ final class SchedulerTest extends TestCase {
 	public function test_unscheduling_a_footprint_unschedules_each_hook_and_group_it_names(): void {
 		wp_schedule_single_event( \time() + 3600, $this->hook );
 		as_enqueue_async_action( "{$this->hook}_action" );
-		as_enqueue_async_action( "{$this->hook}_grouped", array(), self::GROUP );
+		as_enqueue_async_action( "{$this->hook}_grouped", array(), 'acme_legacy' );
 		as_enqueue_async_action( "{$this->hook}_other" );
 
 		$this->make_scheduler( 'action-scheduler' )->unschedule_footprint(
 			array(
 				'option_prefixes' => array( 'acme_' ),
 				'scheduled_hooks' => array( $this->hook, "{$this->hook}_action" ),
-				'as_groups'       => array( self::GROUP, '0' ),
+				'as_groups'       => array( 'acme_legacy', '0' ),
 			)
 		);
 
@@ -594,6 +594,17 @@ final class SchedulerTest extends TestCase {
 		self::assertFalse( as_has_scheduled_action( "{$this->hook}_grouped" ) );
 		self::assertTrue( as_has_scheduled_action( "{$this->hook}_other" ) );
 		self::assertSame( array(), $this->logger->records );
+	}
+
+	public function test_unscheduling_a_footprint_unschedules_the_framework_s_own_hook_and_group_which_it_does_not_name(): void {
+		$scheduler = $this->make_scheduler( 'action-scheduler' );
+		$scheduler->enqueue( new ScheduledHook( $this->hook ) );
+		wp_schedule_single_event( \time() + 3600, 'acme/migration/run' );
+
+		$scheduler->unschedule_footprint( array() );
+
+		self::assertSame( array(), $this->pending_action_ids() );
+		self::assertFalse( wp_next_scheduled( 'acme/migration/run' ) );
 	}
 
 	public function test_a_hook_that_cannot_be_unscheduled_is_logged_and_the_footprint_s_other_hooks_are_unscheduled(): void {

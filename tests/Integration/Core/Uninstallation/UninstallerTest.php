@@ -5,6 +5,9 @@ namespace Tiparna\Framework\Tests\Integration\Core\Uninstallation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tiparna\Framework\Core\AdminNotice\Notice;
+use Tiparna\Framework\Core\AdminNotice\NoticeScope;
+use Tiparna\Framework\Core\AdminNotice\NoticeStore;
 use Tiparna\Framework\Core\Shared\Exception\RuntimeException;
 use Tiparna\Framework\Core\Uninstallation\Uninstaller;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
@@ -329,7 +332,7 @@ final class UninstallerTest extends TestCase {
 
 		$log = $this->read_error_log();
 		self::assertSame( 1, \substr_count( $log, "\n" ) );
-		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: cron hook {$this->prefix}_cron: ", $log );
+		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: cron hook $this->hook_root/migration/run: A plugin prevented the hook from being cleared.; cron hook {$this->prefix}_cron: A plugin prevented the hook from being cleared.", $log );
 		$this->assert_footprint_deleted();
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
@@ -368,6 +371,30 @@ final class UninstallerTest extends TestCase {
 		self::assertFalse( as_has_scheduled_action( "{$this->prefix}_as" ) );
 		self::assertFalse( as_has_scheduled_action( "{$this->prefix}_grouped" ) );
 		self::assertTrue( as_has_scheduled_action( "{$this->prefix}_foreign_as" ) );
+	}
+
+	public function test_a_run_removes_the_framework_s_own_notices_and_jobs_which_the_footprint_does_not_name(): void {
+		global $wpdb;
+
+		update_option( "{$this->prefix}_remove_data", 'yes' );
+		$user_id = $this->create_user( 'acme_uninstall_user', 'subscriber' );
+		$store   = new NoticeStore( $this->identity );
+		foreach ( array( array( NoticeScope::User, $user_id ), array( NoticeScope::Network, get_current_network_id() ) ) as list( $scope, $owner ) ) {
+			$store->write( $scope, $owner, array( 'one' => new Notice( 'one', 'Acme.', scope: $scope, capability: 'read' ) ) );
+			$store->hide( $scope, 'one', $user_id, 'dismissed' );
+		}
+
+		wp_schedule_single_event( \time() + 3600, "$this->hook_root/migration/run" );
+		as_schedule_single_action( \time() + 3600, "{$this->prefix}_grouped", array(), $this->prefix );
+		$user_meta = $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE user_id = %d AND meta_key LIKE %s', $wpdb->usermeta, $user_id, '%' . $wpdb->esc_like( $this->prefix ) . '%' );
+		self::assertSame( '3', $wpdb->get_var( $user_meta ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Reads past the meta cache.
+
+		Uninstaller::run( $this->uninstalled_plugin(), array(), array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) );
+
+		self::assertSame( '0', $wpdb->get_var( $user_meta ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Reads past the meta cache.
+		self::assertFalse( $this->network_option_exists( "{$this->prefix}_network_notices" ) );
+		self::assertFalse( wp_next_scheduled( "$this->hook_root/migration/run" ) );
+		self::assertFalse( as_has_scheduled_action( "{$this->prefix}_grouped" ) );
 	}
 
 	public function test_an_action_scheduler_hook_or_group_named_0_cancels_no_other_action(): void {
@@ -532,7 +559,7 @@ final class UninstallerTest extends TestCase {
 
 		$log = $this->read_error_log();
 		self::assertSame( 1, \substr_count( $log, "\n" ) );
-		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: Action Scheduler hook {$this->prefix}_as: The cancel failed.", $log );
+		self::assertStringContainsString( "[{$this->slug}.error] Uninstall could not unschedule: Action Scheduler hook $this->hook_root/migration/run: The cancel failed.; Action Scheduler hook {$this->prefix}_as: The cancel failed.; Action Scheduler group $this->prefix: The cancel failed.", $log );
 		$this->assert_footprint_deleted();
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
