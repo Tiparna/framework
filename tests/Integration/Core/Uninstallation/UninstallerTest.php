@@ -64,16 +64,10 @@ final class UninstallerTest extends TestCase {
 			'an-option-delete'                     => array( static fn ( \wpdb $wpdb, string $prefix ): string => "DELETE FROM `$wpdb->options` WHERE `option_name` = '{$prefix}_settings'", '_settings', static fn ( self $test ): bool => $test->option_exists( "{$test->prefix}_settings" ) ),
 			'a-prefix-read'                        => array( static fn ( \wpdb $wpdb, string $prefix ): string => 'SELECT DISTINCT CAST( `option_name`', '_cache_', static fn ( self $test ): bool => $test->option_exists( "{$test->prefix}_cache_a" ) ),
 			'a-post-type-read'                     => array( static fn ( \wpdb $wpdb, string $prefix ): string => "AS value FROM `$wpdb->posts`", '_type', static fn ( self $test ): bool => array() !== $test->get_posts_of_type( "{$test->prefix}_type" ) ),
+			'a-meta-delete'                        => array( static fn ( \wpdb $wpdb, string $prefix ): string => "DELETE FROM `$wpdb->postmeta` WHERE meta_key = '{$prefix}_flag'", '_flag', static fn ( self $test ): bool => $test->meta_exists( 'post', "{$test->prefix}_flag" ) ),
 			'a-network-option'                     => array( static fn ( \wpdb $wpdb, string $prefix ): string => "DELETE FROM `$wpdb->options` WHERE `option_name` = '{$prefix}_network_settings'", '_network_settings', static fn ( self $test ): bool => $test->network_option_exists( "{$test->prefix}_network_settings" ) ),
 			'a-role-write'                         => array( static fn ( \wpdb $wpdb, string $prefix ): string => "WHERE `option_name` = '{$wpdb->get_blog_prefix()}user_roles'", ' of role administrator', static fn ( self $test ): bool => $test->role_has( 'administrator', "manage_$test->prefix" ) ),
 			'an-option-delete-with-prefix-consent' => array( static fn ( \wpdb $wpdb, string $prefix ): string => "DELETE FROM `$wpdb->options` WHERE `option_name` = '{$prefix}_settings'", '_settings', static fn ( self $test ): bool => $test->option_exists( "{$test->prefix}_settings" ), '_cache_remove_data' ),
-		);
-	}
-
-	public static function refused_deletes(): array {
-		return array(
-			'a-post'     => array( 'pre_delete_post', '_type' ),
-			'a-meta-row' => array( 'delete_post_metadata_by_mid', '_flag' ),
 		);
 	}
 
@@ -106,18 +100,35 @@ final class UninstallerTest extends TestCase {
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
 
-	public function test_a_key_on_more_rows_than_one_read_takes_is_read_in_pages_and_deleted_in_full(): void {
-		$object_id = $this->create_post( 'post', 'publish' );
-		for ( $row = 0; $row <= 1000; ++$row ) {
-			add_metadata( 'post', $object_id, "{$this->prefix}_flag", (string) $row );
-		}
-
-		$this->record_id_reads();
+	public function test_a_meta_key_on_more_rows_than_one_statement_deletes_goes_in_batches_and_in_full(): void {
+		global $wpdb;
+		$row = array(
+			'post_id'  => $this->create_post( 'post', 'publish' ),
+			'meta_key' => "{$this->prefix}_flag",
+		);
+		$this->insert_rows( $wpdb->postmeta, $row, 10001 );
+		$this->record_queries( "DELETE FROM `$wpdb->postmeta` WHERE meta_key = '{$this->prefix}_flag'" );
 
 		Uninstaller::run( $this->uninstalled_plugin(), array( 'meta' => array( 'post' => array( "{$this->prefix}_flag" ) ) ), self::stored_consent( 'yes' )( $this->prefix ) );
 
 		self::assertFalse( $this->meta_exists( 'post', "{$this->prefix}_flag" ) );
-		$this->assert_id_reads_paged();
+		self::assertCount( 2, $this->queries );
+	}
+
+	public function test_a_comment_type_on_more_rows_than_one_read_takes_is_read_in_pages_and_deleted_in_full(): void {
+		global $wpdb;
+		$row = array(
+			'comment_author'  => 'Acme',
+			'comment_content' => 'Acme',
+			'comment_type'    => "{$this->prefix}_note",
+		);
+		$this->insert_rows( $wpdb->comments, $row, 1001 );
+		$this->record_queries( " AS value FROM `$wpdb->comments`" );
+
+		Uninstaller::run( $this->uninstalled_plugin(), array( 'comment_types' => array( "{$this->prefix}_note" ) ), self::stored_consent( 'yes' )( $this->prefix ) );
+
+		self::assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE comment_type = %s', $wpdb->comments, "{$this->prefix}_note" ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Reads past the comment cache.
+		self::assertCount( 2, $this->queries );
 	}
 
 	public function test_a_post_of_an_unregistered_type_is_deleted_with_its_term_relationships(): void {
@@ -408,12 +419,11 @@ final class UninstallerTest extends TestCase {
 		self::assertFalse( $this->option_exists( $this->prefix . $consent ) );
 	}
 
-	#[DataProvider( 'refused_deletes' )]
-	public function test_a_delete_wordpress_refuses_is_thrown_after_the_rest_and_a_retry_completes( string $filter, string $subject ): void {
+	public function test_a_delete_wordpress_refuses_is_thrown_after_the_rest_and_a_retry_completes(): void {
 		$this->seed_footprint();
 		update_option( "{$this->prefix}_remove_data", 'yes' );
 		wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron" );
-		add_filter( $filter, '__return_false' );
+		add_filter( 'pre_delete_post', '__return_false' );
 
 		$failure = null;
 		try {
@@ -425,11 +435,11 @@ final class UninstallerTest extends TestCase {
 		} catch ( RuntimeException $exception ) {
 			$failure = $exception;
 		} finally {
-			remove_filter( $filter, '__return_false' ); // The fixtures' own deletes must not be refused.
+			remove_filter( 'pre_delete_post', '__return_false' ); // The fixtures' own deletes must not be refused.
 		}
 
 		self::assertInstanceOf( RuntimeException::class, $failure );
-		self::assertStringContainsString( $this->prefix . $subject, $failure->getMessage() );
+		self::assertStringContainsString( "{$this->prefix}_type", $failure->getMessage() );
 		self::assertFalse( $this->option_exists( "{$this->prefix}_settings" ) );
 		self::assertTrue( $this->option_exists( "{$this->prefix}_remove_data" ) );
 
