@@ -2,8 +2,8 @@
 
 namespace Tiparna\Framework\WooCommerce\Setting;
 
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Settings\Forms;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
 
 \defined( 'ABSPATH' ) || exit;
 

@@ -5,9 +5,9 @@ namespace Tiparna\Framework\Settings\EditScreen;
 use Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Tiparna\Framework\Core\AdminNotice\Notice;
 use Tiparna\Framework\Core\PluginIdentity;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\LogicException;
 use Tiparna\Framework\Settings\Forms;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
-use Tiparna\Framework\Shared\Exception\LogicException;
 
 \defined( 'ABSPATH' ) || exit;
 

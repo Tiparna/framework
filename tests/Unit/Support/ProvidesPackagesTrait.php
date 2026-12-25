@@ -5,7 +5,6 @@ namespace Tiparna\Framework\Tests\Unit\Support;
 trait ProvidesPackagesTrait {
 	protected const array REQUIRES = array(
 		'bootstrap'   => array( 'php' => '>=7.4' ),
-		'shared'      => array( 'php' => '>=8.5' ),
 		'core'        => array(
 			'ext-filter'                  => '*',
 			'php'                         => '>=8.5',
@@ -14,7 +13,6 @@ trait ProvidesPackagesTrait {
 			'psr/log'                     => '^3.0.2',
 			'psr/simple-cache'            => '^3',
 			'tiparna/framework-bootstrap' => '^2.0',
-			'tiparna/framework-shared'    => '^2.0',
 		),
 		'settings'    => array(
 			'php'                    => '>=8.5',

@@ -8,7 +8,7 @@
  */
 
 use Tiparna\Framework\Core\AdminNotice\AdminNotices;
-use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Tiparna\Framework\Settings\EditScreen\Hosts\TermForm;

@@ -5,7 +5,7 @@ namespace Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\Stores;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use Tiparna\Framework\Tests\Integration\WooCommerce\EditScreen\OrderFixturesTrait;

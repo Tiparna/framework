@@ -33,7 +33,7 @@ The command asks for the change's significance, its type and its entry, and writ
 
 ## Releases
 
-The five packages release together under one version. A release writes the fragments into a new version block of `CHANGELOG.md`, whose version the fragments' significance sets:
+The four packages release together under one version. A release writes the fragments into a new version block of `CHANGELOG.md`, whose version the fragments' significance sets:
 
 ```sh
 composer changelog:write

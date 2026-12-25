@@ -6,7 +6,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 #[CoversClass( PluginIdentity::class )]
 final class PluginIdentityTest extends TestCase {

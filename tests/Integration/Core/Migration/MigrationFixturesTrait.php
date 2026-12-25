@@ -4,8 +4,8 @@ namespace Tiparna\Framework\Tests\Integration\Core\Migration;
 
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
+use Tiparna\Framework\Core\Infrastructure\Storage\OptionRows;
 use Tiparna\Framework\Core\PluginIdentity;
-use Tiparna\Framework\Core\Storage\OptionRows;
 
 trait MigrationFixturesTrait {
 	protected PluginIdentity $identity;

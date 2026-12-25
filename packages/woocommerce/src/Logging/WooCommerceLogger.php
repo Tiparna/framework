@@ -5,7 +5,7 @@ namespace Tiparna\Framework\WooCommerce\Logging;
 use Automattic\WooCommerce\Utilities\LoggingUtil;
 use Psr\Log\InvalidArgumentException as PsrInvalidArgumentException;
 use Psr\Log\LogLevel as PsrLogLevel;
-use Tiparna\Framework\Core\Logging\AbstractLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\AbstractLogger;
 use Tiparna\Framework\Core\PluginIdentity;
 
 \defined( 'ABSPATH' ) || exit;

@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\AdminNotice\Notice;
 use Tiparna\Framework\Core\AdminNotice\NoticeScope;
 use Tiparna\Framework\Core\AdminNotice\NoticeType;
-use Tiparna\Framework\Shared\Exception\InvalidArgumentException;
+use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
 
 #[CoversClass( Notice::class )]
 final class NoticeTest extends TestCase {

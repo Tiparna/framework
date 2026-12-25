@@ -10,7 +10,7 @@ use Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Tiparna\Framework\Core\AdminNotice\Notice;
 use Tiparna\Framework\Core\AdminNotice\NoticeScope;
 use Tiparna\Framework\Core\AdminNotice\NoticeStore;
-use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\Framework\Tests\Integration\Support\CreatesSitesTrait;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;

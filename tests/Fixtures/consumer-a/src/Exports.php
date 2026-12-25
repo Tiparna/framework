@@ -3,9 +3,6 @@
 namespace Acme\ConsumerA;
 
 use Acme\ConsumerA\Scoped\Tiparna\Framework\Core\ComponentInterface;
-use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Result\AbstractResult;
-use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Result\Failure;
-use Acme\ConsumerA\Scoped\Tiparna\Framework\Shared\Result\Success;
 
 \defined( 'ABSPATH' ) || exit;
 
@@ -78,11 +75,11 @@ final class Exports implements ComponentInterface {
 			remove_filter( 'acme_consumer_a/exports/should_restrict', '__return_false' );
 		}
 
-		if ( $count->is_success() ) {
-			wp_send_json_success( array( 'orders' => $count->value ) );
+		if ( is_wp_error( $count ) ) {
+			wp_send_json_error( array( 'reason' => $count->get_error_code() ), 409 );
 		}
 
-		wp_send_json_error( array( 'reason' => $count->error->value ), 409 );
+		wp_send_json_success( array( 'orders' => $count ) );
 	}
 
 	// endregion
@@ -95,12 +92,11 @@ final class Exports implements ComponentInterface {
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @return  AbstractResult<int, ExportError>
+	 * @return  int|\WP_Error
 	 */
-	#[\NoDiscard]
-	protected function count_orders(): AbstractResult {
+	protected function count_orders(): int|\WP_Error {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			return Failure::from( ExportError::Locked );
+			return new \WP_Error( 'locked' );
 		}
 
 		$orders = wc_get_orders(
@@ -110,7 +106,7 @@ final class Exports implements ComponentInterface {
 				'return'   => 'ids',
 			)
 		);
-		return \is_object( $orders ) && \is_int( $orders->total ?? null ) ? Success::from( $orders->total ) : Failure::from( ExportError::QueryFailed );
+		return \is_object( $orders ) && \is_int( $orders->total ?? null ) ? $orders->total : new \WP_Error( 'query_failed' );
 	}
 
 	// endregion

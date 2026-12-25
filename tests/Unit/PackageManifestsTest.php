@@ -29,9 +29,6 @@ final class PackageManifestsTest extends TestCase {
 			'branch-alias' => array( 'dev-trunk' => '2.x-dev' ),
 			'requires-wp'  => '5.8',
 		),
-		'shared'      => array(
-			'branch-alias' => array( 'dev-trunk' => '2.x-dev' ),
-		),
 		'core'        => array(
 			'branch-alias' => array( 'dev-trunk' => '2.x-dev' ),
 			'requires-wp'  => '7.2',
@@ -50,7 +47,6 @@ final class PackageManifestsTest extends TestCase {
 
 	protected const array OWNERS = array(
 		'Tiparna\\Framework\\Bootstrap\\'   => 'tiparna/framework-bootstrap',
-		'Tiparna\\Framework\\Shared\\'      => 'tiparna/framework-shared',
 		'Tiparna\\Framework\\Core\\'        => 'tiparna/framework-core',
 		'Tiparna\\Framework\\Settings\\'    => 'tiparna/framework-settings',
 		'Tiparna\\Framework\\WooCommerce\\' => 'tiparna/framework-woocommerce',
@@ -99,6 +95,30 @@ final class PackageManifestsTest extends TestCase {
 		self::assertSame( array(), $violations );
 	}
 
+	public function test_a_folder_of_core_references_only_the_layers_below_it(): void {
+		$violations = array();
+		foreach ( \glob( self::packages_directory() . '/core/src/*', \GLOB_ONLYDIR ) as $directory ) {
+			$folder  = \basename( $directory );
+			$allowed = match ( $folder ) {
+				'Shared'         => array( 'Shared' ),
+				'Infrastructure' => array( '', 'Infrastructure', 'Shared' ),
+				default          => array( '', 'Infrastructure', 'Shared', $folder ),
+			};
+
+			$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $directory, \FilesystemIterator::SKIP_DOTS ) );
+			foreach ( new \RegexIterator( $files, '/\.php$/' ) as $file ) {
+				foreach ( self::referenced_names( $file->getPathname() ) as $name ) {
+					// The first group is empty for a type of core's root.
+					if ( 1 === \preg_match( '/^Tiparna\\\\Framework\\\\Core\\\\(?:(\w+)\\\\)?\w/', $name, $matches ) && ! \in_array( $matches[1] ?? '', $allowed, true ) ) {
+						$violations[] = $file->getPathname() . ": $name";
+					}
+				}
+			}
+		}
+
+		self::assertSame( array(), $violations );
+	}
+
 	public function test_a_name_a_development_package_owns_is_foreign_and_a_native_or_host_name_is_not(): void {
 		$allowed = self::closure( 'core' );
 
@@ -113,7 +133,7 @@ final class PackageManifestsTest extends TestCase {
 
 	public function test_a_closure_holds_the_package_and_every_package_below_it(): void {
 		self::assertEqualsCanonicalizing(
-			array( 'tiparna/framework-woocommerce', 'tiparna/framework-settings', 'tiparna/framework-core', 'tiparna/framework-bootstrap', 'tiparna/framework-shared', 'ext-filter', 'php', 'psr/clock', 'psr/container', 'psr/log', 'psr/simple-cache' ),
+			array( 'tiparna/framework-woocommerce', 'tiparna/framework-settings', 'tiparna/framework-core', 'tiparna/framework-bootstrap', 'ext-filter', 'php', 'psr/clock', 'psr/container', 'psr/log', 'psr/simple-cache' ),
 			self::closure( 'woocommerce' )
 		);
 	}
@@ -144,9 +164,9 @@ final class PackageManifestsTest extends TestCase {
 		self::assertSame( array( 'psr-4' => array( $prefix => 'src/' ) ), self::read_manifest( $package )['autoload'] ?? null );
 	}
 
-	public function test_every_file_outside_the_shared_package_exits_without_wordpress_right_after_its_use_block(): void {
+	public function test_every_file_exits_without_wordpress_right_after_its_use_block(): void {
 		$unguarded = array();
-		foreach ( \array_diff( \array_keys( self::REQUIRES ), array( 'shared' ) ) as $package ) {
+		foreach ( \array_keys( self::REQUIRES ) as $package ) {
 			$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::packages_directory() . "/$package", \FilesystemIterator::SKIP_DOTS ) );
 			foreach ( new \RegexIterator( $files, '#(?<!/index)\.php$#' ) as $file ) {
 				$code      = (string) \file_get_contents( $file->getPathname() );

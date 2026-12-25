@@ -11,7 +11,7 @@ use Tiparna\Framework\Core\AdminNotice\AdminNotices;
 use Tiparna\Framework\Core\AdminNotice\Notice;
 use Tiparna\Framework\Core\AdminNotice\NoticeScope;
 use Tiparna\Framework\Core\AdminNotice\NoticeType;
-use Tiparna\Framework\Core\Logging\ErrorLogLogger;
+use Tiparna\Framework\Core\Infrastructure\Logging\ErrorLogLogger;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Settings\EditScreen\Hosts\PostMetaBox;
 use Tiparna\Framework\Settings\EditScreen\ObjectForm;

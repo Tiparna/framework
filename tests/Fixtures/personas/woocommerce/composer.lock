@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7df2838ef1df709ea41b26bce91b575a",
+    "content-hash": "ecc3e8386bb23025460bdb2095d957d3",
     "packages": [],
     "packages-dev": [
         {
@@ -4623,7 +4623,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../../../packages/core",
-                "reference": "8b71f61d9e0632a5d74fb88c68fbe711b479efa3"
+                "reference": "f791e6504b253c90119b4877f7f526c929380df8"
             },
             "require": {
                 "ext-filter": "*",
@@ -4632,8 +4632,7 @@
                 "psr/container": "^2.0.2",
                 "psr/log": "^3.0.2",
                 "psr/simple-cache": "^3",
-                "tiparna/framework-bootstrap": "^2.0",
-                "tiparna/framework-shared": "^2.0"
+                "tiparna/framework-bootstrap": "^2.0"
             },
             "type": "library",
             "extra": {
@@ -4687,38 +4686,6 @@
                 "GPL-3.0-or-later"
             ],
             "description": "Settings screens and edit-screen fields declared as data, so WordPress's own APIs render, validate and save them and a plugin never hand-writes form handling.",
-            "homepage": "https://github.com/tiparna/framework",
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
-        {
-            "name": "tiparna/framework-shared",
-            "version": "dev-trunk",
-            "dist": {
-                "type": "path",
-                "url": "../../../../packages/shared",
-                "reference": "b67ba5cbb2e27b8184565e525ab0f53a87d4e7e4"
-            },
-            "require": {
-                "php": ">=8.5"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-trunk": "2.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Tiparna\\Framework\\Shared\\": "src/"
-                }
-            },
-            "license": [
-                "GPL-3.0-or-later"
-            ],
-            "description": "The WordPress-free building blocks every framework package shares, kept portable enough to work unchanged in any PHP project.",
             "homepage": "https://github.com/tiparna/framework",
             "transport-options": {
                 "symlink": false,
