@@ -295,7 +295,7 @@ final class UninstallerOnNetworkTest extends TestCase {
 			'user_meta_site'   => array( "{$this->prefix}_site_state" ),
 			'user_meta_global' => array( "{$this->prefix}_global_state" ),
 			'network_options'  => array( "{$this->prefix}_network_settings" ),
-			'cron_hooks'       => array( "{$this->prefix}_cron" ),
+			'scheduled_hooks'  => array( "{$this->prefix}_cron" ),
 		);
 	}
 

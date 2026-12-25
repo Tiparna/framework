@@ -309,7 +309,7 @@ final class UninstallerTest extends TestCase {
 		try {
 			Uninstaller::run(
 				$this->uninstalled_plugin(),
-				array( 'cron_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
+				array( 'scheduled_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
 				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 			);
 		} finally {
@@ -324,13 +324,13 @@ final class UninstallerTest extends TestCase {
 	}
 
 	#[DataProvider( 'retaining_and_consenting' )]
-	public function test_cron_hooks_are_unscheduled_with_every_argument_variant_whatever_the_consent( bool $consenting ): void {
+	public function test_cron_events_are_unscheduled_with_every_argument_variant_whatever_the_consent( bool $consenting ): void {
 		update_option( "{$this->prefix}_remove_data", $consenting ? 'yes' : 'no' );
 		wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron", array( 1 ) );
 		wp_schedule_single_event( \time() + 3600, "{$this->prefix}_cron", array( 2 ) );
 		wp_schedule_single_event( \time() + 3600, "{$this->prefix}_foreign_cron" );
 
-		Uninstaller::run( $this->uninstalled_plugin(), array( 'cron_hooks' => array( "{$this->prefix}_cron" ) ), array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) );
+		Uninstaller::run( $this->uninstalled_plugin(), array( 'scheduled_hooks' => array( "{$this->prefix}_cron" ) ), array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) );
 
 		self::assertFalse( wp_next_scheduled( "{$this->prefix}_cron", array( 1 ) ) );
 		self::assertFalse( wp_next_scheduled( "{$this->prefix}_cron", array( 2 ) ) );
@@ -348,8 +348,8 @@ final class UninstallerTest extends TestCase {
 		Uninstaller::run(
 			$this->uninstalled_plugin(),
 			array(
-				'as_hooks'  => array( "{$this->prefix}_as" ),
-				'as_groups' => array( "$this->prefix-group" ),
+				'scheduled_hooks' => array( "{$this->prefix}_as" ),
+				'as_groups'       => array( "$this->prefix-group" ),
 			),
 			array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 		);
@@ -367,8 +367,8 @@ final class UninstallerTest extends TestCase {
 		Uninstaller::run(
 			$this->uninstalled_plugin(),
 			array(
-				'as_hooks'  => array( '0' ),
-				'as_groups' => array( '0' ),
+				'scheduled_hooks' => array( '0' ),
+				'as_groups'       => array( '0' ),
 			),
 			array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 		);
@@ -419,7 +419,7 @@ final class UninstallerTest extends TestCase {
 		try {
 			Uninstaller::run(
 				$this->uninstalled_plugin(),
-				array( 'cron_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
+				array( 'scheduled_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
 				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 			);
 		} catch ( RuntimeException $exception ) {
@@ -435,7 +435,7 @@ final class UninstallerTest extends TestCase {
 
 		Uninstaller::run(
 			$this->uninstalled_plugin(),
-			array( 'cron_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
+			array( 'scheduled_hooks' => array( "{$this->prefix}_cron" ) ) + $this->footprint(),
 			array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 		);
 
@@ -453,8 +453,8 @@ final class UninstallerTest extends TestCase {
 			Uninstaller::run(
 				$this->uninstalled_plugin(),
 				array(
-					'cron_hooks' => array( "{$this->prefix}_cron" ),
-					'options'    => array( "{$this->prefix}_settings" ),
+					'scheduled_hooks' => array( "{$this->prefix}_cron" ),
+					'options'         => array( "{$this->prefix}_settings" ),
 				),
 				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) + $this->recording_cleanup( true )
 			);
@@ -513,7 +513,7 @@ final class UninstallerTest extends TestCase {
 		try {
 			Uninstaller::run(
 				$this->uninstalled_plugin(),
-				array( 'as_hooks' => array( "{$this->prefix}_as" ) ) + $this->footprint(),
+				array( 'scheduled_hooks' => array( "{$this->prefix}_as" ) ) + $this->footprint(),
 				array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) )
 			);
 		} finally {

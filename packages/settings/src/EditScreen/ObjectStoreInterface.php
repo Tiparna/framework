@@ -29,6 +29,8 @@ interface ObjectStoreInterface {
 	/**
 	 * Stores the values under their keys for the object, each as given and each a scalar, null or an array of them.
 	 *
+	 * The form shows the error's message to the user who saved. WordPress and WooCommerce often report no failed write, so a store that writes through them reads the values back.
+	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
@@ -37,7 +39,7 @@ interface ObjectStoreInterface {
 	 *
 	 * @throws  InvalidArgumentException Thrown when a value holds anything but scalars, null and arrays, before any value is stored.
 	 *
-	 * @return  void
+	 * @return  true|\WP_Error True once every value is stored, or an error that tells the user what was not.
 	 */
-	public function update_values( int $object_id, array $values ): void;
+	public function update_values( int $object_id, array $values ): true|\WP_Error;
 }

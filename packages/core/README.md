@@ -62,7 +62,7 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 ## Usage
 
-`PluginBoot` runs a plugin's composition inside the boot error boundary, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Capability/` the capability grants, `Migration/` the migration runner and `Uninstallation/` the engine `uninstall.php` runs.
+`PluginBoot` runs a plugin's composition inside the boot error boundary, `PluginRequirements` checks what the plugin needs to run, and `PluginKernel` registers its components, each a `ComponentInterface` that `ConditionalComponentInterface` gates and `CompositeComponentInterface` groups. `AdminNotice/` holds the notices, `Asset/` the script and style registration, `Capability/` the capability grants, `Migration/` the migration runner and `Uninstallation/` the engine `uninstall.php` runs.
 
 `Infrastructure/` holds the services that these and a plugin's own components call: `Caching/` two PSR-16 caches, `Locking/` a lock, `Logging/` the PSR-3 loggers, `Scheduling/` the scheduler with its hook and recurrence types and `Storage/` the option rows. `Shared/` holds plain PHP that calls no WordPress and uses no other part of core: a PSR-20 clock, a base for value objects that compare by their values, `ArrayableInterface` for an object that round-trips through an array any store keeps, whatever prefix scopes its class, and the exceptions the framework throws, which extend PHP's `InvalidArgumentException`, `LogicException` and `RuntimeException` and share `ExceptionInterface`, so one `catch` takes them all.
 
@@ -97,7 +97,7 @@ function acme_pc_plugin(): Plugin {
 }
 ```
 
-One composition root builds the plugin. It builds one `PluginIdentity` from the entry file, the slug and the prefix, and hands it to every framework class it builds, in place of those strings: the slug names the plugin's REST namespace and, with underscores for its dashes, roots its hook names, and the prefix starts every option, transient and meta name the framework stores for the plugin. The container defines the identity, so a component that builds a settings page or form takes it by constructor. `PluginBoot` runs its composition and, when it throws, logs the failure and tells administrators instead of breaking the site, rethrowing only in local and development environments. The composition registers the migration runner, over the steps that the plugin's final `Migrations` class returns as first-class callables to its protected statics, then boots the kernel, which builds each top-level component through the container, the scheduler first, and registers its hooks:
+One composition root builds the plugin. It builds one `PluginIdentity` from the entry file, the slug and the prefix, and hands it to every framework class it builds, in place of those strings: the slug names the plugin's REST namespace and, with underscores for its dashes, roots its hook names, and the prefix starts every option, transient and meta name the framework stores for the plugin. The container defines the identity, so a component that builds a settings page or form takes it by constructor. `PluginBoot` runs its composition and, when it throws, logs the failure and tells administrators instead of breaking the site, rethrowing only in local and development environments. The composition first checks what the plugin needs beyond the floors its headers declare: `PluginRequirements::check()` takes each need, such as another plugin at a version, a PHP extension or a setting, by a name and whether it is met, and shows a notice that names those that are not. The composition then returns `false`, which leaves the plugin off without an error. A need of one feature goes into its component's `should_load()` instead, which shows no notice. The composition next registers the migration runner, over the steps that the plugin's final `Migrations` class returns as first-class callables to its protected statics, then boots the kernel, which builds each top-level component through the container, the scheduler first, and registers its hooks:
 
 ```php
 use Acme\PersonaCore\Scoped\DI\Container;
@@ -110,6 +110,7 @@ use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\Migration\MigrationRunner;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginBoot;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginIdentity;
 use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginKernel;
+use Acme\PersonaCore\Scoped\Tiparna\Framework\Core\PluginRequirements;
 
 // ...
 
@@ -146,6 +147,10 @@ final class Plugin {
 	// ...
 
 	protected function compose(): bool {
+		if ( ! PluginRequirements::check( $this->identity, array( 'PHP extension mbstring' => \extension_loaded( 'mbstring' ) ) ) ) {
+			return false;
+		}
+
 		$this->migrations = new MigrationRunner( $this->identity, Migrations::get_steps(), $this->logger, $this->scheduler );
 		$this->migrations->register_hooks();
 
@@ -185,9 +190,9 @@ final class Greeting implements ComponentInterface {
 }
 ```
 
-`Assets`, which the container builds from the identity, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when its build lists `wp-i18n`, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and no dependencies, so a script gets no translations, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
+`Assets`, which the container builds from the identity, registers the plugin's wp-scripts builds with the dependencies and version each file's `.asset.php` gives, a `style-{entry}.css` chunk reading its entry's. A build lists only what a script imports, so both methods also take the handles of WordPress's or a plugin's other scripts and stylesheets. `register_script()` loads a script's translations, under the plugin's slug, from its `languages/` directory when `wp-i18n` is among its dependencies, and `register_style()` gives a stylesheet the right-to-left variant wp-scripts writes beside it. Only wp-scripts builds are supported. As a best effort, a file without an `.asset.php` registers with its modification time as its version and only the dependencies it is given, and a stylesheet without a `-rtl.css` keeps its own file on right-to-left sites.
 
-The footprint, a constant of the composition root, names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. On deactivation `Scheduler::unschedule_footprint()` unschedules the hooks it names on the current site and logs each one it cannot, so the footprint lists every hook the plugin's scheduler takes under `cron_hooks`, beside the Action Scheduler group under `as_groups`, which only uninstall clears. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
+The footprint, a constant of the composition root, names the plugin's data by kind; `Uninstaller`'s `Footprint` type lists the kinds. On deactivation `Scheduler::unschedule_footprint()` unschedules the jobs it names on the current site, in WP-Cron and in Action Scheduler, and logs each name it cannot. The footprint lists every hook the plugin schedules under `scheduled_hooks`, and under `as_groups` the scheduler's Action Scheduler group, the plugin's prefix, so an action whose hook nobody listed goes too. A plugin therefore recreates a one-off job from its stored data once it is active again. The plugin's `uninstall.php` hands it to `Uninstaller::run()`, which unschedules the plugin's jobs on every site, deletes the rest of the footprint on each site that consents and, once any site consented, empties the object cache. A site consents through an option that holds `yes` or a constant defined as `true`. The file loads the engine as the main file does, builds the plugin's identity from the root's constants, and on a site below the floors or with an incomplete build it keeps the data:
 
 ```php
 	public const array FOOTPRINT = array(
@@ -195,7 +200,7 @@ The footprint, a constant of the composition root, names the plugin's data by ki
 		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
 		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
 		'network_options'           => array( 'acme_pc_network_notices' ),
-		'cron_hooks'                => array( 'acme_persona_core/migration/run' ),
+		'scheduled_hooks'           => array( 'acme_persona_core/migration/run' ),
 		'as_groups'                 => array( self::PREFIX ),
 	);
 ```

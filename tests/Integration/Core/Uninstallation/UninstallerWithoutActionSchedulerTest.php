@@ -23,10 +23,9 @@ final class UninstallerWithoutActionSchedulerTest extends TestCase {
 		Uninstaller::run(
 			$this->uninstalled_plugin(),
 			array(
-				'cron_hooks' => array( "{$this->prefix}_cron" ),
-				'as_hooks'   => array( "{$this->prefix}_as" ),
-				'as_groups'  => array( "$this->prefix-group" ),
-				'options'    => array( "{$this->prefix}_settings" ),
+				'scheduled_hooks' => array( "{$this->prefix}_cron", "{$this->prefix}_as" ),
+				'as_groups'       => array( "$this->prefix-group" ),
+				'options'         => array( "{$this->prefix}_settings" ),
 			),
 			array( 'consent' => array( 'option' => "{$this->prefix}_remove_data" ) ) + $this->recording_cleanup()
 		);

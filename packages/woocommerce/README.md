@@ -63,11 +63,11 @@ return ( require __DIR__ . '/vendor/tiparna/configs/php/php-scoper/scoper-base.i
 
 ## Usage
 
-`Logging/` extends core's logging and `EditScreen/` settings' object forms, while `ProductData/` and `Setting/` are WooCommerce screens built on settings' `Forms`. A `SettingsTab` adds a WooCommerce settings tab, and a `SettingsSection`, which a component constructs in its `register_hooks()`, adds a section to any tab that returns no fields for a section it does not define, as WooCommerce's own tabs and a `SettingsTab` do. An `OrderMetaBox` hosts an object form on the order edit screens and stores through `OrderMetaStore`, and `ProductMeta::get_value()` reads a product field's stored value, or a fallback only where the meta is absent.
+`Logging/` extends core's logging and `EditScreen/` settings' object forms, while `ProductData/` and `Setting/` are WooCommerce screens built on settings' `Forms`. A component constructs each helper in its `register_hooks()` and calls the helper's own: a `SettingsTab` adds a WooCommerce settings tab, and a `SettingsSection` adds a section to any tab that returns no fields for a section it does not define, as WooCommerce's own tabs and a `SettingsTab` do. An `OrderMetaBox` hosts an object form on the order edit screens and stores through `OrderMetaStore`, and `ProductMeta::get_value()` reads a product field's stored value, or a fallback only where the meta is absent.
 
 The plugin's main file defines its file constant and loads bootstrap's prefixed copy as bootstrap's README shows, then requires its autoloader and `functions.php` once the floor check passes.
 
-The helpers need no kernel. On `plugins_loaded` at priority 15, after WooCommerce has loaded, the plugin builds its `PluginIdentity`, checks WooCommerce against the floor its entry file declares, registers a product data tab and adds a settings tab in WooCommerce's filter, where `WC_Settings_Page` exists:
+The helpers need no kernel. On `plugins_loaded` at priority 15, after WooCommerce has loaded, the plugin builds its `PluginIdentity`, checks WooCommerce against the floor its entry file declares, and registers a product data tab and a settings tab:
 
 ```php
 use Acme\PersonaWooCommerce\Packing;
@@ -88,21 +88,7 @@ add_action(
 		}
 
 		new ProductDataTab( $identity, Packing::PREFIX, new Packing() )->register_hooks();
-		add_filter(
-			'woocommerce_get_settings_pages',
-			static function ( array $pages ): array {
-				// WooCommerce's settings page class, which the tab extends, exists only once this filter runs.
-				$pages[] = new SettingsTab(
-					Packing::PREFIX,
-					array(
-						'label'    => __( 'Packing', 'acme-persona-woocommerce' ),
-						'sections' => array( '' => __( 'General', 'acme-persona-woocommerce' ) ),
-					),
-					new Packing()
-				);
-				return $pages;
-			}
-		);
+		new SettingsTab( Packing::PREFIX, new Packing() )->register_hooks();
 		add_action(
 			'woocommerce_update_options_' . Packing::PREFIX,
 			static function () use ( $identity ): void {
@@ -117,7 +103,17 @@ add_action(
 A definition object declares both tabs' fields as data, which the helpers render, validate and save through WooCommerce's own screens:
 
 ```php
-final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsDefinitionInterface {
+final class Packing implements ProductDataTabDefinitionInterface, SettingsTabDefinitionInterface {
+	// ...
+
+	#[\Override]
+	public function get_settings_tab( string $tab_id ): array {
+		return array(
+			'label'    => __( 'Packing', 'acme-persona-woocommerce' ),
+			'sections' => array( '' => __( 'General', 'acme-persona-woocommerce' ) ),
+		);
+	}
+
 	// ...
 
 	#[\Override]
@@ -149,7 +145,7 @@ final class Packing implements ProductDataTabDefinitionInterface, SectionFieldsD
 						array(
 							'type'  => 'text',
 							'id'    => self::META_BOX,
-							'label' => __( 'Box', 'acme-persona-woocommerce' ),
+							'title' => __( 'Box', 'acme-persona-woocommerce' ),
 						),
 					),
 				),
@@ -199,8 +195,6 @@ A plugin built on the package meets these limitations:
 The four packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
 The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
-
-`SettingsTab` extends WooCommerce's `WC_Settings_Page`, so the methods it inherits and the hooks WooCommerce registers it on follow WooCommerce and may change in a minor release.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 

@@ -10,38 +10,14 @@ use Tiparna\Framework\Settings\Forms;
 /**
  * Adds a WooCommerce settings tab whose sections hold framework field arrays, saved through WooCommerce's settings API.
  *
- * WooCommerce loads its settings page class only for the woocommerce_get_settings_pages filter, so the tab is constructed in that filter's callback, which registers it. The tab owns every field of its sections after WooCommerce's settings filter, including fields other plugins add there.
+ * A component constructs the tab and calls its register_hooks() in its own register_hooks().
  *
  * @since   2.0.0
  * @version 2.0.0
  *
  * @phpstan-type Tab array{label: string, sections: array<string, string>}
  */
-final class SettingsTab extends \WC_Settings_Page {
-	// region FIELDS AND CONSTANTS
-
-	/**
-	 * The labels of the tab's sections by id, with the default section under an empty id.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     array<string, string>
-	 */
-	protected array $sections;
-
-	/**
-	 * The owner of the fields of the tab's sections.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @var     Fields
-	 */
-	protected Fields $owner;
-
-	// endregion
-
+final class SettingsTab {
 	// region MAGIC METHODS
 
 	/**
@@ -50,67 +26,54 @@ final class SettingsTab extends \WC_Settings_Page {
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   string                           $id         The tab's id, which WooCommerce puts in the tab's URL.
-	 * @param   Tab                              $tab        The tab's label and the labels of its sections by id.
-	 * @param   SectionFieldsDefinitionInterface $definition The definition of the sections' fields, which the tab asks for each time WooCommerce asks for a section's fields.
+	 * @param   string                         $id         The tab's id, which WooCommerce puts in the tab's URL.
+	 * @param   SettingsTabDefinitionInterface $definition The definition, which the tab asks for its labels when WooCommerce builds its settings pages and for a section's fields each time WooCommerce asks for them.
 	 *
-	 * @throws  InvalidArgumentException Thrown when the id is not a valid key, or it or a section key is not one WooCommerce keeps as it is.
+	 * @throws  InvalidArgumentException Thrown when the id is not a valid key, or not one WooCommerce keeps as it is.
 	 */
 	public function __construct(
-		string $id,
-		array $tab,
-		protected SectionFieldsDefinitionInterface $definition
+		protected string $id,
+		protected SettingsTabDefinitionInterface $definition
 	) {
 		Forms::check_helper_id( $id );
-		$section_ids = \array_map( 'strval', \array_keys( $tab['sections'] ) );
-		foreach ( array( $id, ...$section_ids ) as $checked ) {
-			Fields::check_id( $checked );
-		}
-
-		$this->id       = $id;
-		$this->label    = $tab['label'];
-		$this->sections = $tab['sections'];
-		parent::__construct();
-
-		$this->owner = new Fields( $section_ids );
-		$this->owner->register_hooks( $id );
+		Fields::check_id( $id );
 	}
 
 	// endregion
 
-	// region INHERITED METHODS
+	// region METHODS
 
 	/**
-	 * {@inheritDoc}
+	 * Registers the hook that adds the tab to WooCommerce's settings pages.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @return  array<string, string>
+	 * @return  void
 	 */
-	#[\Override]
-	protected function get_own_sections(): array {
-		return $this->sections;
+	public function register_hooks(): void {
+		add_filter( 'woocommerce_get_settings_pages', array( $this, 'add_page' ) );
 	}
 
+	// endregion
+
+	// region HOOKS
+
 	/**
-	 * Returns the fields of one of the tab's sections, built each time WooCommerce asks, as its own pages build theirs, or those of a section another plugin registered on the tab.
+	 * Adds the tab's settings page to WooCommerce's, which load the class it extends only for this filter.
 	 *
 	 * @since   2.0.0
 	 * @version 2.0.0
 	 *
-	 * @param   mixed $section_id The section's id.
+	 * @param   array<mixed> $pages WooCommerce's settings pages.
+	 *
+	 * @throws  InvalidArgumentException Thrown when a section's id is not one WooCommerce keeps as it is.
 	 *
 	 * @return  array<mixed>
 	 */
-	#[\Override]
-	protected function get_settings_for_section_core( mixed $section_id ): array {
-		$section_id = \is_int( $section_id ) || \is_string( $section_id ) ? (string) $section_id : ''; // WooCommerce's REST registrar passes get_sections()' keys, which PHP holds as integers for ids such as '2025'.
-		if ( ! isset( $this->sections[ $section_id ] ) ) {
-			return parent::get_settings_for_section_core( $section_id );
-		}
-
-		return $this->definition->get_section_fields( $this->id, $section_id );
+	public function add_page( array $pages ): array {
+		$pages[] = new SettingsPage( $this->id, $this->definition );
+		return $pages;
 	}
 
 	// endregion

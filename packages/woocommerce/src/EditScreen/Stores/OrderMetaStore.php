@@ -48,11 +48,11 @@ final class OrderMetaStore implements ObjectStoreInterface {
 	 * @version 2.0.0
 	 */
 	#[\Override]
-	public function update_values( int $object_id, array $values ): void {
+	public function update_values( int $object_id, array $values ): true|\WP_Error {
 		StoredData::check_values( $values );
 		$order = wc_get_order( $object_id );
 		if ( ! $order instanceof \WC_Abstract_Order ) {
-			return;
+			return new \WP_Error( 'order_missing', __( 'The values were not saved, because the order no longer exists.', 'tiparna-framework' ) );
 		}
 
 		foreach ( $values as $key => $value ) {
@@ -61,6 +61,16 @@ final class OrderMetaStore implements ObjectStoreInterface {
 		}
 
 		$order->save();
+
+		// WooCommerce logs a failed save and reports none, so the order is read again.
+		$stored = $this->get_values( $object_id, \array_map( \strval( ... ), \array_keys( $values ) ) );
+		foreach ( $values as $key => $value ) {
+			if ( ( \is_scalar( $value ) ? (string) $value : $value ) !== ( $stored[ $key ] ?? null ) ) {
+				return new \WP_Error( 'not_saved', __( 'Some of the values could not be saved. Try again.', 'tiparna-framework' ) );
+			}
+		}
+
+		return true;
 	}
 
 	// endregion

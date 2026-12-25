@@ -7,12 +7,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\ProvidesRequirementFixturesTrait;
 use Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 #[CoversClass( WooCommerceRequirement::class )]
 final class WooCommerceRequirementTest extends TestCase {
 	use CreatesUsersTrait;
-	use RequirementFixturesTrait;
+	use ProvidesRequirementFixturesTrait;
 
 	// Data providers run in every environment, WooCommerce's or not, so the installed version is resolved in the test.
 	public static function met_floors(): array {

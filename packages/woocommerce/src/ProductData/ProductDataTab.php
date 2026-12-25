@@ -12,14 +12,14 @@ use Tiparna\Framework\Settings\Forms;
 /**
  * Adds a tab to WooCommerce's product data box whose panel edits product meta through field arrays.
  *
- * Fields take the arguments of WooCommerce's woocommerce_wp_* functions, which draw the built-in types, plus a type, a default, validate and render, and each stores under its name, or its id, without brackets. A field with a render callable and a checkboxes group print in WooCommerce's row around Forms::render_control(), and that row is a paragraph, or for a group type a fieldset its label names, so render returns inline content, as Forms::render_control() asks with its phrasing flag.
+ * Fields are those of Forms, plus the class of the row and a name, and each stores under its name, or its id, without brackets. WooCommerce's woocommerce_wp_* functions draw the built-in types. A field with a render callable and a checkboxes group print in WooCommerce's row around Forms::render_control(), and that row is a paragraph, or for a group type a fieldset its label names, so render returns inline content, as Forms::render_control() asks with its phrasing flag.
  *
  * @since   2.0.0
  * @version 2.0.0
  *
  * @phpstan-import-type FieldValidator from Forms
  * @phpstan-import-type FieldRenderer from Forms
- * @phpstan-type        ProductField array{type: string, id?: string, label?: string, description?: string, desc_tip?: bool, name?: string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, style?: string, wrapper_class?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
+ * @phpstan-type        ProductField array{type: string, id?: string, title?: string, desc?: string, desc_tip?: bool|string, name?: string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, wrapper_class?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
  * @phpstan-type        Group array{class?: list<string>, fields: list<ProductField>}
  * @phpstan-type        Tab array{label: string, priority?: int, class?: list<string>, groups: list<Group>}
  */
@@ -180,8 +180,8 @@ final class ProductDataTab {
 		}
 
 		foreach ( $result['errors'] as $id => $error ) {
-			// WooCommerce prints its meta box errors through wp_kses_post(), which would keep markup from a label or a rejection's message.
-			\WC_Admin_Meta_Boxes::add_error( esc_html( Forms::get_rejection_message( $this->get_title( $fields[ $id ] ), $error ) ) );
+			// WooCommerce prints its meta box errors through wp_kses_post(), which would keep markup from a title or a rejection's message.
+			\WC_Admin_Meta_Boxes::add_error( esc_html( Forms::get_rejection_message( Forms::get_title( $fields[ $id ] ), $error ) ) );
 		}
 	}
 
@@ -249,61 +249,70 @@ final class ProductDataTab {
 			return;
 		}
 
-		$id             = $field['id'];
-		$key            = $this->get_key( $field );
-		$field['label'] = $this->get_title( $field );
-		$field['name']  = $key;
+		$id    = $field['id'];
+		$key   = $this->get_key( $field );
+		$title = Forms::get_title( $field );
 		// WooCommerce reads post meta by id when the value is null, and the edit context keeps a view filter's value from being saved back.
-		$field['value'] = ProductMeta::get_value( $product, $key, $field['default'] ?? '', 'edit' );
-		$row_class      = \trim( "form-field {$id}_field " . ( $field['wrapper_class'] ?? '' ) );
+		$value = ProductMeta::get_value( $product, $key, $field['default'] ?? '', 'edit' );
 
 		if ( isset( $field['render'] ) || \in_array( $field['type'], array( 'radio', 'checkboxes' ), true ) ) {
-			// The row's legend or label names the control, so Forms draws it as phrasing content, as WooCommerce's own rows hold theirs, with the description as a group's help.
-			$control = isset( $field['render'] ) ? $field : array( 'desc' => $field['description'] ?? '' ) + $field;
-			$group   = Forms::is_group( $field );
-			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $field['label'] ) . '</legend>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $field['label'] ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
-			echo Forms::render_control( $control, $field['value'], $key, $id, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_control() escapes the control, and a render callable its own.
+			$row_class = \trim( "form-field {$id}_field " . ( $field['wrapper_class'] ?? '' ) );
+			$group     = Forms::is_group( $field );
+			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $title ) . '</legend>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $title ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
+			// The row's legend or label names the control, so Forms draws it as phrasing content, as WooCommerce's own rows hold theirs.
+			echo Forms::render_control( $field, $value, $key, $id, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_control() escapes the control, and a render callable its own.
 			echo $group ? '</fieldset>' : '</p>';
 
 			return;
 		}
+
+		// WooCommerce's functions print either a description or a tip, so a tip of its own joins the description, as Forms prints both below the control.
+		$tip = $field['desc_tip'] ?? false;
+		$row = array(
+			'label'       => $title,
+			'description' => \trim( ( $field['desc'] ?? '' ) . ( \is_string( $tip ) ? " $tip" : '' ) ),
+			'desc_tip'    => true === $tip,
+			'style'       => $field['css'] ?? '',
+			'name'        => $key,
+			'value'       => $value,
+		) + $field;
 
 		switch ( $field['type'] ) {
 			case 'text':
 			case 'number':
 			case 'email':
 			case 'url':
-				if ( \is_string( $field['value'] ) ) { // WooCommerce prints the value through esc_attr(), which leaves an escaped value unchanged.
-					$field['value'] = Forms::escape_attribute( $field['value'] );
+				if ( \is_string( $row['value'] ) ) { // WooCommerce prints the value through esc_attr(), which leaves an escaped value unchanged.
+					$row['value'] = Forms::escape_attribute( $row['value'] );
 				}
 
-				$field['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + ( Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $field['type'] ] ?? array() );
-				woocommerce_wp_text_input( $field );
+				$row['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + ( Forms::DEFAULT_CUSTOM_ATTRIBUTES[ $field['type'] ] ?? array() );
+				woocommerce_wp_text_input( $row );
 				break;
 			case 'textarea':
-				woocommerce_wp_textarea_input( $field );
+				woocommerce_wp_textarea_input( $row );
 				break;
 			case 'checkbox':
 				if ( Forms::is_disabled( $field ) ) { // WooCommerce ignores a checkbox's top-level disabled, and prints its hidden unchecked input even for a disabled checkbox.
-					$field['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + array( 'disabled' => 'disabled' );
+					$row['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + array( 'disabled' => 'disabled' );
 				} else {
-					$field['unchecked_value'] = 'no';
+					$row['unchecked_value'] = 'no';
 				}
 
-				$field['value'] = Forms::is_checked( $field['value'] ) ? 'yes' : 'no'; // WooCommerce checks the box only for 'yes'.
-				woocommerce_wp_checkbox( array( 'checked_value' => 'yes' ) + $field );
+				$row['value'] = Forms::is_checked( $row['value'] ) ? 'yes' : 'no'; // WooCommerce checks the box only for 'yes'.
+				woocommerce_wp_checkbox( array( 'checked_value' => 'yes' ) + $row );
 				break;
 			case 'select':
-				woocommerce_wp_select( $field );
+				woocommerce_wp_select( $row );
 				break;
 			case 'multiselect':
 				if ( ! Forms::is_disabled( $field ) ) {
 					echo Forms::render_hidden_input( $key, '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_hidden_input() escapes the input.
 				}
 
-				$field['name']              = "{$key}[]";
-				$field['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + array( 'multiple' => 'multiple' );
-				woocommerce_wp_select( $field );
+				$row['name']              = "{$key}[]";
+				$row['custom_attributes'] = ( $field['custom_attributes'] ?? array() ) + array( 'multiple' => 'multiple' );
+				woocommerce_wp_select( $row );
 				break;
 		}
 	}
@@ -320,20 +329,6 @@ final class ProductDataTab {
 	 */
 	protected function get_key( array $field ): string {
 		return \rtrim( $field['name'] ?? $field['id'] ?? '', '[]' );
-	}
-
-	/**
-	 * Returns the field's label, or its id when the label is empty, so that every row and rejection names its field.
-	 *
-	 * @since   2.0.0
-	 * @version 2.0.0
-	 *
-	 * @param   ProductField $field The field.
-	 *
-	 * @return  string
-	 */
-	protected function get_title( array $field ): string {
-		return Forms::get_title( array( 'title' => $field['label'] ?? '' ) + $field );
 	}
 
 	/**

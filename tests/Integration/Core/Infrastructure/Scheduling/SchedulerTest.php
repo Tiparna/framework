@@ -575,21 +575,23 @@ final class SchedulerTest extends TestCase {
 		self::assertCount( 1, as_get_scheduled_actions( $other, 'ids' ) );
 	}
 
-	public function test_unscheduling_a_footprint_unschedules_each_hook_it_names(): void {
+	public function test_unscheduling_a_footprint_unschedules_each_hook_and_group_it_names(): void {
 		wp_schedule_single_event( \time() + 3600, $this->hook );
-		as_enqueue_async_action( "{$this->hook}_action", array(), self::GROUP );
-		as_enqueue_async_action( "{$this->hook}_other", array(), self::GROUP );
+		as_enqueue_async_action( "{$this->hook}_action" );
+		as_enqueue_async_action( "{$this->hook}_grouped", array(), self::GROUP );
+		as_enqueue_async_action( "{$this->hook}_other" );
 
 		$this->make_scheduler( 'action-scheduler' )->unschedule_footprint(
 			array(
 				'option_prefixes' => array( 'acme_' ),
-				'cron_hooks'      => array( $this->hook ),
-				'as_hooks'        => array( "{$this->hook}_action" ),
+				'scheduled_hooks' => array( $this->hook, "{$this->hook}_action" ),
+				'as_groups'       => array( self::GROUP, '0' ),
 			)
 		);
 
 		self::assertSame( array(), $this->cron_events() );
 		self::assertFalse( as_has_scheduled_action( "{$this->hook}_action" ) );
+		self::assertFalse( as_has_scheduled_action( "{$this->hook}_grouped" ) );
 		self::assertTrue( as_has_scheduled_action( "{$this->hook}_other" ) );
 		self::assertSame( array(), $this->logger->records );
 	}
@@ -599,16 +601,16 @@ final class SchedulerTest extends TestCase {
 		add_filter( 'pre_unschedule_hook', fn ( mixed $result, string $hook ): mixed => "{$this->hook}_locked" === $hook ? new \WP_Error( 'acme_locked', 'The hook is locked.', $cause ) : $result, 10, 2 );
 		wp_schedule_single_event( \time() + 3600, $this->hook );
 
-		$this->make_scheduler( 'action-scheduler' )->unschedule_footprint( array( 'cron_hooks' => array( "{$this->hook}_locked", $this->hook ) ) );
+		$this->make_scheduler( 'action-scheduler' )->unschedule_footprint( array( 'scheduled_hooks' => array( "{$this->hook}_locked", $this->hook ) ) );
 
 		self::assertSame( array(), $this->cron_events() );
 		self::assertSame(
 			array(
 				array(
 					'warning',
-					'Could not unschedule {hook} on deactivation: {error}',
+					'Could not unschedule {job} on deactivation: {error}',
 					array(
-						'hook'      => "{$this->hook}_locked",
+						'job'       => "hook {$this->hook}_locked",
 						'error'     => 'The hook is locked.',
 						'exception' => $cause,
 					),

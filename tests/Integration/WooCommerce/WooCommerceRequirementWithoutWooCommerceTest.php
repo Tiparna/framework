@@ -7,13 +7,14 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Tiparna\Framework\Core\PluginIdentity;
 use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
+use Tiparna\Framework\Tests\Integration\Support\ProvidesRequirementFixturesTrait;
 use Tiparna\Framework\WooCommerce\WooCommerceRequirement;
 
 #[CoversClass( WooCommerceRequirement::class )]
 #[Group( 'without-woocommerce' )]
 final class WooCommerceRequirementWithoutWooCommerceTest extends TestCase {
 	use CreatesUsersTrait;
-	use RequirementFixturesTrait;
+	use ProvidesRequirementFixturesTrait;
 
 	public function test_a_missing_woocommerce_fails_and_only_users_who_can_activate_plugins_see_wordpress_cores_dependency_message(): void {
 		self::assertFalse( \defined( 'WC_VERSION' ) );

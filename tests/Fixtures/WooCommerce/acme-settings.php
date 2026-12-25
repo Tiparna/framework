@@ -1,6 +1,6 @@
 <?php declare( strict_types=1 );
 /**
- * Adds the request spec's settings tab on woocommerce_get_settings_pages and hooks its settings section on WooCommerce's sections and settings filters.
+ * Registers the request spec's settings tab and its settings section.
  *
  * A field's validate and render may name a behavior RecordedDefinition::with_behaviors() lists, which records what it receives in the request's outcome. The spec may also contribute fields to a section through WooCommerce's settings filter.
  *
@@ -14,20 +14,18 @@ use Tiparna\Framework\WooCommerce\Setting\SettingsTab;
 require_once dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 
 if ( isset( $spec['tab'] ) ) {
-	add_filter(
-		'woocommerce_get_settings_pages',
-		static function ( array $pages ) use ( $spec ): array {
-			$pages[] = new SettingsTab(
-				$spec['tab']['id'],
-				array(
+	new SettingsTab(
+		$spec['tab']['id'],
+		new RecordedDefinition(
+			static fn ( string $tab_id, string $section_id, string $part = 'fields' ): array => match ( $part ) {
+				'tab'   => array(
 					'label'    => $spec['tab']['label'],
 					'sections' => array_map( static fn ( array $section ): string => $section['label'], $spec['tab']['sections'] ),
 				),
-				new RecordedDefinition( static fn ( string $tab_id, string $section_id ): array => RecordedDefinition::with_behaviors( $spec['tab']['sections'][ $section_id ]['fields'] ) )
-			);
-			return $pages;
-		}
-	);
+				default => RecordedDefinition::with_behaviors( $spec['tab']['sections'][ $section_id ]['fields'] ),
+			}
+		)
+	)->register_hooks();
 }
 
 if ( isset( $spec['section'] ) ) {

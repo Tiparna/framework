@@ -69,7 +69,7 @@ final class ObjectForm {
 	 * @param   string                        $id         The form's id, which starts with the plugin's prefix and names the form's controls and nonce.
 	 * @param   ObjectFormDefinitionInterface $definition The form's definition.
 	 * @param   ObjectFormHostInterface       $host       The host that shows and saves the form.
-	 * @param   AdminNotices                  $notices    The plugin's admin notices, which report the rejections.
+	 * @param   AdminNotices                  $notices    The plugin's admin notices, which report the rejections and failed writes.
 	 * @param   ObjectStoreInterface|null     $store      Optional. The store of the form's values. Default is null, for the host's store.
 	 *
 	 * @throws  InvalidArgumentException Thrown when the id is not a valid key.
@@ -190,7 +190,7 @@ final class ObjectForm {
 	}
 
 	/**
-	 * Stores the accepted fields of the request's submission for the object, and reports each rejection as a one-shot error notice for the current user.
+	 * Stores the accepted fields of the request's submission for the object, and reports each rejection and a failed write as a one-shot error notice for the current user.
 	 *
 	 * The form's nonce binds the save to the object, so a save that fires for a revision or another object in the same request changes nothing. The form saves once per object and request, because a save that updates the object again fires the host's save hook again.
 	 *
@@ -215,7 +215,10 @@ final class ObjectForm {
 
 		$result = Forms::sanitize_fields( $fields, $submitted );
 		if ( array() !== $result['values'] ) {
-			$this->get_store()->update_values( $object_id, $result['values'] );
+			$stored = $this->get_store()->update_values( $object_id, $result['values'] );
+			if ( true !== $stored ) {
+				$this->notices->add( new Notice( 'failure-' . \md5( $this->id ), esc_html( $stored->get_error_message() ) ) );
+			}
 		}
 
 		foreach ( $fields as $field ) {

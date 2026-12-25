@@ -216,6 +216,21 @@ final class ObjectFormTest extends TestCase {
 		self::assertSame( 'Saved.', get_post_meta( $this->post_id, "_{$this->prefix}_name", true ) );
 	}
 
+	public function test_a_store_s_error_becomes_a_one_shot_error_notice_for_the_user_who_saved(): void {
+		wp_set_current_user( $this->author_id );
+		$this->post_form( $this->post_id );
+		$notices = new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) );
+		$store   = self::createStub( ObjectStoreInterface::class );
+		$store->method( 'update_values' )->willReturn( new \WP_Error( 'acme_busy', 'Another <change> was being saved.' ) );
+
+		$this->form( new PostMetaBox( array( 'post' ) ), 'edit_posts', $notices, $store )->save( $this->post_id );
+
+		$stored = $notices->get_notices( NoticeScope::User, $this->author_id );
+		self::assertSame( array( 'Another &lt;change&gt; was being saved.' ), \array_column( $stored, 'message' ) );
+		self::assertSame( NoticeType::Error, $stored[0]->type );
+		self::assertFalse( $stored[0]->persistent );
+	}
+
 	public function test_a_second_rejection_of_a_field_replaces_the_first(): void {
 		wp_set_current_user( $this->author_id );
 		$notices = new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) );
@@ -331,7 +346,7 @@ final class ObjectFormTest extends TestCase {
 		self::assertNotNull( $field->querySelector( 'p.form-field > span.description' ) );
 	}
 
-	protected function form( ObjectFormHostInterface $host, string $capability = 'edit_posts' ): ObjectForm {
+	protected function form( ObjectFormHostInterface $host, string $capability = 'edit_posts', ?AdminNotices $notices = null, ?ObjectStoreInterface $store = null ): ObjectForm {
 		$this->definition = new RecordedDefinition(
 			fn (): array => array(
 				'title'      => 'Details',
@@ -349,7 +364,8 @@ final class ObjectFormTest extends TestCase {
 			"{$this->prefix}_details",
 			$this->definition,
 			$host,
-			new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) )
+			$notices ?? new AdminNotices( $this->identity, new ErrorLogLogger( $this->identity ) ),
+			$store
 		);
 	}
 
