@@ -138,7 +138,7 @@ final class Settings implements OptionsPageDefinitionInterface {
 }
 ```
 
-A form's definition object declares its fields the same way. `PostMetaBox` shows the form on the edit screens of the post types it names, `UserProfile` on the profile screens and `TermForm` on the term edit screens of the taxonomies it names. Each host stores a field under its id as the object's meta through `MetadataStore`, unless the form takes another store, whose `update_values()` returns a `WP_Error` where a value was not stored; the form shows its message to the user who saved:
+A form's definition object declares its fields the same way, and the form leaves out a field without an id and reports it through `_doing_it_wrong()`. `PostMetaBox` shows the form on the edit screens of the post types it names, `UserProfile` on the profile screens and `TermForm` on the term edit screens of the taxonomies it names. Each host stores a field under its id as the object's meta through `MetadataStore`, unless the form takes another store, whose `update_values()` returns a `WP_Error` where a value was not stored; the form shows its message to the user who saved:
 
 ```php
 final class Details implements ObjectFormDefinitionInterface {
@@ -176,7 +176,7 @@ A plugin built on the package meets these limitations:
 
 The four packages release together under one version, which the [changelog](https://github.com/tiparna/framework/blob/trunk/CHANGELOG.md) records.
 
-The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments, option and meta keys, REST routes and the path of bootstrap's `load.php` are contract too.
+The 2.x contract is every public class, interface, enum, method, property and constant, the protected members of non-final classes, and the hook and priority each public callback method is registered on, unless tagged `@internal`. A `protected(set)` property is contract for reading, by its name and declared type. `@internal`, `private` and protected-on-final members are not contract, and an `@internal` symbol serves only its own package, because a caret edge installs a package beside an older or newer release of another. Hook names and their arguments and the path of bootstrap's `load.php` are contract too, and so is each option key, meta key and REST route that a package's README names.
 
 Releases follow SemVer on this contract from the first tag: a break of it ships as the next major, and internals change in any release. Plugins on different majors run side by side, because each ships its own prefixed copy.
 

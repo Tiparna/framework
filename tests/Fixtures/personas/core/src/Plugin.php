@@ -67,17 +67,12 @@ final class Plugin {
 	 * @since   1.0.0
 	 * @version 1.0.0
 	 *
-	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_site_prefixes: list<non-empty-string>, user_meta_global: list<non-empty-string>, user_meta_global_prefixes: list<non-empty-string>, network_options: list<non-empty-string>, capabilities: list<non-empty-string>, scheduled_hooks: list<non-empty-string>, as_groups: list<non-empty-string>}
+	 * @var     array{option_prefixes: list<non-empty-string>, user_meta_global: list<non-empty-string>, capabilities: list<non-empty-string>}
 	 */
 	public const array FOOTPRINT = array(
-		'option_prefixes'           => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
-		'user_meta_site_prefixes'   => array( self::PREFIX . '_' ),
-		'user_meta_global'          => array( 'acme_greeting' ),
-		'user_meta_global_prefixes' => array( self::PREFIX . '_' ),
-		'network_options'           => array( 'acme_pc_network_notices' ),
-		'capabilities'              => array( Capabilities::VIEW_GREETING ),
-		'scheduled_hooks'           => array( 'acme_persona_core/migration/run' ),
-		'as_groups'                 => array( self::PREFIX ),
+		'option_prefixes'  => array( self::PREFIX . '_', '_transient_' . self::PREFIX . '_', '_transient_timeout_' . self::PREFIX . '_' ),
+		'user_meta_global' => array( 'acme_greeting' ),
+		'capabilities'     => array( Capabilities::VIEW_GREETING ),
 	);
 
 	/**

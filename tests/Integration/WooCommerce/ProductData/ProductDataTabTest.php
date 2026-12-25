@@ -11,6 +11,7 @@ use Tiparna\Framework\Tests\Integration\Support\CreatesUsersTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesHooksTrait;
 use Tiparna\Framework\Tests\Integration\Support\IsolatesStorageTrait;
 use Tiparna\Framework\Tests\Integration\Support\RecordedDefinition;
+use Tiparna\Framework\Tests\Integration\Support\RecordsDoingItWrongTrait;
 use Tiparna\Framework\Tests\Integration\Support\RunsAdminRequestsTrait;
 use Tiparna\Framework\Tests\Integration\Support\SerializesFormsTrait;
 use Tiparna\Framework\WooCommerce\ProductData\ProductDataTab;
@@ -21,6 +22,7 @@ final class ProductDataTabTest extends TestCase {
 	use CreatesUsersTrait;
 	use IsolatesHooksTrait;
 	use IsolatesStorageTrait;
+	use RecordsDoingItWrongTrait;
 	use RunsAdminRequestsTrait;
 	use SerializesFormsTrait;
 
@@ -73,10 +75,23 @@ final class ProductDataTabTest extends TestCase {
 		self::assertSame( 10, has_action( 'woocommerce_product_data_panels', array( $tab, 'render_panel' ) ) );
 	}
 
+	public function test_a_field_without_an_id_is_dropped_with_a_notice(): void {
+		$this->record_doing_it_wrong();
+		$heading = array(
+			'type'  => 'title',
+			'title' => 'Section',
+		);
+		$tab     = new ProductDataTab( $this->identity, $this->prefix, new RecordedDefinition( fn (): array => $this->spec( array( $this->group( array( $heading ) ) ) ) ) );
+
+		$tab->save_fields( new \WC_Product_Simple() );
+
+		self::assertSame( array( ProductDataTab::class . '::get_groups' ), $this->doing_it_wrong );
+	}
+
 	public function test_the_tab_and_its_panel_render_on_the_product_edit_screen(): void {
 		$product = $this->create_product();
 		$spec    = $this->spec(
-			array( $this->group( array( $this->field( 'text', 'name' ) ), array( 'class' => array( 'acme-group' ) ) ) ),
+			array( $this->group( array( $this->field( 'text', 'name' ) ), array( 'class' => array( 'acme-group' ) ) ), $this->group( array( $this->field( 'text', 'size' ) ) ) ),
 			array( 'class' => array( 'show_if_simple' ) )
 		);
 
@@ -86,6 +101,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertNotNull( $tab );
 		self::assertSame( 'Acme', \trim( $tab->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		self::assertNotNull( $screen->querySelector( "form#post div.panel.woocommerce_options_panel[id=\"{$this->prefix}_product_data\"] div.options_group.acme-group p.form-field input[name=\"_{$this->prefix}_name\"]" ) );
+		self::assertNotNull( $screen->querySelector( "div.options_group:not(.acme-group) p.form-field input[name=\"_{$this->prefix}_size\"]" ) );
 	}
 
 	public function test_the_tab_sits_by_its_priority_among_woocommerces_tabs(): void {
@@ -253,6 +269,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertCount( 1, $fieldset?->querySelectorAll( 'legend' ) ?? array() );
 		self::assertSame( '', $fieldset?->querySelector( "input[type=hidden][name=\"_{$this->prefix}_colors\"]" )?->getAttribute( 'value' ) );
 		self::assertSame( array( 'blue' ), $this->checked( $fieldset, "_{$this->prefix}_colors[]" ) );
+		self::assertCount( 3, $fieldset?->querySelectorAll( 'ul.wc-radios > li input[type=checkbox]' ) ?? array() );
 		self::assertSame( 'Pick any.', \trim( (string) $fieldset?->querySelector( '.description' )?->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		self::assertCount( 0, $fieldset?->querySelectorAll( 'fieldset' ) ?? array( 'missing' ) );
 		$this->assert_each_choice_is_described( $fieldset, 'checkbox', "_{$this->prefix}_colors.description" );
@@ -283,6 +300,7 @@ final class ProductDataTabTest extends TestCase {
 		self::assertCount( 1, $fieldset?->querySelectorAll( 'legend' ) ?? array() );
 		self::assertCount( 0, $fieldset?->querySelectorAll( 'fieldset' ) ?? array( 'missing' ) );
 		self::assertSame( 'blue', $fieldset?->querySelector( 'input[type=radio][checked]' )?->getAttribute( 'value' ) );
+		self::assertCount( 3, $fieldset?->querySelectorAll( 'ul.wc-radios > li input[type=radio]' ) ?? array() );
 		$this->assert_each_choice_is_described( $fieldset, 'radio', "_{$this->prefix}_tone.description" );
 	}
 

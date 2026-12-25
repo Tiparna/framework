@@ -212,10 +212,6 @@ final class FormsSanitizeFieldsTest extends TestCase {
 					'type' => 'text',
 				),
 				array(
-					'type'  => 'title',
-					'title' => 'Section',
-				),
-				array(
 					'id'   => 'name',
 					'type' => 'text',
 				),

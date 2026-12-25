@@ -14,6 +14,6 @@
 		"WP_ENVIRONMENT_TYPE": "local"
 	},
 	"lifecycleScripts": {
-		"afterStart": "node_modules/.bin/wp-env run cli wp core update-db && node_modules/.bin/wp-env run cli wp plugin activate woocommerce --context=cli && node_modules/.bin/wp-env run cli wp wc hpos enable"
+		"afterStart": "node_modules/.bin/wp-env run cli wp core update-db && node_modules/.bin/wp-env run cli wp plugin activate woocommerce --context=cli && node_modules/.bin/wp-env run cli wp wc hpos sync && node_modules/.bin/wp-env run cli wp wc hpos enable"
 	}
 }

@@ -139,7 +139,7 @@ final class OptionsPageTest extends TestCase {
 		self::assertSame( 'new', get_option( "{$this->prefix}_other" ) );
 	}
 
-	public function test_a_field_id_outside_the_plugins_prefix_or_the_helper_id_pattern_is_dropped_with_a_notice(): void {
+	public function test_a_field_without_an_id_or_with_one_outside_the_plugins_prefix_or_the_helper_id_pattern_is_dropped_with_a_notice(): void {
 		$this->record_doing_it_wrong();
 		$fields                  = array(
 			array(
@@ -154,6 +154,7 @@ final class OptionsPageTest extends TestCase {
 				'type' => 'text',
 				'id'   => "{$this->prefix}_Name",
 			),
+			array( 'type' => 'text' ),
 		);
 		$page                    = new OptionsPage(
 			$this->identity,
@@ -166,7 +167,7 @@ final class OptionsPageTest extends TestCase {
 		$page->register_settings();
 
 		self::assertSame( array( "{$this->prefix}_name" ), \array_values( \array_filter( \array_keys( get_registered_settings() ), fn ( string $name ): bool => \str_starts_with( $name, $this->prefix ) ) ) );
-		self::assertSame( array( OptionsPage::class . '::get_fields', OptionsPage::class . '::get_fields' ), $this->doing_it_wrong );
+		self::assertSame( \array_fill( 0, 3, OptionsPage::class . '::get_fields' ), $this->doing_it_wrong );
 	}
 
 	public function test_a_dropped_field_neither_renders_nor_stores_what_is_posted_for_it(): void {
@@ -224,17 +225,12 @@ final class OptionsPageTest extends TestCase {
 	}
 
 	public function test_a_tab_without_a_field_to_save_renders_no_form(): void {
-		$intro = array(
-			'type'  => 'title',
-			'title' => 'Intro',
-		);
-		$form  = $this->open( $this->spec( array( $intro ) ), $this->admin );
-		$page  = self::document( $form['body'] );
+		$form = $this->open( $this->spec( array() ), $this->admin );
+		$page = self::document( $form['body'] );
 
 		self::assertSame( 'Acme settings', $page->querySelector( '.wrap h1' )?->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 		self::assertNull( $page->querySelector( 'form[action="options.php"]' ) );
 		self::assertSame( array( 'general' ), $form['asked'] );
-		self::assertNotContains( OptionsPage::class . '::get_fields', \array_column( $form['doing_it_wrong'] ?? array(), 0 ) );
 	}
 
 	public function test_a_first_save_validates_once_and_stores_the_result_without_an_error(): void {

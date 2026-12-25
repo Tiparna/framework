@@ -34,7 +34,6 @@ final class FormsGetTitleTest extends TestCase {
 				),
 				'acme_name',
 			),
-			'no-id'       => array( array( 'type' => 'text' ), '' ),
 		);
 	}
 

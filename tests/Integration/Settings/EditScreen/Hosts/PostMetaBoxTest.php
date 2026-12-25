@@ -238,18 +238,9 @@ final class PostMetaBoxTest extends TestCase {
 		self::assertSame( "_{$this->prefix}_name", \trim( (string) $label?->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- A DOM property.
 	}
 
-	public function test_fields_without_an_id_or_a_control_print_no_row(): void {
+	public function test_a_field_without_a_control_prints_no_row(): void {
 		$post_id = $this->create_post();
-		$spec    = $this->spec(
-			array(
-				$this->field( 'text', 'name' ),
-				array(
-					'type'  => 'text',
-					'title' => 'Anonymous',
-				),
-				$this->field( 'acme_unknown', 'unknown' ),
-			)
-		);
+		$spec    = $this->spec( array( $this->field( 'text', 'name' ), $this->field( 'acme_unknown', 'unknown' ) ) );
 
 		$box = $this->box( self::document( $this->edit_screen( $spec, $post_id )['body'] ) );
 

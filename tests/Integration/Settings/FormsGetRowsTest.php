@@ -8,7 +8,7 @@ use Tiparna\Framework\Settings\Forms;
 
 #[CoversClass( Forms::class )]
 final class FormsGetRowsTest extends TestCase {
-	public function test_each_field_with_an_id_gets_a_row_named_under_the_prefix(): void {
+	public function test_each_field_gets_a_row_named_under_the_prefix(): void {
 		$rows = Forms::get_rows(
 			array(
 				array(
@@ -16,7 +16,6 @@ final class FormsGetRowsTest extends TestCase {
 					'id'    => 'name',
 					'title' => 'Name',
 				),
-				array( 'type' => 'text' ),
 				array(
 					'type' => 'radio',
 					'id'   => 'color',

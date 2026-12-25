@@ -19,7 +19,7 @@ use Tiparna\Framework\Settings\Forms;
  *
  * @phpstan-import-type FieldValidator from Forms
  * @phpstan-import-type FieldRenderer from Forms
- * @phpstan-type        ProductField array{type: string, id?: string, title?: string, desc?: string, desc_tip?: bool|string, name?: string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, wrapper_class?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
+ * @phpstan-type        ProductField array{type: string, id: string, title?: string, desc?: string, desc_tip?: bool|string, name?: string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, wrapper_class?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
  * @phpstan-type        Group array{class?: list<string>, fields: list<ProductField>}
  * @phpstan-type        Tab array{label: string, priority?: int, class?: list<string>, groups: list<Group>}
  */
@@ -159,9 +159,7 @@ final class ProductDataTab {
 		$fields = array();
 		foreach ( $this->get_groups( $tab, $product ) as $group ) {
 			foreach ( $group['fields'] as $field ) {
-				if ( isset( $field['id'] ) ) {
-					$fields[ $field['id'] ] = $field;
-				}
+				$fields[ $field['id'] ] = $field;
 			}
 		}
 
@@ -230,7 +228,20 @@ final class ProductDataTab {
 		 * @param   \WC_Product $product The product being edited or saved.
 		 * @param   string      $tab_id  The tab's key among the product data tabs.
 		 */
-		return apply_filters( "{$this->identity->hook_root}/product_data_tab/groups", $tab['groups'], $product, $this->id );
+		$groups = apply_filters( "{$this->identity->hook_root}/product_data_tab/groups", $tab['groups'], $product, $this->id );
+
+		foreach ( $groups as $index => $group ) {
+			$groups[ $index ]['fields'] = array();
+			foreach ( $group['fields'] as $field ) {
+				if ( isset( $field['id'] ) ) {
+					$groups[ $index ]['fields'][] = $field;
+				} else {
+					_doing_it_wrong( __METHOD__, esc_html( "Product data tab '$this->id' leaves out a field without an id." ), '2.0.0' );
+				}
+			}
+		}
+
+		return $groups;
 	}
 
 	/**
@@ -245,10 +256,6 @@ final class ProductDataTab {
 	 * @return  void
 	 */
 	protected function print_row( array $field, \WC_Product $product ): void {
-		if ( ! isset( $field['id'] ) ) {
-			return;
-		}
-
 		$id    = $field['id'];
 		$key   = $this->get_key( $field );
 		$title = Forms::get_title( $field );
@@ -258,10 +265,11 @@ final class ProductDataTab {
 		if ( isset( $field['render'] ) || \in_array( $field['type'], array( 'radio', 'checkboxes' ), true ) ) {
 			$row_class = \trim( "form-field {$id}_field " . ( $field['wrapper_class'] ?? '' ) );
 			$group     = Forms::is_group( $field );
-			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $title ) . '</legend>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $title ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
+			// WooCommerce's stylesheet moves a label in the panel over the row's title, and only the choices of this list stay in place.
+			echo $group ? '<fieldset class="' . esc_attr( $row_class ) . '"><legend>' . wp_kses_post( $title ) . '</legend><ul class="wc-radios" role="presentation"><li>' : '<p class="' . esc_attr( $row_class ) . '"><label for="' . Forms::escape_attribute( $id ) . '">' . wp_kses_post( $title ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Forms::escape_attribute() escapes the id as the control's id is.
 			// The row's legend or label names the control, so Forms draws it as phrasing content, as WooCommerce's own rows hold theirs.
 			echo Forms::render_control( $field, $value, $key, $id, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_control() escapes the control, and a render callable its own.
-			echo $group ? '</fieldset>' : '</p>';
+			echo $group ? '</li></ul></fieldset>' : '</p>';
 
 			return;
 		}
@@ -328,7 +336,7 @@ final class ProductDataTab {
 	 * @return  string
 	 */
 	protected function get_key( array $field ): string {
-		return \rtrim( $field['name'] ?? $field['id'] ?? '', '[]' );
+		return \rtrim( $field['name'] ?? $field['id'], '[]' );
 	}
 
 	/**

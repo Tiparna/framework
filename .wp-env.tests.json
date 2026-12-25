@@ -15,6 +15,6 @@
 		"WP_ENVIRONMENT_TYPE": false
 	},
 	"lifecycleScripts": {
-		"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp core update-db && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate woocommerce --context=cli && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp wc hpos enable"
+		"afterStart": "node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp core update-db && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin activate woocommerce --context=cli && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp wc hpos sync && node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp wc hpos enable"
 	}
 }

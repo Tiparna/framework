@@ -16,8 +16,8 @@ use Tiparna\Framework\Core\Shared\Exception\InvalidArgumentException;
  *
  * @phpstan-type FieldValidator callable(mixed): (scalar|array<mixed>|\WP_Error|null)
  * @phpstan-type FieldRenderer  callable(array<string, mixed>, mixed, string, string, bool): string
- * @phpstan-type Field          array{type: string, id?: string, title?: string, desc?: string, desc_tip?: bool|string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
- * @phpstan-type FieldRow       array{field: Field&array{id: string, title: string}, value: mixed, name: string, id: string, label_for?: string}
+ * @phpstan-type Field          array{type: string, id: string, title?: string, desc?: string, desc_tip?: bool|string, default?: mixed, options?: array<int|string, string>, placeholder?: string, class?: string, css?: string, custom_attributes?: array<string, scalar>, disabled?: bool|list<int|string>, validate?: FieldValidator, render?: FieldRenderer}
+ * @phpstan-type FieldRow       array{field: Field&array{title: string}, value: mixed, name: string, id: string, label_for?: string}
  */
 final class Forms {
 	// region FIELDS AND CONSTANTS
@@ -119,8 +119,8 @@ final class Forms {
 			'errors' => array(),
 		);
 		foreach ( $fields as $field ) {
-			$id = $field['id'] ?? null;
-			if ( \is_null( $id ) || ! \array_key_exists( $id, $submitted ) || self::is_disabled( $field ) ) {
+			$id = $field['id'];
+			if ( ! \array_key_exists( $id, $submitted ) || self::is_disabled( $field ) ) {
 				continue;
 			}
 
@@ -211,7 +211,7 @@ final class Forms {
 	 * @return  string
 	 */
 	public static function get_title( array $field ): string {
-		return '' !== ( $field['title'] ?? '' ) ? $field['title'] : ( $field['id'] ?? '' );
+		return '' !== ( $field['title'] ?? '' ) ? $field['title'] : $field['id'];
 	}
 
 	/**
@@ -310,10 +310,6 @@ final class Forms {
 	public static function get_rows( array $fields, array $values, string $prefix ): array {
 		$rows = array();
 		foreach ( $fields as $field ) {
-			if ( ! isset( $field['id'] ) ) {
-				continue;
-			}
-
 			$field['title'] = self::get_title( $field );
 
 			$row = array(
