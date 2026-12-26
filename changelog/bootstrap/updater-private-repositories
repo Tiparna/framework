@@ -1,4 +1,0 @@
-Significance: minor
-Type: added
-
-`Updater::register()` takes a token as its second argument, with which it offers the releases of a private repository. The Plugins and Updates screens show an error while GitHub refuses the token.
