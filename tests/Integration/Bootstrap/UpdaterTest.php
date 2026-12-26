@@ -25,9 +25,14 @@ final class UpdaterTest extends TestCase {
 
 	protected array $accepts = array();
 
+	protected array $authorizations = array();
+
 	#[\Override]
 	public static function setUpBeforeClass(): void {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
 		require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 	}
 
 	#[\Override]
@@ -112,6 +117,29 @@ final class UpdaterTest extends TestCase {
 			'repository-with-newline'  => array( static fn ( array $config ): array => array( 'repository' => "{$config['repository']}\n" ) + $config ),
 			'empty-asset'              => array( static fn ( array $config ): array => array( 'asset' => '' ) + $config ),
 			'unknown-channel'          => array( static fn ( array $config ): array => array( 'channel' => 'nightly' ) + $config ),
+		);
+	}
+
+	public static function asset_answers(): array {
+		return array(
+			'redirect' => array( 302, 'https://release-assets.githubusercontent.com/signed' ),
+			'file'     => array( 200, null ),
+		);
+	}
+
+	public static function refusals(): array {
+		return array(
+			'expired-token'             => array( 'expired', 401, 'GitHub: 401 Unauthorized' ),
+			'token-of-another-one'      => array( 'elsewhere', 404, 'GitHub: 404 Not Found' ),
+			'site-that-lacks-the-token' => array( '', 404, 'GitHub: 404 Not Found' ),
+		);
+	}
+
+	public static function quiet_failures(): array {
+		return array(
+			'public-repository' => array( null, 404, 'plugins.php' ),
+			'failing-github'    => array( 'secret', 500, 'plugins.php' ),
+			'another-screen'    => array( 'secret', 401, 'index.php' ),
 		);
 	}
 
@@ -509,6 +537,95 @@ final class UpdaterTest extends TestCase {
 		self::assertFalse( get_site_transient( "{$this->slug}_github_release_stable" ) );
 	}
 
+	public function test_a_private_repository_is_read_through_the_api_with_the_token(): void {
+		Updater::register( $this->write_plugin( $this->slug ), 'secret' );
+		$this->stage_private( 'v2.0.0', array( 'Requires PHP' => '8.5' ) );
+
+		$offer = $this->check_for_updates()->response[ $this->basename() ] ?? null;
+
+		self::assertSame( array( $this->api_url( 'releases/latest' ), $this->api_url( "contents/$this->slug.php?ref=v2.0.0" ) ), $this->requests );
+		self::assertSame( array( 'Bearer secret', 'Bearer secret' ), \array_values( $this->authorizations ) );
+		self::assertSame( '2.0.0', $offer->new_version ?? null );
+		self::assertSame( '8.5', $offer->requires_php ?? null );
+		self::assertSame( $this->api_url( 'releases/assets/7' ), $offer->package ?? null );
+		self::assertStringNotContainsString( 'secret', (string) wp_json_encode( array( $offer, get_site_transient( "{$this->slug}_github_release_stable" ) ) ) );
+	}
+
+	public function test_a_public_repository_is_read_without_a_token(): void {
+		Updater::register( $this->write_plugin( $this->slug ) );
+		$this->stage_latest( $this->release( 'v2.0.0' ) );
+
+		$this->check_for_updates();
+
+		self::assertSame( array( null, null ), \array_values( $this->authorizations ) );
+	}
+
+	#[DataProvider( 'asset_answers' )]
+	public function test_a_private_package_is_downloaded_without_sending_the_token_past_githubs_api( int $status, ?string $location ): void {
+		Updater::register( $this->write_plugin( $this->slug ), 'secret' );
+		$package = $this->api_url( 'releases/assets/7' );
+		$this->stage( $package, $status, 'the zip', \is_null( $location ) ? array() : array( 'location' => $location ) );
+		$this->stage( (string) $location, 200, 'the zip' );
+
+		$file = ( new \WP_Upgrader() )->download_package( $package );
+
+		self::assertIsString( $file );
+		self::assertSame( 'the zip', \file_get_contents( $file ) );
+		wp_delete_file( $file );
+		self::assertSame( 'application/octet-stream', $this->accepts[ $package ] );
+		self::assertSame( array( $package => 'Bearer secret' ), \array_filter( $this->authorizations ) );
+		self::assertSame( \array_filter( array( $package, $location ) ), $this->requests );
+	}
+
+	public function test_a_refused_download_fails_with_githubs_answer_and_leaves_no_file(): void {
+		Updater::register( $this->write_plugin( $this->slug ), 'expired' );
+		$package = $this->api_url( 'releases/assets/7' );
+		$this->stage( $package, 401, '{"message":"Bad credentials"}' );
+
+		$error = ( new \WP_Upgrader() )->download_package( $package );
+
+		self::assertInstanceOf( \WP_Error::class, $error );
+		self::assertSame( 'GitHub: 401 Unauthorized', $error->get_error_message() );
+		self::assertSame( array(), \glob( get_temp_dir() . "$this->slug*" ) );
+	}
+
+	public function test_another_plugins_package_is_left_to_wordpress(): void {
+		Updater::register( $this->write_plugin( $this->slug ), 'secret' );
+
+		$reply = apply_filters( 'upgrader_pre_download', false, $this->api_url( 'releases/assets/7', 'another' ), new \WP_Upgrader(), array() );
+
+		self::assertFalse( $reply );
+		self::assertSame( array(), $this->requests );
+	}
+
+	#[DataProvider( 'refusals' )]
+	public function test_the_plugins_screen_shows_that_github_refuses_the_token_until_it_accepts_one( string $token, int $status, string $answer ): void {
+		Updater::register( $this->write_plugin( $this->slug ), $token );
+		$this->stage( $this->api_url( 'releases/latest' ), $status, '{}' );
+
+		$notice = $this->render_notices( 'plugins.php' );
+		$again  = $this->render_notices( 'update-core.php' );
+
+		self::assertStringContainsString( "An error occurred while updating Acme Updater: $answer", $notice );
+		self::assertSame( $notice, $again );
+		self::assertCount( 1, $this->requests );
+		self::assertSame( '' === $token ? null : "Bearer $token", $this->authorizations[ $this->requests[0] ] );
+
+		delete_site_transient( "{$this->slug}_github_release_stable" );
+		$this->stage_private( 'v2.0.0' );
+
+		self::assertSame( '', $this->render_notices( 'plugins.php' ) );
+	}
+
+	#[DataProvider( 'quiet_failures' )]
+	public function test_no_notice_shows_without_a_refused_token( ?string $token, int $status, string $screen ): void {
+		Updater::register( $this->write_plugin( $this->slug ), $token );
+		$this->stage( $this->api_url( 'releases/latest' ), $status, '{}' );
+		$this->check_for_updates();
+
+		self::assertSame( '', $this->render_notices( $screen ) );
+	}
+
 	public function answer_request( mixed $preempt, array $args, string $url ): mixed {
 		if ( \str_starts_with( $url, 'https://api.wordpress.org/plugins/update-check/' ) ) {
 			$body = array(
@@ -519,9 +636,14 @@ final class UpdaterTest extends TestCase {
 			return self::response( 200, (string) wp_json_encode( $body ) );
 		}
 
-		if ( \in_array( wp_parse_url( $url, \PHP_URL_HOST ), array( 'api.github.com', 'raw.githubusercontent.com' ), true ) ) {
-			$this->requests[]      = $url;
-			$this->accepts[ $url ] = $args['headers']['Accept'] ?? null;
+		if ( \in_array( wp_parse_url( $url, \PHP_URL_HOST ), array( 'api.github.com', 'raw.githubusercontent.com', 'release-assets.githubusercontent.com' ), true ) ) {
+			$this->requests[]             = $url;
+			$this->accepts[ $url ]        = $args['headers']['Accept'] ?? null;
+			$this->authorizations[ $url ] = $args['headers']['Authorization'] ?? null;
+		}
+
+		if ( true === ( $args['stream'] ?? false ) && isset( $this->responses[ $url ] ) ) {
+			\file_put_contents( $args['filename'], $this->responses[ $url ]['body'] );
 		}
 
 		return $this->responses[ $url ] ?? new \WP_Error( 'http_request_failed', "Nothing answers $url." );
@@ -547,8 +669,33 @@ final class UpdaterTest extends TestCase {
 		);
 	}
 
-	protected function stage( string $url, int $code, string $body ): void {
-		$this->responses[ $url ] = self::response( $code, $body );
+	protected function stage( string $url, int $code, string $body, array $headers = array() ): void {
+		$this->responses[ $url ] = array( 'headers' => $headers ) + self::response( $code, $body );
+	}
+
+	// A private release, whose website address answers nobody and whose owner GitHub spells in its own case.
+	protected function stage_private( string $tag, array $requirements = array() ): void {
+		$release              = $this->release( $tag );
+		$release['assets'][1] = array(
+			'id'  => 7,
+			'url' => \str_replace( '/acme/', '/Acme/', $this->api_url( 'releases/assets/7' ) ),
+		) + $release['assets'][1];
+		$this->stage_latest( $release, '', $requirements );
+		$this->responses[ $this->api_url( "contents/$this->slug.php?ref=$tag" ) ] = $this->responses[ $this->raw_url( $tag ) ];
+		unset( $this->responses[ $this->raw_url( $tag ) ] );
+	}
+
+	protected function render_notices( string $screen ): string {
+		wp_set_current_user( 1 );
+		$previous           = $GLOBALS['pagenow'] ?? null;
+		$GLOBALS['pagenow'] = $screen; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- The updater reads the screen from it.
+		\ob_start();
+		do_action( 'all_admin_notices' );
+		$notices            = (string) \ob_get_clean();
+		$GLOBALS['pagenow'] = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- Put back.
+		wp_set_current_user( 0 );
+
+		return $notices;
 	}
 
 	protected function stage_latest( array $release, string $slug = '', array $requirements = array() ): void {
