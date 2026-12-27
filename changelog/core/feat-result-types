@@ -1,0 +1,4 @@
+Significance: minor
+Type: added
+
+Add `AbstractResult` with its outcomes `Success` and `Failure`, for an operation whose caller branches on why it failed.
