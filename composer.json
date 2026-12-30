@@ -38,7 +38,7 @@
 		"johnpbloch/wordpress-core": "^7.2",
 		"nikic/php-parser": "^5",
 		"php-di/php-di": "^7.1.1",
-		"php-stubs/woocommerce-stubs": "^11.3",
+		"php-stubs/woocommerce-stubs": "^11.4",
 		"phpunit/phpunit": "^13",
 		"tiparna/configs": "^2.0",
 		"wp-plugin/plugin-check": "^2.2",
