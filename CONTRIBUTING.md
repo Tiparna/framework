@@ -4,7 +4,7 @@ Each package keeps to the dependency edges that [AGENTS.md](AGENTS.md) maps, bec
 
 ## Before opening a pull request
 
-Install the dependencies on the PHP, Node and npm versions the README lists, then run the local equivalents of the CI checks. The lowest-versions run rewrites consumer-a's `composer.json` and `composer.lock`, which the `git checkout` restores, so commit any change to them first.
+Install the dependencies on the PHP, Node and npm versions the README lists, then run the local equivalents of the CI checks. The lowest-versions run rewrites the `composer.json` and `composer.lock` of consumer-a and of three personas, which the `git checkout` restores, so commit any change to them first.
 
 ```sh
 npm run packages-install:all
@@ -15,7 +15,7 @@ composer test:integration:php74
 composer test:integration:redis
 composer test:integration:sqlite
 composer test:integration:lowest
-git checkout tests/Fixtures/consumer-a/composer.json tests/Fixtures/consumer-a/composer.lock
+git checkout 'tests/Fixtures/*/composer.json' 'tests/Fixtures/*/composer.lock'
 npm run audit
 actionlint
 zizmor .github/

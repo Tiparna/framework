@@ -221,8 +221,16 @@
 			"Composer\\Config::disableProcessTimeout",
 			"@putenv CI=1",
 			"tests/bin/prefer-lowest.sh consumer-a",
+			"tests/bin/prefer-lowest.sh persona-core",
+			"tests/bin/prefer-lowest.sh persona-settings",
+			"tests/bin/prefer-lowest.sh persona-woocommerce",
 			"@fixtures:build:consumer-a",
-			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --filter Integration.ConsumerA."
+			"@fixtures:build:persona-core",
+			"@fixtures:build:persona-settings",
+			"@fixtures:build:persona-woocommerce",
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --exclude-group=multisite --exclude-group=without-woocommerce --filter 'Integration.(ConsumerA|Personas).'",
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli wp plugin deactivate woocommerce --context=cli",
+			"node_modules/.bin/wp-env --config .wp-env.tests.json run cli --env-cwd=wp-content/mu-plugins/framework vendor/bin/phpunit --testsuite=Integration --group=without-woocommerce --filter Integration.Personas."
 		],
 
 		"quality-check": [
