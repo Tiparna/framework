@@ -33,7 +33,7 @@
 	},
 	"require-dev": {
 		"humbug/php-scoper": "^0.18",
-		"php-stubs/woocommerce-stubs": "^11.3",
+		"php-stubs/woocommerce-stubs": "^11.4",
 		"tiparna/configs": "^2.0",
 		"tiparna/framework-woocommerce": "^2.0"
 	},

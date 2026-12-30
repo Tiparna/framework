@@ -38,7 +38,7 @@ WordPress loads every plugin into one PHP process, so each plugin ships the fram
 {
 	"require-dev": {
 		"humbug/php-scoper": "^0.18",
-		"php-stubs/woocommerce-stubs": "^11.3",
+		"php-stubs/woocommerce-stubs": "^11.4",
 		"tiparna/configs": "^2.0"
 	},
 	"autoload": {
