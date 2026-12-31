@@ -34,11 +34,7 @@ try {
 	$acme_pw_footprint  = Packing::FOOTPRINT;
 	$acme_pw_consent    = Options::DELETE_DATA;
 	$acme_pw_meta_types = MetaTypes::DEFINITIONS;
-	if ( ! class_exists( Uninstaller::class ) ) {
-		throw new RuntimeException( 'its uninstall engine is missing.' );
-	}
-
-	$acme_pw_identity = new PluginIdentity( $acme_pw_file, Packing::SLUG, Packing::PREFIX );
+	$acme_pw_identity   = new PluginIdentity( $acme_pw_file, Packing::SLUG, Packing::PREFIX );
 } catch ( Throwable $error ) {
 	// WP-CLI then fails and keeps the files for a rerun on a complete build, while a web request deletes them and leaves the data.
 	if ( defined( 'WP_CLI' ) && true === WP_CLI ) {

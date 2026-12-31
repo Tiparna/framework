@@ -63,7 +63,7 @@ final class Options {
 	// region METHODS
 
 	/**
-	 * Returns an option as a boolean, which reads checkbox values such as 'yes' and 'no'.
+	 * Returns whether a setting is on, or its default where the site has stored none.
 	 *
 	 * @since   1.0.0
 	 * @version 1.0.0
@@ -73,8 +73,7 @@ final class Options {
 	 * @return  bool
 	 */
 	public static function get_bool( string $key ): bool {
-		$default = self::DEFAULTS[ $key ] ?? null;
-		return \filter_var( get_option( $key, $default ), \FILTER_VALIDATE_BOOL, \FILTER_NULL_ON_FAILURE ) ?? \filter_var( $default, \FILTER_VALIDATE_BOOL );
+		return \filter_var( get_option( $key, self::DEFAULTS[ $key ] ?? null ), \FILTER_VALIDATE_BOOL );
 	}
 
 	// endregion
