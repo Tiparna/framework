@@ -314,6 +314,34 @@ final class UninstallerTest extends TestCase {
 		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
 	}
 
+	public function test_a_meta_table_the_server_lists_in_lower_case_is_cleaned_under_a_prefix_with_capitals(): void {
+		global $wpdb;
+
+		$this->seed_footprint();
+		update_option( "{$this->prefix}_remove_data", 'yes' );
+
+		// A server that stores table names in lower case finds a table under any letter case and lists it as stored.
+		add_filter( 'query', static fn ( string $query ): string => \str_starts_with( $query, 'SHOW TABLES' ) ? \strtolower( $query ) : $query );
+		$table_prefix = $wpdb->prefix;
+		$wpdb->prefix = \strtoupper( $table_prefix );
+		try {
+			Uninstaller::run(
+				$this->uninstalled_plugin(),
+				array( 'meta' => array( 'acme' => array( "{$this->prefix}_flag" ) ) ),
+				array(
+					'consent'    => array( 'option' => "{$this->prefix}_remove_data" ),
+					'meta_types' => array( 'acme' => array( 'meta_tables' => array( 'termmeta' ) ) ),
+				)
+			);
+		} finally {
+			$wpdb->prefix = $table_prefix;
+		}
+
+		self::assertFalse( $this->meta_exists( 'term', "{$this->prefix}_flag" ) );
+		self::assertTrue( $this->meta_exists( 'term', "{$this->prefix}_kept" ) );
+		self::assertFalse( $this->option_exists( "{$this->prefix}_remove_data" ) );
+	}
+
 	public function test_a_job_wordpress_refuses_to_unschedule_is_logged_without_holding_the_uninstall_back(): void {
 		$this->seed_footprint();
 		update_option( "{$this->prefix}_remove_data", 'yes' );

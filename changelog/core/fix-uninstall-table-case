@@ -1,0 +1,4 @@
+Significance: patch
+Type: fixed
+
+Delete the metadata in the extra tables of a meta type on uninstall, such as WooCommerce's order meta, also where the table prefix has capital letters and the database server stores table names in lower case.
